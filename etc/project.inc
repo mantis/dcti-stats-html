@@ -121,19 +121,19 @@ function last_update($type)
 
     switch ($type) {
     case 'e':
-        $qs = "SELECT TO_CHAR(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate FROM Email_Rank_Last_Update WHERE project_id = $1";
+        $qs = "SELECT TO_CHAR(last_date, 'dd-Mon-YYYY') AS lastupdate FROM Email_Rank_Last_Update WHERE project_id = $1";
         break;
     case 'ec':
-        $qs = "SELECT to_char(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate from Email_Contrib_Last_Update WHERE project_id = $1";
+        $qs = "SELECT to_char(last_date, 'dd-Mon-YYYY') AS lastupdate from Email_Contrib_Last_Update WHERE project_id = $1";
         break;
     case 't':
-        $qs = "SELECT to_char(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate FROM team_rank WHERE project_id = $1";
+        $qs = "SELECT to_char(last_date, 'dd-Mon-YYYY') AS lastupdate FROM team_rank_last_update WHERE project_id = $1";
         break;
     case 'm':
-        $qs = "SELECT to_char(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate FROM Email_Contrib_Last_Update WHERE project_id = $1";
+        $qs = "SELECT to_char(last_date, 'dd-Mon-YYYY') AS lastupdate FROM Email_Contrib_Last_Update WHERE project_id = $1";
         break;
     case 'pc':
-        $qs = "SELECT to_char(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate FROM Platform_Contrib_Last_Update WHERE project_id = $1";
+        $qs = "SELECT to_char(last_date, 'dd-Mon-YYYY') AS lastupdate FROM Platform_Contrib_Last_Update WHERE project_id = $1";
         break;
     case 'i';
         return $lastupdate;
