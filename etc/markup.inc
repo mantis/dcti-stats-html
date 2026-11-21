@@ -28,7 +28,7 @@ function markup_to_html($markup) {
 function private_markupurl_safety($url) {
   if (strlen($url) > 128) return '';
   $newurl = urldecode($url);
-  if (!preg_match('/^((http|https):\/\/)|mailto:/i', $newurl)) return '';
+  if (!preg_match('/^(https?:\/\/|mailto:)/i', $newurl)) return '';
   if (preg_match('/[\x00-\x1F\<\>\[\]\(\)\"\']/', $newurl)) return '';
   if (preg_match('/(javascript|jscript|vbscript)/i', $newurl)) return '';
 
