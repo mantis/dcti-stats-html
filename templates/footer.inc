@@ -17,11 +17,6 @@
    </div>
   </div>
 <?php
-/* if($debug >= DEBUG_TIME ) {
-?>
-    <p style="text-align: center"> Page generated in <?=timer_current()?> seconds </p>
-<?php
-*/
     if($debug >= DEBUG_SHOW_QUERY) {
         $queries = $gdb->get_queries();
         ?>
@@ -36,17 +31,6 @@
     }
     if($debug >= DEBUG_TRACE) { echo xdebug_dump_function_trace(); }
     if($debug >= DEBUG_PROFILE) { echo xdebug_dump_function_profile(); }
-    if($log_timing == 1) {
-        if ( !isset( $other ) ) {
-            if ( isset( $source ) ) {
-                $other = $source;
-            } else {
-                $other = '';
-            }
-        }
-        log_timing($gdb, $project_id, $other);
-    }
-//} 
 
 ?>
 

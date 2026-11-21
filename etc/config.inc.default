@@ -78,8 +78,6 @@ $number_style = "US";
 
 define('MAX_OLD_TEAM_ID', 0); // Used to handle team IDs that have been re-numbered. Set to 28889 for d.net.
 
-$log_timing = 0;    // Set to 1 to log page load times
-
 ?>
 
 
