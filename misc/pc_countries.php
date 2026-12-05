@@ -60,26 +60,26 @@
 ?>
    <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
     <div class="text-sm font-semibold text-slate-700">Top countries by <?=$gproj->get_scaled_unit_name()?> (<?=($source == 'y') ? 'yesterday' : 'overall'?>)</div>
-    <div class="mt-3 space-y-2">
+    <div class="bars">
 <?php
    foreach ($bar_top as $r) {
      $flagcls = file_exists("../images/icons/flags/{$r['code']}.gif") ? "flag-{$r['code']}" : "";
-     $pct = min(100, max(1, 100 * $r[$bar_metric] / $bar_max));
+     $pct = round(min(100, max(1, 100 * $r[$bar_metric] / $bar_max)), 1);
 ?>
-     <div class="flex items-center gap-2 text-sm">
-      <span class="inline-flex w-32 shrink-0 items-center gap-1.5 truncate"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($r['code'])?>"></span> <?=safe_display($r['country'])?></span>
-      <span class="h-3 flex-1 rounded-full bg-slate-200"><span class="block h-3 rounded-full bg-indigo-600" style="width: <?=$pct?>%"></span></span>
-      <span class="w-24 shrink-0 text-right tabular-nums text-slate-600"><?=number_style_convert($r[$bar_metric])?></span>
+     <div>
+      <span><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($r['code'])?>"></span> <?=safe_display($r['country'])?></span>
+      <span><span style="width:<?=$pct?>%"></span></span>
+      <span><?=number_style_convert($r[$bar_metric])?></span>
      </div>
 <?php
    }
    if ($bar_other > 0) {
-     $pct = min(100, max(1, 100 * $bar_other / $bar_max));
+     $pct = round(min(100, max(1, 100 * $bar_other / $bar_max)), 1);
 ?>
-     <div class="flex items-center gap-2 text-sm">
-      <span class="w-32 shrink-0 truncate text-slate-500">Other</span>
-      <span class="h-3 flex-1 rounded-full bg-slate-200"><span class="block h-3 rounded-full bg-slate-400" style="width: <?=$pct?>%"></span></span>
-      <span class="w-24 shrink-0 text-right tabular-nums text-slate-600"><?=number_style_convert($bar_other)?></span>
+     <div class="o">
+      <span>Other</span>
+      <span><span style="width:<?=$pct?>%"></span></span>
+      <span><?=number_style_convert($bar_other)?></span>
      </div>
 <?php
    }
@@ -91,8 +91,8 @@
 
  print "
 	 <div class=\"mx-auto mt-4 max-w-3xl overflow-hidden rounded-lg border border-slate-200 shadow-sm\">
-	  <table class=\"w-full text-sm\">
-	   <tr>
+	  <table class=\"w-full text-sm dt\">
+	   <thead><tr>
             <th class=\"thead\" colspan=2>&nbsp;</th>";
  if ($source == 'y') {
    print "
@@ -112,12 +112,11 @@
 	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?>/Person</th>
 	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?></th>
 	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?>/Person</th>
-	   </tr>
+	   </tr></thead>
 <?php
 
  foreach ($country_rows as $i => $par) {
-   $t_row_bg = ($i % 2 == 0) ? 'bg-white' : 'bg-slate-50';
-   print "<tr class=\"border-b border-slate-100 last:border-0 $t_row_bg\">";
+   print "<tr>";
    $recs = $par['recs'];
    $units_total = $par['total'];
    $units_today = $par['today'];
@@ -128,12 +127,12 @@
    $f_blockavg_today = number_style_convert($units_today/$recs);
    $flagcls = file_exists("../images/icons/flags/{$par['code']}.gif") ? "flag-{$par['code']}" : "";
 ?>
-	    <td class="py-1.5 px-3 text-left"><span class="inline-flex items-center gap-1.5"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($par['code'])?>"></span> <?=safe_display($par['country'])?></span></td>
-	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_recs?></td>
-	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_units_total?></td>
-	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_blockavg_total?></td>
-	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_units_today?></td>
-	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_blockavg_today?></td>
+	    <td><span class="inline-flex items-center gap-1.5"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($par['code'])?>"></span> <?=safe_display($par['country'])?></span></td>
+	    <td class="n"><?=$f_recs?></td>
+	    <td class="n"><?=$f_units_total?></td>
+	    <td class="n"><?=$f_blockavg_total?></td>
+	    <td class="n"><?=$f_units_today?></td>
+	    <td class="n"><?=$f_blockavg_today?></td>
 	   </tr>
 <?php
  }

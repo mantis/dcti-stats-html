@@ -47,7 +47,8 @@ if ( $rows >= $limit ) {
 
 ?>
   <div class="mx-auto max-w-5xl overflow-hidden rounded-lg border border-slate-200 shadow-sm">
-   <table class="w-full text-sm">
+   <table class="w-full text-sm dt">
+    <thead>
     <tr>
        <td class="tfoot text-left"><?=$btn_back?></td>
        <td colspan="6" class="tfoot">&nbsp;</td>
@@ -63,6 +64,7 @@ if ( $rows >= $limit ) {
       <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?> Overall</th>
       <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?> Yesterday</th>
     </tr>
+    </thead>
     <?php
     $totalblocks=0;
     $totalblocksy=0;
@@ -80,15 +82,15 @@ if ( $rows >= $limit ) {
 
       $teamid = $teamTmp->get_id();
       ?>
-      <tr class="border-b border-slate-100 last:border-0 <?=$i % 2 == 0 ? 'bg-white' : 'bg-slate-50'?>">
-        <td class="py-1.5 px-3 text-left whitespace-nowrap"><?=$statsTmp->get_stats_item('rank')?><?=html_rank_arrow($statsTmp->get_stats_item('rank_change'))?></td>
-        <td class="py-1.5 px-3 text-left"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="tmsummary.php?project_id=<?=$project_id?>&amp;team=<?=$teamid?>"><?= safe_display($teamTmp->get_name()) ?></a></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=$first?></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=$last?></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=number_format($statsTmp->get_stats_item('days_working'), 0)?></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=number_format($statsTmp->get_stats_item('members_current'), 0)?></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=number_format( (float) $statsTmp->get_stats_item('work_total') * $gproj->get_scale(), 0)?></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=number_format( (float) $statsTmp->get_stats_item('work_today') * $gproj->get_scale(), 0)?></td>
+      <tr>
+        <td class="whitespace-nowrap"><?=$statsTmp->get_stats_item('rank')?><?=html_rank_arrow($statsTmp->get_stats_item('rank_change'))?></td>
+        <td><a href="tmsummary.php?project_id=<?=$project_id?>&amp;team=<?=$teamid?>"><?= safe_display($teamTmp->get_name()) ?></a></td>
+        <td class="n"><?=$first?></td>
+        <td class="n"><?=$last?></td>
+        <td class="n"><?=number_format($statsTmp->get_stats_item('days_working'), 0)?></td>
+        <td class="n"><?=number_format($statsTmp->get_stats_item('members_current'), 0)?></td>
+        <td class="n"><?=number_format( (float) $statsTmp->get_stats_item('work_total') * $gproj->get_scale(), 0)?></td>
+        <td class="n"><?=number_format( (float) $statsTmp->get_stats_item('work_today') * $gproj->get_scale(), 0)?></td>
       </tr>
       <?php
       unset($teamTmp);

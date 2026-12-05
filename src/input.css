@@ -58,6 +58,52 @@
     @apply bg-amber-50;
   }
 
+  /* Data table: <table class="dt">; put header rows in <thead>; zebra rows, td.n = right-aligned number/date. */
+  .dt tr {
+    @apply border-b border-slate-100 last:border-0;
+  }
+  .dt tbody tr:nth-child(odd) {
+    @apply bg-white;
+  }
+  .dt tbody tr:nth-child(even) {
+    @apply bg-slate-50;
+  }
+  .dt td {
+    @apply py-1.5 px-3;
+  }
+  .dt a {
+    @apply hover:text-indigo-800 hover:underline;
+  }
+  .dt td.n {
+    @apply text-right tabular-nums;
+  }
+
+  /* Bar chart rows: <div class="bars"><div>label, <span>track<span style="width:N%"></span></span>, value</div>...</div>; <div class="o"> = muted "other" row */
+  .bars {
+    @apply mt-3 space-y-2;
+  }
+  .bars > div {
+    @apply flex items-center gap-2 text-sm;
+  }
+  .bars > div > :nth-child(1) {
+    @apply inline-flex w-32 shrink-0 items-center gap-1.5 truncate;
+  }
+  .bars > div > :nth-child(2) {
+    @apply h-3 flex-1 rounded-full bg-slate-200;
+  }
+  .bars > div > :nth-child(2) > span {
+    @apply block h-3 rounded-full bg-indigo-600;
+  }
+  .bars > div > :nth-child(3) {
+    @apply w-24 shrink-0 text-right tabular-nums text-slate-600;
+  }
+  .bars > .o > :nth-child(1) {
+    @apply text-slate-500;
+  }
+  .bars > .o > :nth-child(2) > span {
+    @apply bg-slate-400;
+  }
+
   .thead {
     @apply bg-slate-800 text-slate-100 font-semibold py-2 px-3 align-bottom;
   }

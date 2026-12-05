@@ -186,7 +186,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
      print '<tr class="border-b border-slate-100 last:border-0">';
      print '<td class="py-1 pr-2"><span class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 shrink-0 rounded-full" style="background-color:' . $seg['color'] . '"></span><span class="text-slate-700">' . htmlspecialchars($seg['name']) . '</span></span></td>';
      print '<td class="py-1 text-right text-slate-500 tabular-nums">' . number_format($pct, 1) . '%</td>';
-     print '</tr>';
+     print '</tr></thead>';
    }
    print '</tbody></table>';
    print '</div>';
@@ -204,8 +204,8 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
  $cols = 3;
  print "
     <div class=\"mx-auto max-w-4xl overflow-hidden rounded-lg border border-slate-200 shadow-sm\">
-     <table class=\"w-full text-sm\">
-      <tr>";
+     <table class=\"w-full text-sm dt\">
+      <thead><tr>";
  for($i=0; $i < strlen($view); $i++) {
    $ch = substr($view,$i,1);
    if($ch == 'c') {
@@ -231,9 +231,8 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
  $total_yesterday = 0;
  $total_overall = 0;
  for ($i = 0; $i<$rows; $i++) {
-   $t_row_bg = ($i % 2 == 0) ? 'bg-white' : 'bg-slate-50';
 ?>
-<tr class="border-b border-slate-100 last:border-0 <?=$t_row_bg?>">
+<tr>
 <?php
  $gdb->data_seek($i);
  $par = $gdb->fetch_object();
@@ -244,22 +243,22 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
  for($j=0; $j < strlen($view); $j++) {
    $ch = substr($view,$j,1);
-   if($ch == 'c') print "<td class=\"py-1.5 px-3 text-left\"><span class=\"inline-flex items-center gap-1.5\"><span class=\"cpu cpu-".sprite_name($par->cpuimage)."\"></span> $par->cpuname</span></td>\n";
-   if($ch == 'o') print "<td class=\"py-1.5 px-3 text-left\"><span class=\"inline-flex items-center gap-1.5\"><span class=\"os os-".sprite_name($par->osimage)."\"></span> $par->osname</span></td>\n";
-   if($ch == 'v') print "<td class=\"py-1.5 px-3 text-left\">$par->ver</td>\n";
+   if($ch == 'c') print "<td><span class=\"inline-flex items-center gap-1.5\"><span class=\"cpu cpu-".sprite_name($par->cpuimage)."\"></span> $par->cpuname</span></td>\n";
+   if($ch == 'o') print "<td><span class=\"inline-flex items-center gap-1.5\"><span class=\"os os-".sprite_name($par->osimage)."\"></span> $par->osname</span></td>\n";
+   if($ch == 'v') print "<td>$par->ver</td>\n";
  }
 
  print "
- 	<td class=\"py-1.5 px-3 text-right tabular-nums\">$firstd</td>
- 	<td class=\"py-1.5 px-3 text-right tabular-nums\">$lastd</td>
+ 	<td class=\"n\">$firstd</td>
+ 	<td class=\"n\">$lastd</td>
  ";
 
  if($show_yesterday) {
-   print "<td class=\"py-1.5 px-3 text-right tabular-nums\">" . number_style_convert( (float) $par->yesterday ) . "</td>\n";
+   print "<td class=\"n\">" . number_style_convert( (float) $par->yesterday ) . "</td>\n";
    $total_yesterday += (float) $par->yesterday ;
  }
  if($show_total) {
-   print "<td class=\"py-1.5 px-3 text-right tabular-nums\">" . number_style_convert( (float) $par->total ) . "</td>\n";
+   print "<td class=\"n\">" . number_style_convert( (float) $par->total ) . "</td>\n";
    $total_overall += (float) $par->total ;
  }
  print "</tr>";

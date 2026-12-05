@@ -87,23 +87,22 @@ print "
 
     <div class=\"overflow-hidden rounded-lg border border-slate-200 shadow-sm\">
       <div class=\"phead2 bg-slate-100 py-2 text-center\">Current Voting Scoreboard</div>
-      <table class=\"w-full text-sm\">
-        <tr>
+      <table class=\"w-full text-sm dt\">
+        <thead><tr>
           <th class=\"thead text-left\">Non-Profit</th>
           <th class=\"thead text-right\">Votes</th>
           <th class=\"thead text-right\">Supporters</th>
-        </tr>";
+        </tr></thead>";
  for( $i=0; $i<$rows; $i++) {
    $gdb->data_seek($i);
    $par = $gdb->fetch_object();
    $votes = number_style_convert($par->votes);
    $people = number_style_convert($par->people);
-   $t_row_bg = ($i % 2 == 0) ? 'bg-white' : 'bg-slate-50';
    print "
-        <tr class=\"border-b border-slate-100 last:border-0 $t_row_bg\">
-          <td class=\"py-1.5 px-3\">$par->name</td>
-          <td class=\"py-1.5 px-3 text-right tabular-nums\">$votes</td>
-          <td class=\"py-1.5 px-3 text-right tabular-nums\">$people</td>
+        <tr>
+          <td>$par->name</td>
+          <td class=\"n\">$votes</td>
+          <td class=\"n\">$people</td>
         </tr>";
  }
  print "

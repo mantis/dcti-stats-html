@@ -17,7 +17,7 @@
    </div>
   </div>
 <?php
-    if($debug === $true) {
+    if($debug) {
         $queries = $gdb->get_queries();
         ?>
         <script>

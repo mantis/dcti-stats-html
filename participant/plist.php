@@ -23,15 +23,15 @@ include "../templates/header.inc";
 
 ?>
     <div class="mx-auto max-w-4xl overflow-hidden rounded-lg border border-slate-200 shadow-sm">
-     <table class="w-full text-sm">
-      <tr>
+     <table class="w-full text-sm dt">
+      <thead><tr>
        <th class="thead text-left">Rank</th>
        <th class="thead text-left">Participant</th>
        <th class="thead text-right">First Unit</th>
        <th class="thead text-right">Last Unit</th>
        <th class="thead text-right">Days</th>
        <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?></th>
-      </tr>
+      </tr></thead>
 <?php
 
 $totalrows = 0;
@@ -43,13 +43,13 @@ if ($plist) {
 		$statspar =& $par->get_current_stats();
 	    $totalblocks = $totalblocks + (float) $statspar -> get_stats_item('blocks') * $gproj->get_scale();
 	    ?>
-		<tr class="border-b border-slate-100 last:border-0 <?=$i % 2 == 0 ? 'bg-white' : 'bg-slate-50'?>">
-			<td class="py-1.5 px-3 text-left whitespace-nowrap"><?=$statspar -> get_stats_item('rank')?><?=html_rank_arrow($statspar -> get_stats_item('change')) ?></td>
-			<td class="py-1.5 px-3 text-left"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="psummary.php?project_id=<?=$project_id?>&amp;id=<?=$par -> get_id() ?>"><?=safe_display($par -> get_display_name()) ?></a></td>
-			<td class="py-1.5 px-3 text-right tabular-nums"><?=$statspar -> get_stats_item('first_date') ?></td>
-			<td class="py-1.5 px-3 text-right tabular-nums"><?=$statspar -> get_stats_item('last_date') ?></td>
-			<td class="py-1.5 px-3 text-right tabular-nums"><?=$statspar -> get_stats_item('days_working')?></td>
-			<td class="py-1.5 px-3 text-right tabular-nums"><?=number_style_convert((float) $statspar -> get_stats_item('blocks') * $gproj->get_scale()) ?></td>
+		<tr>
+			<td class="whitespace-nowrap"><?=$statspar -> get_stats_item('rank')?><?=html_rank_arrow($statspar -> get_stats_item('change')) ?></td>
+			<td><a href="psummary.php?project_id=<?=$project_id?>&amp;id=<?=$par -> get_id() ?>"><?=safe_display($par -> get_display_name()) ?></a></td>
+			<td class="n"><?=$statspar -> get_stats_item('first_date') ?></td>
+			<td class="n"><?=$statspar -> get_stats_item('last_date') ?></td>
+			<td class="n"><?=$statspar -> get_stats_item('days_working')?></td>
+			<td class="n"><?=number_style_convert((float) $statspar -> get_stats_item('blocks') * $gproj->get_scale()) ?></td>
 		</tr>
 	 <?php
 	    $i++;
