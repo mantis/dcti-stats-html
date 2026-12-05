@@ -63,14 +63,11 @@
     <div class="mt-3 space-y-2">
 <?php
    foreach ($bar_top as $r) {
-     $icofn = "/images/icons/flags/{$r['code']}.gif";
-     if (!file_exists("..$icofn")) {
-       $icofn = "/images/icons/flags/unknown.gif";
-     }
+     $flagcls = file_exists("../images/icons/flags/{$r['code']}.gif") ? "flag-{$r['code']}" : "";
      $pct = min(100, max(1, 100 * $r[$bar_metric] / $bar_max));
 ?>
      <div class="flex items-center gap-2 text-sm">
-      <span class="inline-flex w-32 shrink-0 items-center gap-1.5 truncate"><img src="<?=$icofn?>" alt="<?=safe_display($r['code'])?>" height=14 width=14> <?=safe_display($r['country'])?></span>
+      <span class="inline-flex w-32 shrink-0 items-center gap-1.5 truncate"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($r['code'])?>"></span> <?=safe_display($r['country'])?></span>
       <span class="h-3 flex-1 rounded-full bg-slate-200"><span class="block h-3 rounded-full bg-indigo-600" style="width: <?=$pct?>%"></span></span>
       <span class="w-24 shrink-0 text-right tabular-nums text-slate-600"><?=number_style_convert($r[$bar_metric])?></span>
      </div>
@@ -129,12 +126,9 @@
    $f_blockavg_total = number_style_convert($units_total/$recs);
    $f_units_today = number_style_convert($units_today);
    $f_blockavg_today = number_style_convert($units_today/$recs);
-   $icofn = "/images/icons/flags/{$par['code']}.gif";
-   if(!file_exists("..$icofn")) {
-     $icofn = "/images/icons/flags/unknown.gif";
-   }
+   $flagcls = file_exists("../images/icons/flags/{$par['code']}.gif") ? "flag-{$par['code']}" : "";
 ?>
-	    <td class="py-1.5 px-3 text-left"><span class="inline-flex items-center gap-1.5"><img src="<?=$icofn?>" alt="<?=safe_display($par['code'])?>" height=14 width=14> <?=safe_display($par['country'])?></span></td>
+	    <td class="py-1.5 px-3 text-left"><span class="inline-flex items-center gap-1.5"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($par['code'])?>"></span> <?=safe_display($par['country'])?></span></td>
 	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_recs?></td>
 	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_units_total?></td>
 	    <td class="py-1.5 px-3 text-right tabular-nums"><?=$f_blockavg_total?></td>

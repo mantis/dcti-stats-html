@@ -1,4 +1,6 @@
 <?php
+// "Win32.gif" -> "Win32" (icon sprite class suffix)
+function sprite_name($f) { return preg_replace('/[^A-Za-z0-9_-]/', '', pathinfo($f, PATHINFO_FILENAME)); }
 
 # $Id: platformlist.php,v 1.27 2005/07/22 16:55:04 decibel Exp $
 
@@ -242,8 +244,8 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
  for($j=0; $j < strlen($view); $j++) {
    $ch = substr($view,$j,1);
-   if($ch == 'c') print "<td class=\"py-1.5 px-3 text-left\"><span class=\"inline-flex items-center gap-1.5\"><img alt=\"\" height=\"14\" width=\"14\" src=\"/images/icons/cpu/$par->cpuimage\"> $par->cpuname</span></td>\n";
-   if($ch == 'o') print "<td class=\"py-1.5 px-3 text-left\"><span class=\"inline-flex items-center gap-1.5\"><img alt=\"\" height=\"14\" width=\"14\" src=\"/images/icons/os/$par->osimage\"> $par->osname</span></td>\n";
+   if($ch == 'c') print "<td class=\"py-1.5 px-3 text-left\"><span class=\"inline-flex items-center gap-1.5\"><span class=\"cpu cpu-".sprite_name($par->cpuimage)."\"></span> $par->cpuname</span></td>\n";
+   if($ch == 'o') print "<td class=\"py-1.5 px-3 text-left\"><span class=\"inline-flex items-center gap-1.5\"><span class=\"os os-".sprite_name($par->osimage)."\"></span> $par->osname</span></td>\n";
    if($ch == 'v') print "<td class=\"py-1.5 px-3 text-left\">$par->ver</td>\n";
  }
 

@@ -14,8 +14,7 @@
     if( file_exists($filename)) {
         readfile($filename);
     } else {
-        display_last_update();
-        trigger_error("Apologies, these pages are currently being built. Please try again in a few minutes",E_USER_ERROR);
+        include("../templates/stale.inc");
     }
 
     include '../templates/footer.inc';
