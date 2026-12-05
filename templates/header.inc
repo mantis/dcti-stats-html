@@ -14,6 +14,7 @@ if (isset($project_id)) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>stats.distributed.net - <?php if (isset($gproj)) { echo $gproj->get_name(); }?> <?=$title?></title>
   <link rel="stylesheet" type="text/css" href="/css/default.css" />
+  <link rel="stylesheet" type="text/css" href="/css/sprites.css" />
  </head>
  <body class="bg-[#eee] text-slate-900 antialiased">
   <div class="lg:flex lg:items-start">
