@@ -58,52 +58,52 @@ if (isset($project_id)) {
     </div>
     <?php } ?>
 
-    <nav class="pl-[70px] pr-5 pb-6 space-y-6 text-sm">
-     <div>
-      <div class="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">Project Stats</div>
-      <div class="space-y-1">
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/projects.php?<?=$t_project_id?>">Overall Project Stats</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/keyrate.php?<?=$t_project_id?>">Keyrate History</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/misc/participation.php?<?=$t_project_id?>">Participation History</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/misc/platformlist.php?<?=$t_project_id?>&amp;view=tco">CPU/OS Distribution</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/misc/countries.php?<?=$t_project_id?>">Participating Countries</a>
+    <nav class="pl-[70px] pr-5 pb-6">
+     <div class="nav-group">
+      <div class="nav-label">Project Stats</div>
+      <div>
+       <a class="nav-link" href="/projects.php?<?=$t_project_id?>">Overall Project Stats</a>
+       <a class="nav-link" href="/keyrate.php?<?=$t_project_id?>">Keyrate History</a>
+       <a class="nav-link" href="/misc/participation.php?<?=$t_project_id?>">Participation History</a>
+       <a class="nav-link" href="/misc/platformlist.php?<?=$t_project_id?>&amp;view=tco">CPU/OS Distribution</a>
+       <a class="nav-link" href="/misc/countries.php?<?=$t_project_id?>">Participating Countries</a>
        <?php if ( isset( $gproj ) && $gproj->get_prize() <> 0 ) { ?>
-        <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/misc/money.php?<?=$t_project_id?>">Distribution of Prize Money</a>
+        <a class="nav-link" href="/misc/money.php?<?=$t_project_id?>">Distribution of Prize Money</a>
        <?php } ?>
       </div>
      </div>
 
-     <div>
-      <div class="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">Participant Stats</div>
-      <div class="space-y-1 mb-2">
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/participant/plist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100">Top 100 Participants Overall</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/participant/plist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100&amp;source=y">Top 100 Participants Yesterday</a>
+     <div class="nav-group">
+      <div class="nav-label">Participant Stats</div>
+      <div>
+       <a class="nav-link" href="/participant/plist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100">Top 100 Participants Overall</a>
+       <a class="nav-link" href="/participant/plist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100&amp;source=y">Top 100 Participants Yesterday</a>
       </div>
-      <form method="GET" name="par-search" id="par-search" action="/participant/psearch.php" class="flex gap-1.5">
+      <form method="GET" name="par-search" id="par-search" action="/participant/psearch.php" class="mt-2 flex gap-1.5">
        <input type="hidden" name="project_id" value="<?=$project_id ?? ""?>">
        <input class="min-w-0 flex-1 rounded border-0 bg-white px-2 py-1 text-slate-800 placeholder-slate-500 focus:ring-2 focus:ring-indigo-500" type="text" name="st" size="16" maxlength="42" placeholder="Search participants">
        <input class="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500 cursor-pointer" type="submit" value="Go">
       </form>
      </div>
 
-     <div>
-      <div class="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">Team Stats</div>
-      <div class="space-y-1 mb-2">
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/team/tlist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100">Top 100 Teams Overall</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/team/tlist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100&amp;source=y">Top 100 Teams Yesterday</a>
+     <div class="nav-group">
+      <div class="nav-label">Team Stats</div>
+      <div>
+       <a class="nav-link" href="/team/tlist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100">Top 100 Teams Overall</a>
+       <a class="nav-link" href="/team/tlist.php?<?=$t_project_id?>&amp;low=1&amp;limit=100&amp;source=y">Top 100 Teams Yesterday</a>
       </div>
-      <form id="team-search" name="team-search" method="GET" action="/team/tsearch.php" class="flex gap-1.5">
+      <form id="team-search" name="team-search" method="GET" action="/team/tsearch.php" class="mt-2 flex gap-1.5">
        <input type="hidden" name="project_id" value="<?=$project_id ?? ""?>">
        <input class="min-w-0 flex-1 rounded border-0 bg-white px-2 py-1 text-slate-800 placeholder-slate-500 focus:ring-2 focus:ring-indigo-500" type="text" name="st" size="16" maxlength="32" placeholder="Search teams">
        <input class="rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo-500 cursor-pointer" type="submit" value="Go">
       </form>
      </div>
 
-     <div>
-      <div class="text-xs font-semibold uppercase tracking-wide text-slate-600 mb-2">Account</div>
-      <div class="space-y-1">
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/participant/pedit.php?project_id=<?=isset($gproj) ? $gproj->get_id() : ""?>">Edit your Information</a>
-       <a class="block rounded px-2 py-1 -mx-2 text-slate-800 hover:bg-slate-200 hover:text-black" href="/team/newteam1.php">Create a new Team</a>
+     <div class="nav-group">
+      <div class="nav-label">Account</div>
+      <div>
+       <a class="nav-link" href="/participant/pedit.php?project_id=<?=isset($gproj) ? $gproj->get_id() : ""?>">Edit your Information</a>
+       <a class="nav-link" href="/team/newteam1.php">Create a new Team</a>
       </div>
      </div>
     </nav>

@@ -45,6 +45,9 @@ npm run watch:css     # rebuild on change
 
 Rebuild and commit `css/default.css` after adding new Tailwind classes to a template.
 
+`src/common.css` (palette, link style, sidebar `nav-*` classes) is shared with dnet-web, which keeps an identical copy
+at `src/common.css`. Edit one and copy it over the other so the two sites stay in step.
+
 ## Icon sprites
 
 The flag, CPU and OS icons (14x14) are packed into one PNG per set instead of one request per icon:
