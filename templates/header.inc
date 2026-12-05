@@ -110,9 +110,9 @@ if (isset($project_id)) {
    </aside>
 
    <div class="min-w-0 flex-1 lg:flex lg:flex-col lg:min-h-screen">
-    <div class="border-b border-slate-200 bg-[#bbb] px-4 py-3">
+    <div class="flex items-center justify-between gap-4 border-b-2 border-indigo-500 bg-[#bbb] px-6 py-4">
      <?php if (isset($title)) { ?>
-      <h1 class="text-lg font-semibold text-slate-900"><?=$title?></h1>
+      <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-900"><?=$title?></h1>
      <?php } ?>
     </div>
 
