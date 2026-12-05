@@ -31,12 +31,7 @@ $readonly_secure = $readonly;
 // Debugging Setup //
 /////////////////////
 
-define("DEBUG_SHOW_QUERY", 1);
-define("DEBUG_TIME", DEBUG_SHOW_QUERY+1);
-define("DEBUG_PROFILE", DEBUG_TIME+1);
-define("DEBUG_TRACE", DEBUG_PROFILE+1);
-
-$debug = 0;
+$debug = false;
 
 
 ///////////////////////////

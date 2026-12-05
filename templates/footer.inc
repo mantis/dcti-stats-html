@@ -17,7 +17,7 @@
    </div>
   </div>
 <?php
-    if($debug >= DEBUG_SHOW_QUERY) {
+    if($debug === $true) {
         $queries = $gdb->get_queries();
         ?>
         <script>
@@ -29,9 +29,6 @@
         </script>
         <?php
     }
-    if($debug >= DEBUG_TRACE) { echo xdebug_dump_function_trace(); }
-    if($debug >= DEBUG_PROFILE) { echo xdebug_dump_function_profile(); }
-
 ?>
 
 <script src="http://www.google-analytics.com/urchin.js" type="text/javascript">

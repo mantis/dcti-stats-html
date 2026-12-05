@@ -13,15 +13,4 @@ if ( rand(1,100) <= 20 ) {
 }
 */
 
-if ( isset($log_timing) ) {
-    if ( $log_timing == 1 ) {
-        include_once "timing.inc";
-        timer_start('log');
-    }
-} else {
-    $log_timing = 0;
-}
-
-include "debug.inc";
-
 ?>
