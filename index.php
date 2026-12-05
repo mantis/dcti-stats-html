@@ -19,6 +19,7 @@ $stats_projects = array(
     array('id' => 205, 'name' => 'RC5-64 (all)', 'icon' => 'cowhead-96x96.png', 'desc' => 'RC5-64, plus the work done after the key was found',        'status' => 'completed'),
 );
 
+$no_project = true; // home page: sidebar shows no project selected
 include "templates/header.inc";
 ?>
 

@@ -12,7 +12,7 @@ if (isset($project_id)) {
  <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>stats.distributed.net - <?php if (isset($gproj)) { echo $gproj->get_name(); }?> <?=$title?></title>
+  <title>stats.distributed.net - <?php if (empty($no_project) && isset($gproj)) { echo $gproj->get_name(); }?> <?=$title?></title>
   <link rel="stylesheet" type="text/css" href="/css/default.css" />
   <link rel="stylesheet" type="text/css" href="/css/sprites.css" />
  </head>
@@ -21,36 +21,23 @@ if (isset($project_id)) {
 
    <aside class="bg-[linear-gradient(to_right,#999_59px,#ccc_59px)] text-slate-800 lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
     <div class="flex items-center py-5 pr-5">
-     <a href="/" class="shrink-0"><img src="/images/Web-logo.png" alt="stats.distributed.net" height="105" width="140" class="block"></a>
+     <a href="https://www.distributed.net/" title="distributed.net" class="shrink-0"><img src="/images/Web-logo.png" alt="distributed.net" height="105" width="140" class="block"></a>
      <button type="button" aria-controls="site-menu" aria-expanded="false" aria-label="Menu" onclick="var m=document.getElementById('site-menu');m.classList.toggle('hidden');this.setAttribute('aria-expanded',!m.classList.contains('hidden'))" class="lg:hidden ml-auto shrink-0 rounded p-2 text-slate-800 hover:bg-slate-200 hover:text-black">
       <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
      </button>
     </div>
-    <div class="min-w-0 pb-5 pl-[70px] pr-5">
-     <div class="min-w-0">
-      <div class="flex min-w-0 items-center gap-2">
-       <div class="min-w-0 truncate text-black font-semibold leading-tight">
-        <?php if(isset($gproj) && $gproj->get_name() != null) { echo safe_display($gproj->get_name()); } else { echo "stats.distributed.net"; } ?>
-       </div>
-<?php if ( isset( $project_id ) && function_exists( 'stats_project_is_completed' ) && stats_project_is_completed( $project_id ) ) { ?>
-       <span class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-medium text-slate-600">Completed</span>
-<?php } ?>
-      </div>
-      <a href="https://www.distributed.net/" class="text-xs text-slate-600 hover:text-black">distributed.net &uarr;</a>
-     </div>
-    </div>
-
     <div id="site-menu" class="hidden lg:block">
     <?php if ( isset( $project_id ) && function_exists( 'stats_project_switch_options' ) ) { ?>
-    <div class="pl-[70px] pr-5 pb-5">
-     <label for="project-switch" class="block text-xs font-semibold uppercase tracking-wide text-slate-600 mb-1">Project</label>
-     <form method="GET" action="<?=$myname?>" class="flex gap-1.5">
+    <div class="pl-[70px] pr-5 pb-6">
+     <label for="project-switch" class="nav-label block">Project</label>
+     <form method="GET" action="<?=empty($no_project) ? $myname : '/projects.php'?>" class="flex gap-1.5">
       <?php foreach ( $_GET as $t_gk => $t_gv ) { if ( $t_gk != 'project_id' ) { ?>
        <input type="hidden" name="<?=htmlspecialchars($t_gk)?>" value="<?=htmlspecialchars(stripslashes($t_gv))?>">
       <?php } } ?>
       <select id="project-switch" name="project_id" onchange="this.form.submit()" class="min-w-0 flex-1 rounded border-0 bg-white px-2 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500">
+       <?php if ( !empty($no_project) ) { ?><option value="" selected disabled>Select a project&hellip;</option><?php } ?>
        <?php foreach ( stats_project_switch_options( isset($project_filter) ? $project_filter : null ) as $t_pid => $t_plabel ) { ?>
-        <option value="<?=$t_pid?>" <?=($t_pid == $project_id) ? 'selected' : ''?>><?=safe_display($t_plabel)?></option>
+        <option value="<?=$t_pid?>" <?=(empty($no_project) && $t_pid == $project_id) ? 'selected' : ''?>><?=safe_display($t_plabel)?></option>
        <?php } ?>
       </select>
       <noscript><input class="rounded bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 cursor-pointer" type="submit" value="Go"></noscript>
@@ -113,7 +100,11 @@ if (isset($project_id)) {
    <div class="min-w-0 flex-1 lg:flex lg:flex-col lg:min-h-screen">
     <div class="flex items-center justify-between gap-4 border-b-2 border-indigo-500 bg-[#bbb] px-6 py-4">
      <?php if (isset($title)) { ?>
-      <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-900"><?=$title?></h1>
+      <?php
+        $t_pname = (empty($no_project) && isset($gproj)) ? (string) $gproj->get_name() : '';
+        $t_h1 = ($t_pname !== '' && strpos($title, $t_pname) !== 0) ? safe_display($t_pname) . ' &ndash; ' . $title : $title;
+      ?>
+      <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-900"><?=$t_h1?></h1>
      <?php } ?>
     </div>
 
