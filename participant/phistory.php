@@ -67,18 +67,18 @@ $unit_name = safe_display($gproj->get_scaled_unit_name());
         <div id="ph-chart" class="w-full text-sm text-slate-500">
         </div>
         <p id="ph-note" class="text-xs text-slate-600"></p>
-        <noscript><p class="text-xs text-slate-500">Charts need JavaScript; the daily table below has the same data.</p></noscript>
+        <noscript><p class="text-xs text-slate-500">Charts and tables need JavaScript.</p></noscript>
       </section>
 
-      <section class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <h2 class="font-medium">Monthly totals</h2>
-        <div class="mt-2 max-h-96 overflow-auto">
+      <details open class="rounded-lg border border-slate-200 bg-white shadow-sm">
+        <summary class="cursor-pointer p-4 font-medium">Monthly history</summary>
+        <div class="max-h-96 overflow-auto px-4 pb-4">
           <table class="w-full text-sm tabular-nums" id="ph-months">
             <thead><tr class="sticky top-0 bg-white text-slate-600"><th class="py-1 text-left font-medium">Month</th><th class="py-1 text-right font-medium">Days active</th><th class="py-1 text-right font-medium"><?=$unit_name?></th><th class="py-1 text-right font-medium">Avg per active day</th></tr></thead>
             <tbody></tbody>
           </table>
         </div>
-      </section>
+      </details>
     </div>
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.min.css">
@@ -147,6 +147,17 @@ $unit_name = safe_display($gproj->get_scaled_unit_name());
           '</td><td class="py-1 text-right">' + fmt(o.v) + '</td><td class="py-1 text-right">' + fmt(o.v / o.days) + '</td></tr>';
       }).join('');
 
+      // Daily table, newest first (built here, not in HTML, to keep the page small)
+      var maxDay = peak[1] || 1;
+      // table sits below this script, so wait for it
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('ph-days').innerHTML = DAILY.slice().reverse().map(function (r, i) {
+        return '<tr class="border-b border-slate-100 last:border-0 ' + (i % 2 ? 'bg-slate-50' : 'bg-white') + '"><td class="py-1.5 px-3 text-left">' + r[0] +
+          '</td><td class="py-1.5 px-3 text-right tabular-nums">' + fmt(r[1]) + '</td><td class="py-1.5 px-3"><div class="h-2 rounded-full bg-indigo-600" style="width:' +
+          (Math.floor(r[1] / maxDay * 200) + 1) + 'px"></div></td></tr>';
+      }).join('');
+      });
+
       // Chart (uPlot; hover values come from its built-in legend)
       var chartEl = $('ph-chart'), plot = null, state = {view: 'recent', log: true};
       var ts = function (d) { return d.getTime() / 1000; };
@@ -205,40 +216,12 @@ $unit_name = safe_display($gproj->get_scaled_unit_name());
     <details class="mx-auto mt-4 max-w-4xl overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm" <?=count($phistory_daily) > 0 ? '' : 'open'?>>
       <summary class="cursor-pointer p-4 font-medium">Daily history</summary>
       <table class="w-full text-sm">
-      <tr>
+      <thead><tr>
        <th class="thead text-left">Date</th>
        <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?></th>
        <th class="thead"></th>
-      </tr>
-<?php
-
-$maxwork_units = (float) 0;
-foreach ($history as $histrow)
-{
-    if($histrow->work_units > $maxwork_units) {
-        $maxwork_units = $histrow->work_units;
-    }
-}
-
-$i = 0;
-foreach ($history as $histrow)
-{
-    $work_units_fmt = number_format($histrow->work_units*$gproj->get_scale(), 0);
-    $date_fmt = $histrow->stats_date;
-    $width = (int) (((float)$histrow->work_units / $maxwork_units) * 200) + 1;
-    ?>
-      <tr class="border-b border-slate-100 last:border-0 <?=$i % 2 == 0 ? 'bg-white' : 'bg-slate-50'?>">
-      <?php if ( $random_stats == 1 ) { ?>
-        <!-- Mmmm... random data... -->
-      <?php } ?>
-        <td class="py-1.5 px-3 text-left"><?=$date_fmt?></td>
-        <td class="py-1.5 px-3 text-right tabular-nums"><?=$work_units_fmt?></td>
-        <td class="py-1.5 px-3"><div class="h-2 rounded-full bg-indigo-600" style="width: <?=$width?>px"></div></td>
-      </tr>
-<?php
-	$i++;
-	}
-?>
+      </tr></thead>
+      <tbody id="ph-days"></tbody>
       </table>
     </details>
     <p class="mt-4 text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="psummary.php?project_id=<?=$project_id?>&amp;id=<?=$id?>">View <?=safe_display($gpart->get_display_name())?>'s Participant Summary</a></p>
