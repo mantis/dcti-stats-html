@@ -281,7 +281,7 @@ class DB {
      */
     function close()
       {
-        return pgsql_close($this -> _link_id);
+        return pg_close($this -> _link_id);
       }
 
 
