@@ -71,9 +71,9 @@ $gdb = new DB($conn_string);
 $gproj = new Project($gdb, $project_id);
 
 // Canonical list of switchable projects, used by the sidebar project
-// switcher (templates/header.inc). A page can narrow this by setting
+// switcher (templates/header.php). A page can narrow this by setting
 // $project_filter to an array of project ids *before* including
-// templates/header.inc (see project/ogr_status.php for an example).
+// templates/header.php (see project/ogr_status.php for an example).
 $stats_project_list = array(
     3   => 'RC5-56',
     5   => 'RC5-64',
@@ -148,9 +148,9 @@ function last_update($type)
 }
 
 // Sets $lastupdate (fetching it via last_update() when $type is given), which
-// templates/footer.inc then displays as the "data shown reflects..." banner.
+// templates/footer.php then displays as the "data shown reflects..." banner.
 // This used to also print that banner inline as a table row/close, back when
-// templates/header.inc opened a <table> for the whole page; the sidebar shell
+// templates/header.php opened a <table> for the whole page; the sidebar shell
 // no longer does, so it just sets the variable now.
 function display_last_update($type = null)
 {

@@ -3,13 +3,13 @@
 // Participation history: daily active participant/team counts, rendered
 // client-side with uPlot from daily_summary (misc/participation_history_data.php).
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 
 $title = "Participation History";
 
-include "../templates/header.inc";
+include "../templates/header.php";
 ?>
 
 <div class="mx-auto max-w-4xl">
@@ -96,4 +96,4 @@ include "../templates/header.inc";
 })();
 </script>
 
-<?php include "../templates/footer.inc"; ?>
+<?php include "../templates/footer.php"; ?>

@@ -3,7 +3,7 @@
 //
 // tmsecure.inc logs the coordinator in from an emailed link (?t=) and sets $gteam and $token.
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/tmsecure.inc";
@@ -65,7 +65,7 @@ if ($gteam->get_listmode() <= 2) {
 }
 
 $title = "Edit Team Information";
-include "../templates/header.inc";
+include "../templates/header.php";
 display_last_update('t');
 ?>
   <div class="mx-auto max-w-2xl">
@@ -171,4 +171,4 @@ display_last_update('t');
     </form>
 <?php } ?>
   </div>
-<?php include "../templates/footer.inc"; ?>
+<?php include "../templates/footer.php"; ?>

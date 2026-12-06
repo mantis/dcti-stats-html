@@ -9,7 +9,7 @@
 //   source == "y" for yesterday, all other values ignored.
 
 include "../etc/limit.inc";  // Handles low, high, limit calculations
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/team.php";
@@ -24,7 +24,7 @@ if ("$source" == "y") {
 
 $lastupdate = last_update('t');
 
-include "../templates/header.inc";
+include "../templates/header.php";
 
 // Get the results
 #$team = new Team($gdb, $gproj);
@@ -110,4 +110,4 @@ if ( $rows >= $limit ) {
     </tr>
    </table>
   </div>
-<?php include "../templates/footer.inc";?>
+<?php include "../templates/footer.php";?>

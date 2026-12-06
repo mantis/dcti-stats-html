@@ -4,7 +4,7 @@
 // ************ Filename: ogr_status.php             ***
 
 // ************ Setup any USE statements and initialize variables
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/db_pgsql.php";
 include "../etc/project.inc";
@@ -53,7 +53,7 @@ $title = "Stubspace Status";
 
 $project_filter = array(25, 26, 27, 28);
 
-include "../templates/header.inc";
+include "../templates/header.php";
 
 $nextRowClass = "row2";
 ?>
@@ -196,6 +196,6 @@ for($i = 0; $i < $cnt; $i++)
 echo "</table>\n";
 echo "<br /><br />";
 
-include "../templates/footer.inc";
+include "../templates/footer.php";
 
 ?>

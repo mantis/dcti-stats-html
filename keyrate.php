@@ -6,13 +6,13 @@
 // for a handful of hardcoded project ids; now works for any project with
 // daily_summary history.
 
-include "etc/global.inc";
+include "etc/global.php";
 include "etc/modules.inc";
 include "etc/project.inc";
 
 $title = "Keyrate History";
 
-include "templates/header.inc";
+include "templates/header.php";
 ?>
 
 <div class="mx-auto max-w-4xl">
@@ -96,4 +96,4 @@ include "templates/header.inc";
 })();
 </script>
 
-<?php include "templates/footer.inc"; ?>
+<?php include "templates/footer.php"; ?>

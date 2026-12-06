@@ -3,7 +3,7 @@
 // project_id == project id
 // WARNING: experimental, the schema is subject to change at any time.
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/project.inc";
 include "json.inc";
 

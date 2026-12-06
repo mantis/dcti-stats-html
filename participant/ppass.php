@@ -6,14 +6,14 @@
  
   $myname = "ppass.php";
 
-  include "../etc/global.inc";
+  include "../etc/global.php";
   include "../etc/modules.inc";
   include "../etc/project.inc";
   include "../etc/participant.php";
 
   $title = "Password request: individual email [$id]";
 
-  include "../templates/header.inc";
+  include "../templates/header.php";
   display_last_update();
 
   $id = 0 + $id;
@@ -26,7 +26,7 @@
  	 or your browser doesn't support the forms that we are using.  Please attempt to correct the problem, or
 	 mail <a href=\"mailto:stats@distributed.net\">stats@distributed.net</a> for help.
 	</h3>";
-    include "../templates/footer.inc";
+    include "../templates/footer.php";
     exit();
   }
 
@@ -59,7 +59,7 @@
          try again later. If you have further questions you can mail
          <a href=\"mailto:stats@distributed.net\">stats@distributed.net</a> for help.
         </h3>";
-      include "../templates/footer.inc";
+      include "../templates/footer.php";
       exit();
     }
 

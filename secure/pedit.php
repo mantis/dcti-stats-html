@@ -5,7 +5,7 @@
 // psecure.inc will obtain $id and $pass from the user.
 // Input may come from the url, http headers, or a client cookie
   
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/project.inc";
 include "../etc/modules.inc";
 include "../etc/team.php";

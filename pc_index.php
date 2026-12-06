@@ -4,7 +4,7 @@
 
   $title = "Overall Project Stats";
 
-  include "etc/global.inc";
+  include "etc/global.php";
   include "etc/modules.inc";
   include "etc/projectstats.php";
   include "etc/project.inc";

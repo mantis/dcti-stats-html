@@ -5,7 +5,7 @@
 // psecure.inc logs the user in from an emailed link (?t=) and sets $gpart, $id and $token.
 // Input may come from the url, http headers, or a client cookie
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/project.inc";
 include "../etc/modules.inc";
 include "../etc/psecure.inc";
@@ -200,7 +200,7 @@ switch ($gpart->get_dem_motivation()) {
 		break;
 }
 
-include "../templates/header.inc";
+include "../templates/header.php";
 display_last_update();
 
 ?>
@@ -363,7 +363,7 @@ display_last_update();
     </div>
   </div>
 <?php
-include "../templates/footer.inc";
+include "../templates/footer.php";
 
 function get_friend_id(&$par, $index)
 {

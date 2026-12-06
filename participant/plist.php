@@ -7,7 +7,7 @@
 // source == "y" for yseterday, all other values ignored.
 include "../etc/limit.inc"; // Handles low, high, limit calculations
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/participant.php";
@@ -19,7 +19,7 @@ if ("$source" == "y") {
     $title = "Participant Listing by Overall Rank: $lo to $hi";
 }
 $lastupdate = last_update('e');
-include "../templates/header.inc";
+include "../templates/header.php";
 
 ?>
     <div class="overflow-hidden rounded-lg border border-slate-200 shadow-sm">
@@ -82,4 +82,4 @@ if (sizeof($plist) >= $limit) {
 	 </tr>
      </table>
     </div>
-<?php include "../templates/footer.inc"; ?>
+<?php include "../templates/footer.php"; ?>

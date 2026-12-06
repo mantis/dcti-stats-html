@@ -60,7 +60,7 @@ function render_login_form($message = '', $is_error = true, $hint = "We'll email
 	unset($query['t']);
 	$action = basename($_SERVER['SCRIPT_NAME']) . ($query ? '?' . http_build_query($query) : '');
 
-	include __DIR__ . "/../templates/header.inc";
+	include __DIR__ . "/../templates/header.php";
 	?>
 	<div class="mx-auto max-w-sm">
 	  <h1 class="phead mb-4 text-center">Log In</h1>
@@ -79,6 +79,6 @@ function render_login_form($message = '', $is_error = true, $hint = "We'll email
 	  </form>
 	</div>
 	<?php
-	include __DIR__ . "/../templates/footer.inc";
+	include __DIR__ . "/../templates/footer.php";
 	exit;
 }

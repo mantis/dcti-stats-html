@@ -4,7 +4,7 @@
  // Variables Passed in url:
  //   st == Search Term
 
- include "../etc/global.inc";
+ include "../etc/global.php";
  include "../etc/modules.inc";
  include "../etc/project.inc";
  include "../etc/participant.php";

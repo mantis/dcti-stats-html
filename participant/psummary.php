@@ -4,7 +4,7 @@
 // Variables Passed in url:
 // id == Participant ID
 
-include '../etc/global.inc';
+include '../etc/global.php';
 include '../etc/modules.inc';
 include '../etc/project.inc';
 include '../etc/projectstats.php';
@@ -32,9 +32,9 @@ $gprojstats = $gproj->get_current_stats();
 $gpart = new Participant($gdb, $gproj, $id);
 if($gpart->get_id() == 0) {
     $title = "Participant Summary - Error occured ";
-    include "../templates/header.inc";
+    include "../templates/header.php";
     include "../templates/error.inc";
-    include "../templates/footer.inc";
+    include "../templates/footer.php";
     exit();
 }
 
@@ -52,7 +52,7 @@ $lastupdate = last_update('e');
 
 // Data only changes when the nightly stats run finishes, so let browsers and crawlers revalidate cheaply.
 $etag = '"' . md5($project_id . '-' . $id . '-' . $lastupdate . '-' . filemtime(__FILE__)
-    . '-' . filemtime(__DIR__ . '/../templates/phistory.inc') . '-' . filemtime(__DIR__ . '/../templates/header.inc')) . '"';
+    . '-' . filemtime(__DIR__ . '/../templates/phistory.inc') . '-' . filemtime(__DIR__ . '/../templates/header.php')) . '"';
 header('ETag: ' . $etag);
 header('Cache-Control: public, max-age=0, must-revalidate');
 if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim($_SERVER['HTTP_IF_NONE_MATCH']) === $etag) {
@@ -60,7 +60,7 @@ if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim($_SERVER['HTTP_IF_NONE_MATCH']
     http_response_code(304);
     exit;
 }
-include "../templates/header.inc";
+include "../templates/header.php";
 
 // Get the participant's best day, store result in $best_day
 /* removed for now - killing sybase
@@ -255,5 +255,5 @@ if($numfriends >= 1) {
     </form>
     </p>
 <?php
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

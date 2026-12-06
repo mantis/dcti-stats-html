@@ -5,7 +5,7 @@
 // daily_summary, the same table etc/projectstats.php::ProjectStats
 // ::loadCurrent() uses for the project's current totals.
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/db_pgsql.php";
 include "../etc/project.inc";
 

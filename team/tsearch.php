@@ -5,7 +5,7 @@
 // Variables Passed in url:
 //   st == Search Term
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/team.php";
@@ -31,7 +31,7 @@ if($rows == 1) {
 
 $lastupdate = last_update('t');
 
-include "../templates/header.inc";
+include "../templates/header.php";
 
 ?>
   <div class="overflow-hidden rounded-lg border border-slate-200 shadow-sm">
@@ -84,4 +84,4 @@ include "../templates/header.inc";
     </tr>
    </table>
   </div>
-<?php include "../templates/footer.inc";?>
+<?php include "../templates/footer.php";?>

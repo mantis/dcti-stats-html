@@ -3,7 +3,7 @@
 
  $title = "New Team Creation - Information";
 
- include "../etc/global.inc";
+ include "../etc/global.php";
  include "../etc/modules.inc";
  include "../etc/project.inc";
  unset($proj_name);
@@ -11,16 +11,16 @@
  $lastupdate = last_update('t');
  if ($readonly_tmedit != 0) {
      $title = "Team Creation Disabled";
-     include "../templates/header.inc";
+     include "../templates/header.php";
      include "../templates/readonly.inc";
-     include "../templates/footer.inc";
+     include "../templates/footer.php";
      exit;
  }
 
  $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
  $label_cls = "block text-sm font-medium text-slate-700 mb-1";
 
- include "../templates/header.inc";
+ include "../templates/header.php";
 ?>
 <div class="mx-auto max-w-2xl text-center">
   <p class="mb-6 text-sm italic text-slate-600">What else do I need to know?</p>
@@ -53,5 +53,5 @@
   </form>
 </div>
 <?php
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

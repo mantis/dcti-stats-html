@@ -9,7 +9,7 @@
 //  pass == Password for viewing member listing
 //  source == y for yesterday's contributors only
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/team.php";
@@ -50,20 +50,20 @@ $title = "Team Members Listing - Team #".$tm;
 // Do the password checking
 if ($team->get_show_members() == "NO") {
 
-  include "../templates/header.inc";
+  include "../templates/header.php";
   ?>
     <h1>Hey, you ain't supposed to be here!</h1>
     <p>This team does not want to list it's members, so you might as well
     quit asking for them!</p>
   <?php
-  include "../templates/footer.inc";
+  include "../templates/footer.php";
   exit;
 }
 
 if ($team->get_show_members() == "PAS") {
   if ($pass != $team->get_show_password() ) {
 
-    include "../templates/header.inc";
+    include "../templates/header.php";
     if ($pass == "") {
       ?>
         <div style="text-align: center">
@@ -90,7 +90,7 @@ if ($team->get_show_members() == "PAS") {
       </form>
       </div>
       <?php
-    include "../templates/footer.inc";
+    include "../templates/footer.php";
     exit;
   }
 }
@@ -136,7 +136,7 @@ if ($low + $limit > $rows)
 $hi = $low + $limit;
 $lo = $low + 1;
 
-include "../templates/header.inc";
+include "../templates/header.php";
 
 if($team->get_id_mismatch() == true) {
   print "<h2 class=\"phead2\" style=\"color: red\">NOTICE: This team has been renumbered, the new
@@ -284,5 +284,5 @@ print "
   <?php
 }
 
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

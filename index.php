@@ -3,7 +3,7 @@
 
 $title = "Home";
 
-include "etc/global.inc";
+include "etc/global.php";
 include "etc/modules.inc";
 include "etc/project.inc";
 
@@ -20,7 +20,7 @@ $stats_projects = array(
 );
 
 $no_project = true; // home page: sidebar shows no project selected
-include "templates/header.inc";
+include "templates/header.php";
 ?>
 
   <div class="mx-auto max-w-5xl">
@@ -88,5 +88,5 @@ include "templates/header.inc";
   </div>
 
 <?php
-include "templates/footer.inc";
+include "templates/footer.php";
 ?>

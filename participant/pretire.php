@@ -2,7 +2,7 @@
 
 // $Id: pretire.php,v 1.30 2007/11/10 02:57:58 snikkel Exp $
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/psecure.inc";
@@ -15,7 +15,7 @@ $btn_cls = "cursor-pointer rounded bg-indigo-600 px-5 py-2 text-sm font-medium t
 $danger_cls = "cursor-pointer rounded bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-500";
 $old_email = safe_display($gpart->get_email());
 
-include "../templates/header.inc";
+include "../templates/header.php";
 display_last_update('t');
 ?>
   <div class="mx-auto max-w-2xl">
@@ -28,7 +28,7 @@ if ($readonly_pretire == 1) {
     <p class="text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/">I'll go find something else to do then</a></p>
   </div>
 <?php
-    include "../templates/footer.inc";
+    include "../templates/footer.php";
     exit;
 }
 
@@ -126,5 +126,5 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
 ?>
   </div>
 <?php
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

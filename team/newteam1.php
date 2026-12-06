@@ -7,7 +7,7 @@
 
  $title = "New Team Creation - Information";
 
- include "../etc/global.inc";
+ include "../etc/global.php";
  include "../etc/modules.inc";
  include "../etc/project.inc";
  
@@ -17,13 +17,13 @@
 
  if ($readonly_tmedit != 0) {
      $title = "Team Creation Disabled";
-     include "../templates/header.inc";
+     include "../templates/header.php";
      include "../templates/readonly.inc";
-     include "../templates/footer.inc";
+     include "../templates/footer.php";
      exit;
  }
 
- include "../templates/header.inc";
+ include "../templates/header.php";
 ?>
 <div class="mx-auto max-w-2xl text-center">
   <h1 class="phead mb-4">Team Registration Center</h1>
@@ -44,5 +44,5 @@
   </p>
 </div>
 <?php
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

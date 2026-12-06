@@ -1,5 +1,5 @@
 <?php
- include "../etc/global.inc";
+ include "../etc/global.php";
  include "../etc/modules.inc";
  include "../etc/db_pgsql.php";
  include "../etc/project.inc";

@@ -1,6 +1,6 @@
 <?php
 $title = "Server Info";
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/project.inc";
 include "etc/header.inc";
 

@@ -4,7 +4,7 @@
   // psecure.inc logs the user in from an emailed link (?t=) and sets $gpart, $id and $token.
   // Input may come from the url, http headers, or a client cookie
 
-  include "../etc/global.inc";
+  include "../etc/global.php";
   include "../etc/modules.inc";
   include "../etc/project.inc";
   include "../etc/psecure.inc";
@@ -51,7 +51,7 @@
       $team = $pteam->get_id();
       if( $pteam->get_listmode() > 0 ) {
           $title = "This team has been revoked";
-          include "../templates/header.inc";
+          include "../templates/header.php";
           display_last_update('t');
           print "<div style=\"text-align:center\">
                      <h2>This team has been revoked</h2>
@@ -67,7 +67,7 @@
   if(!$result)
   {
       $title = "Error joining team #$team";
-      include "../templates/header.inc";
+      include "../templates/header.php";
       display_last_update('t');
       print "<div style=\"text-align:center\">
              <!-- $oldteamid, $oldteamname, $team, $newteamname -->
@@ -80,7 +80,7 @@
 
   $title = $gpart->get_email()." has joined $newteamname";
 
-  include "../templates/header.inc";
+  include "../templates/header.php";
   display_last_update('t');
 
   print "<div style=\"text-align: center\">

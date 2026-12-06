@@ -5,7 +5,7 @@
 // Variables Passed in url:
 //  team == team id to display
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 include "../etc/projectstats.php";
@@ -17,9 +17,9 @@ include "../etc/teamstats.php";
 $team = new Team($gdb, $gproj, $tm);
 if($team->get_id() == 0) {
 	$title = "Team Summary";
-	include "../templates/header.inc";
+	include "../templates/header.php";
 	echo '<p class="text-center text-slate-600">That team is not known.</p>';
-	include "../templates/footer.inc";
+	include "../templates/footer.php";
 	exit;
 }
 
@@ -28,7 +28,7 @@ $tm = $team->get_id();
 
 $title = "Team #$tm Summary";
 $lastupdate = last_update('t');
-include "../templates/header.inc";
+include "../templates/header.php";
 
 $stats = $team->get_current_stats();
 
@@ -232,4 +232,4 @@ if (private_markupurl_safety($team->get_logo()) != "") {
     </div>
   </div>
 
-<?php include "../templates/footer.inc"; ?>
+<?php include "../templates/footer.php"; ?>

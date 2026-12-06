@@ -21,14 +21,14 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 //           page will show those columns in view, sorted in view's order
 //   		(DEFAULT value is 'c', set in project.inc
 
- include "../etc/global.inc";
+ include "../etc/global.php";
  include "../etc/modules.inc";
  include "../etc/project.inc";
 
  $lastupdate = last_update('e');
  $title = "CPU Participation";
 
- include "../templates/header.inc";
+ include "../templates/header.php";
 
  $selstr = "select";
  $frostr = "from Platform_Summary p";
@@ -284,5 +284,5 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
   </table>
  </div>
 ";
-   include "../templates/footer.inc";
+   include "../templates/footer.php";
 ?>

@@ -3,7 +3,7 @@
 // team == team id, project_id == project id
 // WARNING: experimental, the schema is subject to change at any time.
 
-include "../etc/global.inc";
+include "../etc/global.php";
 $random_stats = 0;
 include "../etc/modules.inc";
 include "../etc/markup.inc";

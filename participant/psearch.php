@@ -4,7 +4,7 @@
  // Variables Passed in url:
  //   st == Search Term
 
- include "../etc/global.inc";
+ include "../etc/global.php";
  include "../etc/modules.inc";
  include "../etc/project.inc";
  include "../etc/participant.php";
@@ -22,14 +22,14 @@ if (is_numeric($st)) {
   }
 } else {
   if (strlen($st) < 3) {
-    include "../templates/header.inc";
+    include "../templates/header.php";
       ?>
       <table align="center" width="400" border="0"><tr><td>
          <h2>There was an error processing your request</h2>
          <p>Search Text must be at least 3 characters</p>
          </p></td></tr></table>
          <?php
-         include "../templates/footer.inc";
+         include "../templates/footer.php";
     exit;
   }
 
@@ -45,7 +45,7 @@ $rows = count($result);
 	exit;
  }
 
- include "../templates/header.inc";
+ include "../templates/header.php";
 
  ?> 
   <div style="text-align: center;">
@@ -95,4 +95,4 @@ $rows = count($result);
 	 Only e-mail addresses were searched.  <a href="http://www.distributed.net/FAQ/">Confused?  Look here</a>.
 	</p>
 
-<?php include "../templates/footer.inc";?>
+<?php include "../templates/footer.php";?>

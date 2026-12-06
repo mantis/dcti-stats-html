@@ -1,11 +1,11 @@
 <?php
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 
 $title = "Project Keyrate History";
 
-include "../templates/header.inc";
+include "../templates/header.php";
 display_last_update();
 
 if ($project_id == 8 )
@@ -37,5 +37,5 @@ if (! isset($found) ) {
     Trigger_error("Sorry - There are no keyrate graphs available for this project",E_USER_WARNING);
 }
 
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

@@ -3,7 +3,7 @@
 // Returns OGR Phase 1/2 completion history as JSON:
 // [{date, count, pass1, pass2}, ...] oldest first.
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/db_pgsql.php";
 
 header('Content-Type: application/json');

@@ -5,13 +5,13 @@
 // project/ogr_graph.php's jpgraph version and etc/jpgraph/, removed).
 // Data comes from project/ogr_graph_data.php.
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/modules.inc";
 include "../etc/project.inc";
 
 $title = "OGR-$project_id Completion Statistics";
 
-include "../templates/header.inc";
+include "../templates/header.php";
 ?>
 
 <div class="mx-auto max-w-3xl">
@@ -70,4 +70,4 @@ include "../templates/header.inc";
 })();
 </script>
 
-<?php include "../templates/footer.inc"; ?>
+<?php include "../templates/footer.php"; ?>

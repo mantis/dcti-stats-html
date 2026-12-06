@@ -1,7 +1,7 @@
 <?php
   // $Id: newteam4.php,v 1.16 2005/12/07 05:44:01 fiddles Exp $
   
-  include "../etc/global.inc";
+  include "../etc/global.php";
   include "../etc/modules.inc";
   include "../etc/project.inc";
   include "../etc/team.php";
@@ -11,13 +11,13 @@
 
   if ($readonly_tmedit != 0) {
      $title = "Team Creation Disabled";
-     include "../templates/header.inc";
+     include "../templates/header.php";
      include "../templates/readonly.inc";
-     include "../templates/footer.inc";
+     include "../templates/footer.php";
      exit;
   }
   $title = "Adding Team data to stats...";
-  include "../templates/header.inc";
+  include "../templates/header.php";
 
   // Create the team object to save the information
   $newteam = new Team($gdb, $gproj);
@@ -45,7 +45,7 @@
       <p class="mt-3"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="javascript:history.back()">Go back and correct the problem</a></p>
     </div>
     <?php
-    include "../templates/footer.inc";
+    include "../templates/footer.php";
     exit(0);
   }
 
@@ -78,5 +78,5 @@
     </div>
   </div>
 <?php
-include "../templates/footer.inc";
+include "../templates/footer.php";
 ?>

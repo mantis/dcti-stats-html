@@ -5,7 +5,7 @@
 // etc/projectstats.php::ProjectStats::loadCurrent() and
 // misc/rate_history_data.php use).
 
-include "../etc/global.inc";
+include "../etc/global.php";
 include "../etc/db_pgsql.php";
 include "../etc/project.inc";
 
