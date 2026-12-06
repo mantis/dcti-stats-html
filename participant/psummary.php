@@ -11,36 +11,16 @@ include '../etc/projectstats.php';
 include '../etc/markup.inc';
 include '../etc/participant.php';
 
-function par_list($i, $par, $stats, &$totaltoday, &$totaltotal, $proj_scale, $color_a = "", $color_b = "")
+function par_list($par, $stats, $proj_scale, $highlight = false)
 {
-    global $gproj, $random_stats;
-    $parid = 0 + $par->get_id();
-    $totaltoday += $stats->get_stats_item("work_today");
-    $totaltotal += $stats->get_stats_item("work_total");
-    $participant = $par->get_display_name();
-
-    $t_highlight = ($color_a == "row3");
+    global $gproj;
     ?>
-    <tr class="border-b border-slate-100 last:border-0 <?=$t_highlight ? 'bg-amber-50' : ($i % 2 == 0 ? 'bg-white' : 'bg-slate-50')?>">
-      <?php if ( $random_stats == 1 ) { ?>
-        <!-- *aol voice* YOU'VE GOT RANDOM! */aol voice* -->
-      <?php } ?>
-      <td class="py-1.5 px-3 text-left whitespace-nowrap"><?php echo $stats->get_stats_item("overall_rank") . html_rank_arrow($stats->get_stats_item("overall_change")) ?></td>
-      <td class="py-1.5 px-3 text-left"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=$parid?>"><?=safe_display($participant)?></a></td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?php echo number_style_convert($stats->get_stats_item("days_working"));?></td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?php echo number_style_convert($stats->get_stats_item("work_total") * $proj_scale) ?></td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?php echo number_style_convert($stats->get_stats_item("work_today") * $proj_scale) ?></td>
-    </tr>
-    <?php
-}
-
-function par_footer($totaltoday, $totaltotal, $proj_scale)
-{
-    ?>
-    <tr class="bg-slate-800 text-slate-100 font-medium">
-      <td class="py-1.5 px-3 text-right" colspan="3">Total</td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?php echo number_style_convert($totaltotal * $proj_scale)?></td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?php echo number_style_convert($totaltoday * $proj_scale)?></td>
+    <tr<?=$highlight ? ' class="bg-amber-50"' : ''?>>
+      <td class="whitespace-nowrap"><?php echo $stats->get_stats_item("overall_rank") . html_rank_arrow($stats->get_stats_item("overall_change")) ?></td>
+      <td><a href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=(int) $par->get_id()?>"><?=safe_display($par->get_display_name())?></a></td>
+      <td class="n"><?php echo number_style_convert($stats->get_stats_item("days_working"));?></td>
+      <td class="n"><?php echo number_style_convert($stats->get_stats_item("work_total") * $proj_scale) ?></td>
+      <td class="n"><?php echo number_style_convert($stats->get_stats_item("work_today") * $proj_scale) ?></td>
     </tr>
     <?php
 }
@@ -64,14 +44,14 @@ if($gpart -> get_retire_to() > 0) {
     exit();
 }
 
-$gpartstats = new ParticipantStats($gdb, $gproj, $id, null);
+$gpartstats = $gpart->get_current_stats();  // shared with get_neighbors(), so email_rank is read once
 
 $title = "Participant Summary for " . safe_display($gpart -> get_display_name());
 
 $lastupdate = last_update('e');
 
 // Data only changes when the nightly stats run finishes, so let browsers and crawlers revalidate cheaply.
-$etag = '"' . md5($project_id . '-' . $id . '-' . $lastupdate . '-' . last_update('ec') . '-' . filemtime(__FILE__)
+$etag = '"' . md5($project_id . '-' . $id . '-' . $lastupdate . '-' . filemtime(__FILE__)
     . '-' . filemtime(__DIR__ . '/../templates/phistory.inc') . '-' . filemtime(__DIR__ . '/../templates/header.inc')) . '"';
 header('ETag: ' . $etag);
 header('Cache-Control: public, max-age=0, must-revalidate');
@@ -183,6 +163,16 @@ $best_rate = number_format((($best_day_units*$constant_keys_in_one_block)/(86400
         </tr>
       </table>
     </div>
+        <?php if (($gproj -> get_type() == 'RC5' or $gproj -> get_type() == 'R72') && ($gpartstats -> get_stats_item('work_today') > 0)) {
+            $odds = number_format($gprojstats->get_stats_item('work_units') / $gpartstats -> get_stats_item('work_today'));
+            ?>
+            <div class="mt-4">
+              <div class="rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3 text-center">
+                <div class="text-lg font-bold text-indigo-700">1 in <?=$odds?></div>
+                <div class="text-xs text-slate-600">odds this participant finds the key before anyone else does</div>
+              </div>
+            </div>
+        <?php } ?>
     <p>
 
 <?php
@@ -210,89 +200,62 @@ were completed at a rate of <?=$best_rate?> Kkeys/sec.
   }
 */
 ?>
-    <?php
-    $history = $gpartstats -> get_stats_history();
-    include "../templates/phistory.inc";
-    ?>
-        <?php if (($gproj -> get_type() == 'RC5' or $gproj -> get_type() == 'R72') && ($gpartstats -> get_stats_item('work_today') > 0)) {
-            $odds = number_format($gprojstats->get_stats_item('work_units') / $gpartstats -> get_stats_item('work_today'));
-            ?>
-            <div class="mt-4">
-              <div class="flex items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3">
-                <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5">
-                    <circle cx="12" cy="12" r="9"></circle>
-                    <circle cx="12" cy="12" r="5"></circle>
-                    <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"></circle>
-                  </svg>
-                </div>
-                <div>
-                  <div class="text-lg font-bold text-indigo-700">1 in <?=$odds?></div>
-                  <div class="text-xs text-slate-600">odds this participant finds the key before anyone else does</div>
-                </div>
-              </div>
-            </div>
-        <?php } ?>
-    <div class="mt-4 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
-      <div class="phead2 bg-slate-100 py-2 text-center">Neighbors</div>
-      <table class="w-full text-sm">
-        <tr>
-          <th class="thead text-left">Rank</th>
-          <th class="thead text-left">Participant</th>
-          <th class="thead text-right">Days</th>
-          <th class="thead text-right">Overall <?=$gproj->get_scaled_unit_name()?></th>
-          <th class="thead text-right">Yesterday <?=$gproj->get_scaled_unit_name()?></th>
-        </tr>
-        <?php
-          $totaltoday = 0;
-          $totaltotal = 0;
-          $neighbors = $gpart->get_neighbors();
-          $numneighbors = count($neighbors);
-          for ($i = 0; $i < $numneighbors; $i++) {
-              if($gpart->get_id() <> $neighbors[$i]->get_id()) {
-                  par_list($i, $neighbors[$i], $neighbors[$i]->get_current_stats(), $totaltoday, $totaltotal, $gproj->get_scale());
-              } else {
-                  par_list($i, $neighbors[$i], $neighbors[$i]->get_current_stats(), $totaltoday, $totaltotal, $gproj->get_scale(), "row3", "row3");
-          }
-  }
-  par_footer($totaltoday, $totaltotal, $gproj->get_scale());
-  ?>
-      </table>
-    </div>
+    <?php ob_start(); ?>
 <?php
 $numfriends = count($gpart->get_friends());
 if($numfriends >= 1) {
-    ?>
-    <div class="mt-4 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
-      <div class="phead2 bg-slate-100 py-2 text-center">Friends</div>
-      <table class="w-full text-sm">
-        <tr>
-          <th class="thead text-left">Rank</th>
-          <th class="thead text-left">Participant</th>
-          <th class="thead text-right">Days</th>
-          <th class="thead text-right">Overall <?=$gproj->get_scaled_unit_name()?></th>
-          <th class="thead text-right">Yesterday <?=$gproj->get_scaled_unit_name()?></th>
-        </tr>
-        <?php
-    $totaltoday = 0;
-    $totaltotal = 0;
-    $printed_self = false;
+    // Friends plus this participant, best first.
+    $cards = array(array($gpart, $gpartstats, true));
     for ($i = 0; $i < $numfriends; $i++) {
         $par = $gpart->get_friends($i);
-        $stats = $par->get_current_stats();
-        if($gpartstats->get_stats_item('work_total') >= $stats->get_stats_item('work_total') && !$printed_self) {
-            par_list($i, $gpart, $gpartstats, $totaltoday, $totaltotal, $gproj->get_scale(), "row3", "row3");
-            $printed_self = true;
-        }
-        par_list($i, $par, $stats, $totaltoday, $totaltotal, $gproj->get_scale());
+        $cards[] = array($par, $par->get_current_stats(), false);
     }
-    par_footer($totaltoday, $totaltotal, $gproj -> get_scale());
+    usort($cards, function ($x, $y) { return $y[1]->get_stats_item('work_total') <=> $x[1]->get_stats_item('work_total'); });
+    $unit = $gproj->get_scaled_unit_name();
     ?>
-      </table>
+    <div class="overflow-hidden rounded-lg border border-slate-200 shadow-sm">
+      <div class="phead2 bg-slate-100 py-2 text-center">Friends</div>
+      <div class="grid grid-cols-2 gap-3 bg-white p-3 sm:grid-cols-3 lg:grid-cols-6">
+<?php foreach ($cards as $c) { ?>
+        <div class="rounded-lg border p-3 text-sm <?=$c[2] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-slate-50'?>">
+          <div class="text-xs text-slate-500">Rank <?=$c[1]->get_stats_item('overall_rank') . html_rank_arrow($c[1]->get_stats_item('overall_change'))?></div>
+          <?php if ($c[2]) { ?><div class="truncate font-medium"><?=safe_display($c[0]->get_display_name())?></div>
+          <?php } else { ?><a class="block truncate font-medium" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=(int) $c[0]->get_id()?>"><?=safe_display($c[0]->get_display_name())?></a><?php } ?>
+          <div class="mt-1 tabular-nums"><?=number_style_convert($c[1]->get_stats_item('work_total') * $gproj->get_scale())?></div>
+          <div class="text-xs text-slate-500"><?=$unit?> overall</div>
+          <div class="mt-1 tabular-nums"><?=number_style_convert($c[1]->get_stats_item('work_today') * $gproj->get_scale())?></div>
+          <div class="text-xs text-slate-500">yesterday</div>
+        </div>
+<?php } ?>
+      </div>
     </div>
     <?php
 }
 ?>
+    <?php $friends_html = ob_get_clean(); ?>
+    <?php
+    $history = $gpartstats -> get_stats_history();
+    include "../templates/phistory.inc";
+    ?>
+    <details class="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-sm">
+      <summary class="cursor-pointer p-4 font-medium">Neighbors</summary>
+      <table class="dt w-full text-left text-sm">
+        <thead><tr>
+          <th class="thead text-left">Rank</th>
+          <th class="thead text-left">Participant</th>
+          <th class="thead text-right">Days</th>
+          <th class="thead text-right">Overall <?=$gproj->get_scaled_unit_name()?></th>
+          <th class="thead text-right">Yesterday <?=$gproj->get_scaled_unit_name()?></th>
+        </tr></thead>
+        <tbody>
+        <?php
+        foreach ($gpart->get_neighbors() as $nb) {
+            par_list($nb, $nb->get_current_stats(), $gproj->get_scale(), $nb->get_id() == $gpart->get_id());
+        }
+        ?>
+        </tbody>
+      </table>
+    </details>
     <?php } ?>
     <p class="mt-6">
     <form action="ppass.php" method="post">

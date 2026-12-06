@@ -37,7 +37,7 @@ class ProjectStats {
     var $_id;
     var $_state;
     var $_time_working;
-    var $_tot_units;
+    var $_tot_units = null;
 
     /**
      * The StatsDate for the current project stats info
@@ -63,13 +63,28 @@ class ProjectStats {
         return $ptPtr -> total_teams;
     }
 
+    // Project totals over all of daily_summary; only a few pages need them, so load on first use.
+    private function load_totals()
+    {
+        global $project_id;
+        if ($this->_tot_units !== null) return;
+        $qs  = "SELECT SUM(work_units) AS tot_units, MAX(date)+1-MIN(date) AS time_working";
+        $qs .= "       FROM daily_summary";
+        $qs .= "        WHERE project_id=" . $this->_db->prepare_int($project_id);
+        $ptPtr = $this -> _db -> query_first ($qs);
+        $this -> _tot_units = $ptPtr -> tot_units;
+        $this -> _time_working = $ptPtr -> time_working;
+    }
+
     function get_time_working()
     {
+        $this->load_totals();
         return $this-> _time_working;
     }
 
     function get_tot_units()
     {
+        $this->load_totals();
         return $this -> _tot_units;
     }
     /**
@@ -120,12 +135,6 @@ class ProjectStats {
                 LIMIT 1";
         $this -> _state = $this -> _db -> query_first ($qs);
 
-        $qs  = "SELECT SUM(work_units) AS tot_units, MAX(date)+1-MIN(date) AS time_working";
-        $qs .= "       FROM daily_summary";
-        $qs .= "        WHERE project_id=" . $this->_db->prepare_int($project_id);
-        $ptPtr = $this -> _db -> query_first ($qs);
-        $this -> _tot_units = $ptPtr -> tot_units;
-        $this -> _time_working = $ptPtr -> time_working;
     }
 
     /**

@@ -2,6 +2,7 @@
 // Participant history: summary cards, chart and monthly table (server-rendered), plus the daily table (built by JS).
 // Shared by participant/psummary.php. Expects $history (newest-first rows with stats_date + work_units, from
 // ParticipantStats::get_stats_history()), $gproj and $project_id/$id.
+// Optional: $friends_html, the Friends box from psummary.php, printed between the chart and the Monthly history block.
 //
 // Scripters: the same data is available as JSON at /json/phistory.php (project_id and id parameters).
 
@@ -64,7 +65,8 @@ $ph_unit = safe_display($gproj->get_scaled_unit_name());
         <noscript><p class="text-xs text-slate-500">The chart needs JavaScript; the monthly table below has the same data.</p></noscript>
       </section>
 
-      <details open class="rounded-lg border border-slate-200 bg-white shadow-sm">
+<?=$friends_html ?? ''?>
+      <details class="rounded-lg border border-slate-200 bg-white shadow-sm">
         <summary class="cursor-pointer p-4 font-medium">Monthly history</summary>
         <div class="max-h-96 overflow-auto px-4 pb-4">
           <table class="dt w-full text-sm">
