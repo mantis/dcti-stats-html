@@ -1,5 +1,4 @@
 <?php
-// $Id: ogr_status_history.php,v 1.3 2008/11/04 02:55:41 thejet Exp $
 // ************ OGR Status History                   ***
 // * start_date    - The date to start on
 // * end_date      - The date to end on

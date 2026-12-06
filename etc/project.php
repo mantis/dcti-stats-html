@@ -1,6 +1,4 @@
 <?php
-// $Id: project.php,v 1.9 2004/07/01 10:26:01 fiddles Exp $
-
 /**
  * This class represents a project
  *

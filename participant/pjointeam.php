@@ -1,6 +1,4 @@
 <?php
-  // $Id: pjointeam.php,v 1.25 2005/12/07 05:44:01 fiddles Exp $
-
   // psecure.inc logs the user in from an emailed link (?t=) and sets $gpart, $id and $token.
   // Input may come from the url, http headers, or a client cookie
 

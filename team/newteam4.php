@@ -1,6 +1,4 @@
 <?php
-  // $Id: newteam4.php,v 1.16 2005/12/07 05:44:01 fiddles Exp $
-  
   include "../etc/global.php";
   include "../etc/modules.inc";
   include "../etc/project.inc";

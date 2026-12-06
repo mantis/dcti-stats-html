@@ -1,7 +1,5 @@
 <?php
 // vi: ts=2 sw=2 tw=120
-// $Id: tmsummary.php,v 1.46 2005/08/07 18:07:34 decibel Exp $
-
 // Variables Passed in url:
 //  team == team id to display
 

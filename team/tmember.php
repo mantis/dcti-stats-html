@@ -1,7 +1,5 @@
 <?php
 // vi: ts=2 sw=2 tw=120
-// $Id: tmember.php,v 1.40 2005/04/01 16:58:42 decibel Exp $
-
 // Variables Passed in url:
 //  team == team id to display
 //  low == ID to start at, assume 0 if not specified

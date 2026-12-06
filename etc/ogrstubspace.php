@@ -1,5 +1,4 @@
 <?php
-// $Id: ogrstubspace.php,v 1.1 2008/04/24 18:09:06 thejet Exp $
 // ==========================================
 // This file contains the classes which
 // represent ogr project stats in the

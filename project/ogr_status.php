@@ -1,5 +1,4 @@
 <?php
-// $Id: ogr_status.php,v 1.6 2009/02/27 03:45:10 thejet Exp $
 // ************ OGR Status                           ***
 // ************ Filename: ogr_status.php             ***
 

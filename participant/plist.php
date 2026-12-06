@@ -1,6 +1,5 @@
 <?php
 // vi: ts=2 sw=2 tw=120 syntax=php
-// $Id: plist.php,v 1.30 2004/07/19 00:59:37 jlawson Exp $
 // Variables Passed in url:
 // low == lowest rank used
 // limit == how many lines to retuwn

@@ -1,6 +1,4 @@
 <?php
-// $Id: config.inc.default,v 1.15 2006/11/02 09:01:37 fiddles Exp $
-
 ///////////////////////////
 // Database Connectivity //
 ///////////////////////////

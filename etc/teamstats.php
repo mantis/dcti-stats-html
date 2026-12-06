@@ -1,6 +1,4 @@
 <?php
-// $Id: teamstats.php,v 1.20 2005/04/01 19:20:38 decibel Exp $
-
 /***
  * This class represents a team stats entry
  *

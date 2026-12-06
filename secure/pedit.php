@@ -1,6 +1,4 @@
 <?php
-
-// $Id: pedit.php,v 1.3 2007/10/24 17:30:44 snikkel Exp $
 //
 // psecure.inc will obtain $id and $pass from the user.
 // Input may come from the url, http headers, or a client cookie

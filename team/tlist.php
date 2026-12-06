@@ -1,6 +1,4 @@
 <?php
-// $Id: tlist.php,v 1.22 2004/07/19 18:16:31 jlawson Exp $
-
 # vi: ts=2 sw=2 tw=120 syntax=php
 
 // Variables Passed in url:

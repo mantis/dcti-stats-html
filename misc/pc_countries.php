@@ -1,7 +1,4 @@
 <?php
-
- // $Id: pc_countries.php,v 1.18 2005/05/07 18:00:57 decibel Exp $
-
  $outname = "countries";
 
  include "../etc/global.php";

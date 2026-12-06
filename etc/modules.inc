@@ -1,6 +1,5 @@
 <?php 
 // vi: ts=4 sw=4 tw=120 syntax=php
-// $Id: modules.inc,v 1.26 2004/04/29 20:28:40 paul Exp $
 
 function plural($num)
 {

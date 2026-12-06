@@ -1,6 +1,4 @@
 <?php
-// $Id: tmedit.php,v 1.15 2005/12/07 05:44:01 fiddles Exp $
-//
 // tmsecure.inc logs the coordinator in from an emailed link (?t=) and sets $gteam and $token.
 
 include "../etc/global.php";

@@ -1,6 +1,4 @@
 <?php
-
-// $Id: pedit.php,v 1.27 2006/11/02 15:41:31 thejet Exp $
 //
 // psecure.inc logs the user in from an emailed link (?t=) and sets $gpart, $id and $token.
 // Input may come from the url, http headers, or a client cookie

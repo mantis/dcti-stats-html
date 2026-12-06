@@ -1,5 +1,4 @@
 <?php
-// $Id: projectstats.php,v 1.6 2004/07/01 10:26:01 fiddles Exp $
 // ==========================================
 // file: projectstats.inc
 // This file contains the classes which

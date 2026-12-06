@@ -1,6 +1,4 @@
 <?php
-// $Id: participantstats.php,v 1.23 2008/04/15 11:56:57 thejet Exp $
-
 /**
  * This class represents a participant stats entry
  *
