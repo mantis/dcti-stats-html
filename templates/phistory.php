@@ -1,5 +1,5 @@
 <?php
-// Participant history: summary cards, chart and monthly table (server-rendered), plus the daily table (built by JS).
+// Participant history: summary cards (server-rendered); chart, monthly table and daily table (built by JS).
 // Shared by participant/psummary.php. Expects $history (newest-first rows with stats_date + work_units, from
 // ParticipantStats::get_stats_history()), $gproj and $project_id/$id.
 // Optional: $friends_html, the Friends box from psummary.php, printed between the chart and the Monthly history block.
@@ -19,15 +19,12 @@ $ph_unit = safe_display($gproj->get_scaled_unit_name());
 <?php } else {
     $ph_n = count($ph_days);
     $ph_last = strtotime($ph_days[$ph_n - 1][0] . ' UTC');
-    $ph_total = 0; $ph_peak = $ph_days[0]; $ph_cur = 0; $ph_prev = 0; $ph_months = array();
+    $ph_total = 0; $ph_peak = $ph_days[0]; $ph_cur = 0; $ph_prev = 0;
     foreach ($ph_days as $d) {
         $ph_total += $d[1];
         if ($d[1] > $ph_peak[1]) $ph_peak = $d;
         $age = (int) round(($ph_last - strtotime($d[0] . ' UTC')) / 86400);
         if ($age < 30) $ph_cur += $d[1]; elseif ($age < 60) $ph_prev += $d[1];
-        $m = substr($d[0], 0, 7);
-        if (!isset($ph_months[$m])) $ph_months[$m] = array(0, 0);
-        $ph_months[$m][0]++; $ph_months[$m][1] += $d[1];
     }
     $ph_chg = $ph_prev ? ($ph_cur / $ph_prev - 1) * 100 : null;
     $ph_fmt = function ($n) { return number_format(round($n)); };
@@ -62,7 +59,7 @@ $ph_unit = safe_display($gproj->get_scaled_unit_name());
         </div>
         <div id="ph-chart" class="w-full text-sm text-slate-500"></div>
         <p id="ph-note" class="text-xs text-slate-600"></p>
-        <noscript><p class="text-xs text-slate-500">The chart needs JavaScript; the monthly table below has the same data.</p></noscript>
+        <noscript><p class="text-xs text-slate-500">The chart and the history tables need JavaScript.</p></noscript>
       </section>
 
 <?=$friends_html ?? ''?>
@@ -71,11 +68,7 @@ $ph_unit = safe_display($gproj->get_scaled_unit_name());
         <div class="max-h-96 overflow-auto px-4 pb-4">
           <table class="dt w-full text-sm">
             <thead><tr class="sticky top-0 bg-white text-slate-600"><th class="py-1 text-left font-medium">Month</th><th class="py-1 text-right font-medium">Days active</th><th class="py-1 text-right font-medium"><?=$ph_unit?></th><th class="py-1 text-right font-medium">Avg per active day</th></tr></thead>
-            <tbody>
-<?php foreach (array_reverse($ph_months, true) as $m => $v) { ?>
-              <tr><td><?=gmdate('M Y', strtotime($m . '-01 UTC'))?></td><td class="n"><?=$v[0]?></td><td class="n"><?=$ph_fmt($v[1])?></td><td class="n"><?=$ph_fmt($v[1] / $v[0])?></td></tr>
-<?php } ?>
-            </tbody>
+            <tbody id="ph-months"></tbody>
           </table>
         </div>
       </details>
@@ -138,6 +131,12 @@ $ph_unit = safe_display($gproj->get_scaled_unit_name());
         if (++m === 12) { m = 0; y++; }
       }
       DAILY.forEach(function (r) { var o = MONTHS[mIdx[r[0].slice(0, 7)]]; o.v += r[1]; o.days++; });
+
+      // Monthly table, newest first; months with no work are skipped.
+      $('ph-months').innerHTML = MONTHS.filter(function (o) { return o.days; }).reverse().map(function (o) {
+        return '<tr><td>' + MON[o.m] + ' ' + o.y + '</td><td class="n">' + o.days + '</td><td class="n">' + fmt(o.v) +
+          '</td><td class="n">' + fmt(o.v / o.days) + '</td></tr>';
+      }).join('');
 
       // Daily table, newest first (built here, not in the HTML, to keep the page small)
       var maxDay = peak[1] || 1;
