@@ -43,7 +43,7 @@ class DB {
             return false;
           }
           $this->_connected = true;
-          pg_query('SET STATEMENT_TIMEOUT=30000');
+          pg_query($this -> _link_id, 'SET STATEMENT_TIMEOUT=30000');
           
           return true;
         }
