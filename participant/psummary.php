@@ -69,6 +69,17 @@ $gpartstats = new ParticipantStats($gdb, $gproj, $id, null);
 $title = "Participant Summary for " . safe_display($gpart -> get_display_name());
 
 $lastupdate = last_update('e');
+
+// Data only changes when the nightly stats run finishes, so let browsers and crawlers revalidate cheaply.
+$etag = '"' . md5($project_id . '-' . $id . '-' . $lastupdate . '-' . last_update('ec') . '-' . filemtime(__FILE__)
+    . '-' . filemtime(__DIR__ . '/../templates/phistory.inc') . '-' . filemtime(__DIR__ . '/../templates/header.inc')) . '"';
+header('ETag: ' . $etag);
+header('Cache-Control: public, max-age=0, must-revalidate');
+if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim($_SERVER['HTTP_IF_NONE_MATCH']) === $etag) {
+    while (ob_get_level()) ob_end_clean();
+    http_response_code(304);
+    exit;
+}
 include "../templates/header.inc";
 
 // Get the participant's best day, store result in $best_day
@@ -94,7 +105,7 @@ $best_rate = number_format((($best_day_units*$constant_keys_in_one_block)/(86400
       This participant hasn't submitted any work yet, so there are no stats to show.
     </div>
     <?php } else { ?>
-    <div class="mx-auto max-w-md overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
       <table class="w-full text-sm">
         <tr class="border-b border-slate-200">
           <td class="py-2 px-3"></td>
@@ -201,56 +212,12 @@ were completed at a rate of <?=$best_rate?> Kkeys/sec.
 ?>
     <?php
     $history = $gpartstats -> get_stats_history();
-    $phistory_dates = array();
-    $phistory_values = array();
-    foreach (array_reverse($history) as $histrow) {
-        $phistory_dates[] = strtotime($histrow->stats_date);
-        $phistory_values[] = round((float) $histrow->work_units * $gproj->get_scale());
-    }
+    include "../templates/phistory.inc";
     ?>
-    <div class="mx-auto mt-4 max-w-2xl rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-      <div class="mb-2 flex items-baseline justify-between gap-2">
-        <span class="text-sm font-semibold text-slate-600">Daily <?=$gproj->get_scaled_unit_name()?></span>
-        <a class="whitespace-nowrap text-sm text-indigo-600 hover:text-indigo-800 hover:underline" href="phistory.php?project_id=<?=$project_id?>&amp;id=<?=$id?>">Full history &rarr;</a>
-      </div>
-      <?php if (count($phistory_dates) > 1) { ?>
-      <div id="phistory-chart" class="min-h-64 w-full text-sm text-slate-500">Loading chart&hellip;</div>
-      <noscript><p class="text-xs text-slate-500">Daily history chart needs JavaScript; see the full history for a table.</p></noscript>
-      <?php } else { ?>
-      <p class="text-xs text-slate-500">Not enough history yet for a chart.</p>
-      <?php } ?>
-    </div>
-
-    <?php if (count($phistory_dates) > 1) { ?>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.iife.min.js"></script>
-    <script>
-    (function () {
-      var container = document.getElementById('phistory-chart');
-      var dates = <?=json_encode($phistory_dates)?>;
-      var values = <?=json_encode($phistory_values)?>;
-
-      container.textContent = '';
-      new uPlot({
-        width: container.clientWidth,
-        height: 256,
-        series: [
-          {},
-          { label: '<?=safe_display($gproj->get_scaled_unit_name())?>', stroke: '#4f46e5', width: 2, points: { show: false } },
-        ],
-        axes: [
-          { stroke: '#475569', grid: { stroke: '#e2e8f0' } },
-          { stroke: '#475569', grid: { stroke: '#e2e8f0' } },
-        ],
-        scales: { x: { time: true } },
-      }, [dates, values], container);
-    })();
-    </script>
-    <?php } ?>
         <?php if (($gproj -> get_type() == 'RC5' or $gproj -> get_type() == 'R72') && ($gpartstats -> get_stats_item('work_today') > 0)) {
             $odds = number_format($gprojstats->get_stats_item('work_units') / $gpartstats -> get_stats_item('work_today'));
             ?>
-            <div class="mx-auto max-w-md mt-4">
+            <div class="mt-4">
               <div class="flex items-center gap-3 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-3">
                 <div class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-white">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-5">
@@ -266,7 +233,7 @@ were completed at a rate of <?=$best_rate?> Kkeys/sec.
               </div>
             </div>
         <?php } ?>
-    <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-200 shadow-sm">
+    <div class="mt-4 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
       <div class="phead2 bg-slate-100 py-2 text-center">Neighbors</div>
       <table class="w-full text-sm">
         <tr>
@@ -292,12 +259,11 @@ were completed at a rate of <?=$best_rate?> Kkeys/sec.
   ?>
       </table>
     </div>
-    <br /><br />
 <?php
 $numfriends = count($gpart->get_friends());
 if($numfriends >= 1) {
     ?>
-    <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-200 shadow-sm">
+    <div class="mt-4 overflow-hidden rounded-lg border border-slate-200 shadow-sm">
       <div class="phead2 bg-slate-100 py-2 text-center">Friends</div>
       <table class="w-full text-sm">
         <tr>

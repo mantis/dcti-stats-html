@@ -22,7 +22,7 @@ $lastupdate = last_update('e');
 include "../templates/header.inc";
 
 ?>
-    <div class="mx-auto max-w-4xl overflow-hidden rounded-lg border border-slate-200 shadow-sm">
+    <div class="overflow-hidden rounded-lg border border-slate-200 shadow-sm">
      <table class="w-full text-sm dt">
       <thead><tr>
        <th class="thead text-left">Rank</th>

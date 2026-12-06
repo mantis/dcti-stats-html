@@ -114,4 +114,4 @@ if (isset($project_id)) {
     </div>
 <?php } ?>
 
-    <main class="flex-1 px-4 py-6">
+    <main class="max-w-5xl w-full flex-1 p-6">
