@@ -2,8 +2,6 @@
 // "Win32.gif" -> "Win32" (icon sprite class suffix)
 function sprite_name($f) { return preg_replace('/[^A-Za-z0-9_-]/', '', pathinfo($f, PATHINFO_FILENAME)); }
 
-# $Id: platformlist.php,v 1.27 2005/07/22 16:55:04 decibel Exp $
-
 $hour = 3;
 $now = getdate();
 if ($now['hours'] >= 0 and $now['hours'] < $hour) {
@@ -22,7 +20,6 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 //   		(DEFAULT value is 'c', set in project.inc
 
  include "../etc/global.php";
- 
  include "../etc/project.inc";
 
  $lastupdate = last_update('e');
@@ -30,69 +27,79 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
  include "../templates/header.php";
 
- $selstr = "select";
- $frostr = "from Platform_Summary p";
- $whestr = "where p.PROJECT_ID = $project_id";
- $grostr = "group by";
- $ordstr = "order by";
+ // Switchers: which platform columns to show, and overall vs yesterday.
+ // The view string is the period letter (t = total, y = yesterday) followed by the column letters.
+ $dims = preg_replace('/[ty]/', '', $view);
+ $period = ($source == 'y') ? 'y' : 't';
+ $dim_options = array('CPU' => 'c', 'OS' => 'o', 'CPU + OS' => 'co', 'CPU + OS + version' => 'cov');
+ $period_options = array('Overall' => 't', 'Yesterday' => 'y');
+ function platform_url($project_id, $period, $dims) {
+   return htmlspecialchars("platformlist.php?project_id=$project_id&view=$period$dims&source=" . ($period == 'y' ? 'y' : 'o'));
+ }
+ function platform_switch($label, $options, $current, $url_for) {
+   print '<div class="inline-flex overflow-hidden rounded-md border border-slate-300 text-sm" role="group" aria-label="' . $label . '">';
+   $first = true;
+   foreach ($options as $text => $val) {
+     print '<a href="' . $url_for($val) . '" aria-pressed="' . ($val == $current ? 'true' : 'false') . '" class="px-3 py-1.5 text-slate-600 aria-pressed:bg-slate-100 aria-pressed:font-medium aria-pressed:text-slate-900' . ($first ? '' : ' border-l border-slate-300') . '">' . htmlspecialchars($text) . '</a>';
+     $first = false;
+   }
+   print '</div>';
+ }
+ print '<div class="mx-auto mb-6 flex max-w-4xl flex-wrap items-center justify-center gap-3">';
+ platform_switch('Period', $period_options, $period, function ($v) use ($project_id, $dims) { return platform_url($project_id, $v, $dims); });
+ platform_switch('Columns', $dim_options, $dims, function ($v) use ($project_id, $period) { return platform_url($project_id, $period, $v); });
+ print '</div>';
+
+ // Build the query from the view letters: one column (and sort key) per letter, in view order.
+ //   c = CPU, o = OS, v = version (grouped); t = total work, y = yesterday's work (summed)
+ $sel = array();     // columns, then first/last date, then $names
+ $names = array();   // display names/images for the grouped columns
+ $joins = array();
+ $gro = array();
+ $ord = array();
  $show_yesterday = 0;
  $show_total = 0;
- if("$source" == "y") {
-   $whestr .= " and WORK_TODAY > 0";
- }
-
  for($i=0; $i < strlen($view); $i++) {
-   $ch = substr($view,$i,1);
-   if($ch == 'c') $fieldname = "p.CPU";
-   if($ch == 'o') $fieldname = "p.OS";
-   if($ch == 'v') $fieldname = "p.ver";
-   if($ch == 'y') {
-     $fieldname = "sum(p.WORK_TODAY)* ".$gproj->get_scale()." as yesterday";
-     $show_yesterday = 1;
-   }
-   if($ch == 't') {
-     $fieldname = "sum(p.WORK_TOTAL)* ".$gproj->get_scale()." as total";
-     $show_total = 1;
-   }
-
-   $selstr .= " $fieldname,";
-   if($ch != 'y' and $ch != 't') $grostr .= " $fieldname,";
- }
-
-
- $selstr .= " min(FIRST_DATE) as first, max(LAST_DATE) as last,";
-
- for($i=0; $i < strlen($view); $i++) {
-   $ch = substr($view,$i,1);
-   if($ch == 'c') {
-     $selstr = "$selstr min(coalesce(c.name, 'Unknown')) AS cpuname, min(coalesce(c.image, 'unknown.gif')) AS cpuimage,";
-     $frostr = "$frostr LEFT JOIN STATS_cpu c ON ( c.cpu = p.cpu )";
-     $ordstr = "$ordstr cpuname,";
-   }
-   if($ch == 'o') {
-     $selstr = "$selstr min(coalesce(o.name, 'Unknown')) AS osname, min(coalesce(o.image, 'unknown.gif')) AS osimage,";
-     $frostr = "$frostr LEFT JOIN STATS_os o ON ( o.os = p.os )";
-     $ordstr = "$ordstr osname,";
-   }
-   if($ch == 'v') {
-     $selstr = "$selstr p.ver,";
-     $ordstr = "$ordstr p.ver,";
-   }
-   if($ch == 'y') {
-     $ordstr = "$ordstr yesterday desc,";
-   }
-   if($ch == 't') {
-     $ordstr = "$ordstr total desc,";
+   switch ($view[$i]) {
+     case 'c':
+       $sel[] = 'p.CPU'; $gro[] = 'p.CPU';
+       $names[] = "min(coalesce(c.name, 'Unknown')) AS cpuname";
+       $names[] = "min(coalesce(c.image, 'unknown.gif')) AS cpuimage";
+       $joins[] = 'LEFT JOIN STATS_cpu c ON ( c.cpu = p.cpu )';
+       $ord[] = 'cpuname';
+       break;
+     case 'o':
+       $sel[] = 'p.OS'; $gro[] = 'p.OS';
+       $names[] = "min(coalesce(o.name, 'Unknown')) AS osname";
+       $names[] = "min(coalesce(o.image, 'unknown.gif')) AS osimage";
+       $joins[] = 'LEFT JOIN STATS_os o ON ( o.os = p.os )';
+       $ord[] = 'osname';
+       break;
+     case 'v':
+       $sel[] = 'p.ver'; $gro[] = 'p.ver'; $names[] = 'p.ver';
+       $ord[] = 'p.ver';
+       break;
+     case 'y':
+       $sel[] = "sum(p.WORK_TODAY)* " . $gproj->get_scale() . " as yesterday";
+       $ord[] = 'yesterday desc';
+       $show_yesterday = 1;
+       break;
+     case 't':
+       $sel[] = "sum(p.WORK_TOTAL)* " . $gproj->get_scale() . " as total";
+       $ord[] = 'total desc';
+       $show_total = 1;
+       break;
    }
  }
+ $sel[] = 'min(FIRST_DATE) as first';
+ $sel[] = 'max(LAST_DATE) as last';
 
- $selstr = substr($selstr,0,strlen($selstr)-1);
- $grostr = substr($grostr,0,strlen($grostr)-1);
- $ordstr = substr($ordstr,0,strlen($ordstr)-1);
-
- $QSlist = "$selstr $frostr $whestr $grostr $ordstr";
+ $QSlist = 'SELECT ' . implode(', ', array_merge($sel, $names))
+         . ' FROM Platform_Summary p' . ($joins ? ' ' . implode(' ', $joins) : '')
+         . " WHERE p.PROJECT_ID = $project_id" . ("$source" == "y" ? ' and WORK_TODAY > 0' : '')
+         . ($gro ? ' group by ' . implode(', ', $gro) : '')
+         . ($ord ? ' order by ' . implode(', ', $ord) : '');
  $result = $gdb->query($QSlist);
-
 
  $rows = $gdb->num_rows();
 
@@ -186,7 +193,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
      print '<tr class="border-b border-slate-100 last:border-0">';
      print '<td class="py-1 pr-2"><span class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 shrink-0 rounded-full" style="background-color:' . $seg['color'] . '"></span><span class="text-slate-700">' . htmlspecialchars($seg['name']) . '</span></span></td>';
      print '<td class="py-1 text-right text-slate-500 tabular-nums">' . number_format($pct, 1) . '%</td>';
-     print '</tr></thead>';
+     print '</tr>';
    }
    print '</tbody></table>';
    print '</div>';
