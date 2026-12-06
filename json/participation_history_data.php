@@ -1,14 +1,12 @@
 <?php
 // Data endpoint for misc/participation.php's chart. Returns daily active
 // participant/team counts as JSON: [{date, participants, teams}, ...]
-// oldest first, pulled from daily_summary (same table
-// etc/projectstats.php::ProjectStats::loadCurrent() and
-// misc/rate_history_data.php use).
+// oldest first, pulled from daily_summary.
+// days == how many days to return (1-3653, default 30), project_id == project id
 
 include "../etc/global.php";
 include "../etc/project.inc";
-
-header('Content-Type: application/json');
+include "json.inc";
 
 $days = (int)($_GET['days'] ?? 30);
 if ($days < 1 || $days > 3653) {
@@ -29,4 +27,4 @@ while ($result = $gdb->fetch_array($query_id)) {
     );
 }
 
-echo json_encode(array_reverse($rows));
+json_out(array_reverse($rows));

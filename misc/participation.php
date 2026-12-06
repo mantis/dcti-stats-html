@@ -1,7 +1,7 @@
 <?php
 // vi: ts=2 sw=2 tw=120 syntax=php
 // Participation history: daily active participant/team counts, rendered
-// client-side with uPlot from daily_summary (misc/participation_history_data.php).
+// client-side with uPlot from daily_summary (json/participation_history_data.php).
 
 include "../etc/global.php";
 
@@ -23,7 +23,7 @@ include "../templates/header.php";
     <div id="participation-chart" class="mt-4 h-96 w-full text-sm text-slate-500">Loading chart&hellip;</div>
     <noscript>
       <p class="mt-4 text-sm text-slate-600">This chart needs JavaScript. The underlying data is available as JSON at
-        <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="participation_history_data.php?project_id=<?=$project_id?>&amp;days=365">participation_history_data.php?project_id=<?=$project_id?>&amp;days=365</a>.
+        <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/json/participation_history_data.php?project_id=<?=$project_id?>&amp;days=365">/json/participation_history_data.php?project_id=<?=$project_id?>&amp;days=365</a>.
       </p>
     </noscript>
   </div>
@@ -47,7 +47,7 @@ include "../templates/header.php";
   }
 
   function load(days) {
-    fetch('participation_history_data.php?project_id=<?=$project_id?>&days=' + days)
+    fetch('/json/participation_history_data.php?project_id=<?=$project_id?>&days=' + days)
       .then(function (r) { return r.json(); })
       .then(function (rows) {
         if (!rows.length) {
