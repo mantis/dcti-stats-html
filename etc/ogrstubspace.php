@@ -6,43 +6,28 @@
 // stubspaces and their stats into objects.
 // ==========================================
 /**
- * This class represents an ogr stubspace
- * 
- * This class represents a specific ogr stubspace
- * for the ogr project.
+ * An OGR stubspace: one named slice of an OGR project's search space.
  *
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
- *
- * @access public
- **/
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
+ */
 class OGRStubspace
 {
-    /**
-     * ** Internal Class variables go here **
-     */
+    /** @var DBClass database connection */
     var $_db;
+    /** @var ProjectClass the current project */
     var $_project;
+    /** @var object|null row from ogr_stubspace (project_id, stubspace_id, name, total_stubs) */
     var $_state;
+    /** @var OGRStubspaceStats|null cached current stats, loaded on demand */
     var $_stats;
-    /**
-     * ** END Internal Class variables **
-     */
 
     /**
-     * Constructor(s)
+     * Creates a stubspace object, loading it from the database if $id is positive.
      *
-     **/
-    /**
-     * Instantiates a new participant object, and loads it with the specified participant's information.
-     *
-     * @access public
-     * @return void
-     * @param DBClass $dbPtr The database connectivity to use
-     * @param ProjectClass $prjPtr The current project
-     * @param int $id The ID of the stubspace to load
+     * @param DBClass $dbPtr  the database connection to use.
+     * @param ProjectClass $prjPtr  the current project.
+     * @param int $id  the ID of the stubspace to load; omit to create an empty object (see explode()).
      */
     function __construct($dbPtr, $prjPtr, $id = -1)
     {
@@ -57,35 +42,31 @@ class OGRStubspace
     }
      
     /**
-     * Property Accessor(s)
-     *
-     **/
-    /* Return current project id
-     *
+     * @return int the project ID.
      */
     function get_project_id()
     {
         return $this -> _state -> project_id;
     }
 
-     /* Return current stubspace id
-     *
+    /**
+     * @return int the stubspace ID.
      */
     function get_stubspace_id()
     {
         return $this -> _state -> stubspace_id;
     }
    
-    /* Return stubspace name
-     *
+    /**
+     * @return string the stubspace name.
      */
     function get_name()
     {
         return $this -> _state -> name;
     }
 
-    /* Return total number of stubs
-     *
+    /**
+     * @return int|string the total number of stubs in this stubspace (as returned by the database).
      */
     function get_total_stubs()
     {
@@ -93,14 +74,10 @@ class OGRStubspace
     }
 
     /**
-     * Public Methods
-     **/
-    /**
-     * Loads the requested ogr stubspace object using the current database connection
+     * Loads the given stubspace of the current project from the database into this object.
      *
-     * @access public
-     * @return bool
-     * @param int $id The ID of the stubspace to load
+     * @param int $id  the ID of the stubspace to load.
+     * @return void
      */
     function load($id)
     {
@@ -109,12 +86,10 @@ class OGRStubspace
     }       
     
     /**
-     * Returns the current ParticipantStats object for this participant
+     * Returns the latest stats for this stubspace.
      *
-     * This routine is "load-on-demand", meaning that the data is retrieved from the DB
-     * on first access, and then from a local variable thereafter.
+     * Loaded on demand: queried on first call, then cached.
      *
-     * @access public
      * @return OGRStubspaceStats
      */
     function &get_current_stats()
@@ -127,14 +102,14 @@ class OGRStubspace
     }
     
     /**
-     * Returns the list of OGR Stubspaces
+     * Returns every stubspace of a project, ordered by stubspace ID.
      *
-     * This routine retrieves the list of OGR stubspaces for the specified project_id.
-     * 
-     * @access public
-     * @return OGRStubspace []
-     * @param ProjectClass $prjPtr The project to retrieve the list for [required for static invocation]
-     * @param DBClass $dbPtr The database to retrieve the list from [required for static invocation]
+     * Static: always pass both arguments. The null defaults fall back to
+     * $this, which does not exist in a static call.
+     *
+     * @param ProjectClass $prjPtr  the project to list stubspaces for.
+     * @param DBClass $dbPtr  the database to read from.
+     * @return OGRStubspace[] empty if the query fails.
      */
     public static function &get_stubspace_list($prjPtr = null, $dbPtr = null)
     {
@@ -169,16 +144,11 @@ class OGRStubspace
     }
 
     /**
-     * Turns the current database-oriented object/array into an internal representation
+     * Fills this object from a database row you already have, avoiding another query.
      *
-     * This routine provides for an easy way to turn database-oriented objects/arrays
-     * into the generic internal representation that we're using, avoiding a database hit
-     * in cases where you already have the participants information (i.e. when loading
-     * friends/neighbors).  This is functionally similar to object deserialization.
-     *
-     * @access protected
-     * @return bool
-     * @param DBVariant $ This is the object/array from the database server which contains the data for the desired participant
+     * @param object $obj  an ogr_stubspace row (project_id, stubspace_id, name, total_stubs).
+     * @param OGRStubspaceStats|null $stats  optional pre-loaded current stats.
+     * @return void
      */
     function explode($obj, $stats = null)
     {
@@ -188,88 +158,88 @@ class OGRStubspace
 }
 
 /**
- * This class represents an ogr stubspace stats entry
+ * Stats for one OGR stubspace on one date.
  *
- * This class represents a specific instance of the stats
- * for a given project in the stats system.
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
- *
- * @access public
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
  */
 class OGRStubspaceStats {
-    /**
-     * ** Internal Class variables go here **
-     */
+    /** @var DBClass database connection */
     var $_db;
+    /** @var ProjectClass the current project */
     var $_project;
+    /** @var int|null unused */
     var $_stubspace_id;
+    /** @var object|null row from ogr_stubspace_stats */
     var $_state;
-    /**
-     * ** END Internal Class variables **
-     */
 
-    /**
-     * Public Property Accessor(s)
-     **/
+    /** @return int the project ID. */
     function get_project_id()
     {
       return $this->_state->project_id;
     }
 
+    /** @return int the stubspace ID. */
     function get_stubspace_id()
     {
       return $this->_state->stubspace_id;
     }
 
+    /** @return string the date these stats are for. */
     function get_stats_date()
     {
       return $this->_state->stats_date;
     }
 
+    /** @return int stubs completed. */
     function get_stubs_done()
     {
       return $this->_state->stubs_done;
     }
 
+    /** @return int stubs verified. */
     function get_stubs_verified()
     {
       return $this->_state->stubs_verified;
     }
 
+    /** @return int change in stubs done since the previous day. */
     function get_stub_delta()
     {
       return $this->_state->stub_delta;
     }
 
+    /** @return float average daily delta over 3 days. */
     function get_3day_avg_delta()
     {
       return $this->_state->delta_3day_average;
     }
 
+    /** @return float average daily delta over 7 days. */
     function get_7day_avg_delta()
     {
       return $this->_state->delta_7day_average;
     }
 
+    /** @return float average daily delta over 14 days. */
     function get_14day_avg_delta()
     {
       return $this->_state->delta_14day_average;
     }
 
+    /** @return float average daily delta over 30 days. */
     function get_30day_avg_delta()
     {
       return $this->_state->delta_30day_average;
     }
 
     /**
-     * Instantiates a new OGR Stubspace stats object
+     * Creates a stats object, loading it if $id is positive.
      *
-     * @access public
-     * @return void
-     * @param DBClass $ The database connectivity to use
+     * @param DBClass $dbPtr  the database connection to use.
+     * @param ProjectClass $prjPtr  the current project.
+     * @param int $id  stubspace ID to load; omit to create an empty object (see explode()).
+     * @param int $date  stats date to load; if not positive, the latest stats are loaded.
      */
     function __construct($dbPtr, $prjPtr, $id = -1, $date = -1)
     {
@@ -289,14 +259,11 @@ class OGRStubspaceStats {
     }
 
     /**
-     * Loads the requested project stats object using the current database connection
+     * Loads the stats of one stubspace for a given date.
      *
-     *        This function loads the requested date's stats data.
-     *
-     * @access public
-     * @return bool
-     * @param int $ The ID of the project to load
-     *              date The date to load for
+     * @param int $id  the stubspace ID.
+     * @param string|int $date  the stats date to load.
+     * @return void
      */
     function load($id, $date)
     {
@@ -316,13 +283,10 @@ class OGRStubspaceStats {
     }
 
     /**
-     * Loads the requested stats object using the current database connection.
+     * Loads the most recent stats of one stubspace.
      *
-     * This function loads the most current stats data available.
-     *
-     * @access public
-     * @return bool
-     * @param int $ The ID of the project to load
+     * @param int $id  the stubspace ID.
+     * @return void
      */
     function load_current($id)
     {
@@ -340,6 +304,17 @@ class OGRStubspaceStats {
 							    ));
     }
 
+    /**
+     * Returns the most recent stats rows for a stubspace, newest first.
+     *
+     * Not tied to this object's state: pass the database and project explicitly.
+     *
+     * @param DBClass $dbPtr  the database to read from.
+     * @param ProjectClass $prjPtr  the project the stubspace belongs to.
+     * @param int $stubspace_id  the stubspace ID.
+     * @param int $lastX  the maximum number of days to return.
+     * @return OGRStubspaceStats[]
+     */
     function &get_stats_history($dbPtr, $prjPtr, $stubspace_id, $lastX)
     {
         $qs =  "SELECT project_id, stubspace_id, stats_date, ";
@@ -371,16 +346,10 @@ class OGRStubspaceStats {
 
 
     /**
-     * Turns the current database-oriented object/array into an internal representation
+     * Fills this object from a database row you already have, avoiding another query.
      *
-     * This routine provides for an easy way to turn database-oriented objects/arrays
-     * into the generic internal representation that we're using, avoiding a database hit
-     * in cases where you already have the participants information (i.e. when loading
-     * friends/neighbors).  This is functionally similar to object deserialization.
-     *
-     * @access protected
-     * @return bool
-     * @param DBVariant $ This is the object/array from the database server which contains the data for the desired participant stats object
+     * @param object $stats  an ogr_stubspace_stats row.
+     * @return void
      */
     function explode($stats)
     {

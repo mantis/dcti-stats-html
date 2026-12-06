@@ -38,8 +38,8 @@ class DB {
           $this -> _link_id = @pg_pconnect($this -> _conn_string);
           if($this -> _link_id == false || pg_connection_status($this -> _link_id) == PGSQL_CONNECTION_BAD) {
             $this -> _error();
-            trigger_error("Connection to Database Failed",E_USER_ERROR);
-	    $this -> _link_id = 0;
+            throw new Exception("Connection to Database Failed");
+      	    $this -> _link_id = 0;
             return false;
           }
           $this->_connected = true;
@@ -86,7 +86,7 @@ class DB {
     /**
      * Run Query
      *
-     * @param string $query_string Databasename to use
+     * @param string $p_query Query string to execute
      * @return int Query id
      * @access public
      */
@@ -107,7 +107,8 @@ class DB {
     /**
      * Run Bound Query
      *
-     * @param string $query_string Databasename to use
+     * @param string $p_query Query string to execute
+     * @param array $arr_parms Query Parameters
      * @return int Query id
      * @access public
      */
@@ -167,7 +168,7 @@ class DB {
         if(isset($this -> _query_id)) {
           $record = pg_fetch_array($this -> _query_id);
         } else {
-          trigger_error("Invalid Query ID");
+          throw new Exception("Invalid Query ID");
         }
         return $record;
       }
@@ -184,7 +185,7 @@ class DB {
         if(isset($this -> _query_id)) {
           $record = pg_fetch_object($this -> _query_id);
         } else {
-          trigger_error("Invalid Query ID");
+          throw new Exception("Invalid Query ID");
         }
         return $record;
       }
