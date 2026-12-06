@@ -4,13 +4,4 @@
 include "error.php";
 require "config.inc";
 
-global $random_stats, $random_function;
-$random_function = "*(random()*1000)";
-$random_stats = 0;
-/*
-if ( rand(1,100) <= 20 ) {
-    $random_stats = 1;
-}
-*/
-
 ?>
