@@ -2,13 +2,12 @@
 // Shared data endpoint for the site's daily-rate charts (pc_index.php's
 // Pace sparkline, keyrate.php's history chart). Returns the last N days'
 // scaled daily rate as JSON: [{date, rate}, ...] oldest first. Pulled from
-// daily_summary, the same table etc/projectstats.php::ProjectStats
-// ::loadCurrent() uses for the project's current totals.
+// daily_summary.
+// days == how many days to return (1-3653, default 30), project_id == project id
 
 include "../etc/global.php";
 include "../etc/project.inc";
-
-header('Content-Type: application/json');
+include "json.inc";
 
 $days = (int)($_GET['days'] ?? 30);
 if ($days < 1 || $days > 3653) {
@@ -28,4 +27,4 @@ while ($result = $gdb->fetch_array($query_id)) {
     );
 }
 
-echo json_encode(array_reverse($rows));
+json_out(array_reverse($rows));

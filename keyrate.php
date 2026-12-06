@@ -1,7 +1,7 @@
 <?php
 // vi: ts=2 sw=2 tw=120 syntax=php
 // Keyrate history, rendered client-side with uPlot from our own
-// daily_summary data (misc/rate_history_data.php). Used to embed a fixed
+// daily_summary data (json/rate_history_data.php). Used to embed a fixed
 // set of pre-rendered PNGs from an external server (bovine.statsdev...)
 // for a handful of hardcoded project ids; now works for any project with
 // daily_summary history.
@@ -26,7 +26,7 @@ include "templates/header.php";
     <div id="keyrate-chart" class="mt-4 h-96 w-full text-sm text-slate-500">Loading chart&hellip;</div>
     <noscript>
       <p class="mt-4 text-sm text-slate-600">This chart needs JavaScript. The underlying data is available as JSON at
-        <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="misc/rate_history_data.php?project_id=<?=$project_id?>&amp;days=365">rate_history_data.php?project_id=<?=$project_id?>&amp;days=365</a>.
+        <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/json/rate_history_data.php?project_id=<?=$project_id?>&amp;days=365">/json/rate_history_data.php?project_id=<?=$project_id?>&amp;days=365</a>.
       </p>
     </noscript>
   </div>
@@ -50,7 +50,7 @@ include "templates/header.php";
   }
 
   function load(days) {
-    fetch('misc/rate_history_data.php?project_id=<?=$project_id?>&days=' + days)
+    fetch('/json/rate_history_data.php?project_id=<?=$project_id?>&days=' + days)
       .then(function (r) { return r.json(); })
       .then(function (rows) {
         if (!rows.length) {
