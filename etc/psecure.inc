@@ -1,10 +1,10 @@
 <?php
-// Participant login via emailed "magic link". See magic.inc for how tokens work.
+// Participant login via emailed "magic link". See magic.php for how tokens work.
 //
 // On success sets $gpart (authorised Participant), $id and $token. Otherwise renders the
 // login form and exits.
 
-include_once "magic.inc";
+include_once "magic.php";
 
 // Returns the authorised Participant for a token, or null if it is bad, expired or the account is ineligible.
 function magic_verify($token)

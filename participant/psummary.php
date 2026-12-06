@@ -1,15 +1,11 @@
 <?php
 // vi: ts=2 sw=2 tw=120 syntax=php
-// $Id: psummary.php,v 1.74 2008/05/02 17:50:15 jlawson Exp $
 // Variables Passed in url:
 // id == Participant ID
 
 include '../etc/global.php';
-include '../etc/modules.inc';
 include '../etc/project.inc';
-include '../etc/projectstats.php';
 include '../etc/markup.inc';
-include '../etc/participant.php';
 
 function par_list($par, $stats, $proj_scale, $highlight = false)
 {
@@ -52,7 +48,7 @@ $lastupdate = last_update('e');
 
 // Data only changes when the nightly stats run finishes, so let browsers and crawlers revalidate cheaply.
 $etag = '"' . md5($project_id . '-' . $id . '-' . $lastupdate . '-' . filemtime(__FILE__)
-    . '-' . filemtime(__DIR__ . '/../templates/phistory.inc') . '-' . filemtime(__DIR__ . '/../templates/header.php')) . '"';
+    . '-' . filemtime(__DIR__ . '/../templates/phistory.php') . '-' . filemtime(__DIR__ . '/../templates/header.php')) . '"';
 header('ETag: ' . $etag);
 header('Cache-Control: public, max-age=0, must-revalidate');
 if (isset($_SERVER['HTTP_IF_NONE_MATCH']) && trim($_SERVER['HTTP_IF_NONE_MATCH']) === $etag) {
@@ -223,7 +219,7 @@ if($numfriends >= 1) {
     <?php $friends_html = ob_get_clean(); ?>
     <?php
     $history = $gpartstats -> get_stats_history();
-    include "../templates/phistory.inc";
+    include "../templates/phistory.php";
     ?>
     <details class="mt-4 overflow-hidden rounded-lg border border-slate-200 bg-white text-left shadow-sm">
       <summary class="cursor-pointer p-4 font-medium">Neighbors</summary>

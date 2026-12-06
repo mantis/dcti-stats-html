@@ -2,7 +2,6 @@
     // vi: ts=4 sw=4 tw=120
 
     include '../etc/global.php';
-    include '../etc/modules.inc';
     include '../etc/project.inc';
 
     $title = 'Disposition of Prize Money';

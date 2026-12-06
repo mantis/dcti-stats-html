@@ -1,10 +1,10 @@
 <?php
-// Team login via emailed "magic link" to the team's contact email. See magic.inc for how tokens work.
+// Team login via emailed "magic link" to the team's contact email. See magic.php for how tokens work.
 //
 // Needs ?team=N (via project.inc's $tm). On success sets $gteam (authorised Team) and $token.
 // Otherwise renders the login form and exits.
 
-include_once "magic.inc";
+include_once "magic.php";
 
 // The signed "email" is prefixed so a team token can never pass as a participant token (or vice versa).
 function team_magic_sign($team, $expiry)
