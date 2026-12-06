@@ -3,32 +3,32 @@
 
 
 /**
- * This class represents a participant
+ * A participant (an email address) in the stats system.
  *
- * This class represents a participant in the stats system.
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
- *
- * @access public
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
  */
 class Participant {
-    /**
-     * ** Internal Class Variables **
-     */
+    /** @var DB database connection */
     var $_db;
+    /** @var Project the current project */
     var $_project;
+    /** @var object|null row from stats_participant */
     var $_state;
+    /** @var Participant[]|string[]|null friends: objects once loaded, ids after set_friends() */
     var $_friends;
+    /** @var bool true once the participant has logged in (see check_password(), authorize()) */
     var $_authed = false;
+    /** @var Participant[]|null participants ranked just around this one, loaded on demand */
     var $_neighbors;
+    /** @var ParticipantStats|null current stats, loaded on demand */
     var $_stats;
 
     /**
-     * ** End Internal class variables **
+     * Returns the team this participant is currently on.
+     *
+     * @return int the team ID, or 0 if not on a team.
      */
-
     function get_team_id()
     {
         $qs  = 'SELECT team_id, last_date FROM team_joins' .
@@ -42,6 +42,12 @@ class Participant {
             return 0;
     }
 
+    /**
+     * Moves this participant to a team. Requires the participant to be authorized.
+     *
+     * @param int $team_id  the team to join.
+     * @return bool true on success, or if already on that team; false if not authorized, invalid, or the query failed.
+     */
     function join_team($team_id)
     {
         $team_id = (int) $team_id;
@@ -62,8 +68,8 @@ class Participant {
             return true;
     }
 
-    /* Return current participant id
-     *
+    /**
+     * @return int the participant ID.
      */
     function get_id()
     {
@@ -71,17 +77,19 @@ class Participant {
     }
 
     /**
-     * The Email for the current participant
+     * The email address of this participant.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_email()
     {
         return $this -> _state -> email;
     }
     /**
-     * ** NOTE: We may want to ensure validity here... **
+     * Sets the email address (not saved by save(); no validation yet).
+     *
+     * @param string $value  the new email address.
+     * @return void
      */
     function set_email($value)
     {
@@ -89,21 +97,34 @@ class Participant {
     }
 
     /**
-     * The Password for the current participant
+     * The password of this participant.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_password()
     {
         return $this -> _state -> password;
     }
 
+    /**
+     * Sets the password (saved by save()).
+     *
+     * @param string $value  the new password.
+     * @return void
+     */
     function set_password($value)
     {
         $this -> _state -> password = stripslashes($value);
     }
 
+    /**
+     * Checks a password and, if it matches, marks this participant as authorized.
+     *
+     * Fails for retired participants and for listmode above 7. Triggers an error if no password is set.
+     *
+     * @param string $pass  the password to check (truncated to MAX_PASS_LEN).
+     * @return bool true if the password is correct and login is allowed.
+     */
     function check_password($pass)
     {
         $pass = substr($pass,0,MAX_PASS_LEN);
@@ -128,43 +149,60 @@ class Participant {
         }
     }
 
+    /**
+     * @return bool true if this participant has logged in.
+     */
     function is_authed()
     {
         return $this->_authed;
     }
 
-    // Mark this participant as logged in (see psecure.inc, which verifies the login link first).
+    /**
+     * Marks this participant as logged in. The caller must have verified the login first (see psecure.inc).
+     *
+     * @return void
+     */
     function authorize()
     {
         $this->_authed = true;
     }
 
     /**
-     * The listmode of this user
+     * The list mode of this participant (controls how their name is shown publicly).
      *
-     * @access public
-     * @type int
+     * @return int
      */
     function get_list_mode()
     {
         return $this -> _state -> listmode;
     }
 
+    /**
+     * Sets the list mode (saved by save()).
+     *
+     * @param int $value  the new list mode.
+     * @return void
+     */
     function set_list_mode($value)
     {
         $this -> _state -> listmode = $this->_db->prepare_int($value);
     }
 
     /**
-     * Which non-profit did this participant vote for?
+     * The non-profit this participant voted for.
      *
-     * @access public
-     * @type int
+     * @return int
      */
     function get_non_profit()
     {
         return $this -> _state -> nonprofit;
     }
+    /**
+     * Sets the non-profit vote (saved by save()).
+     *
+     * @param int $value  the non-profit ID.
+     * @return void
+     */
     function set_non_profit($value)
     {
         $this -> _state -> nonprofit = $this->_db->prepare_int($value);
@@ -172,16 +210,21 @@ class Participant {
 
 
     /**
-     * Has this participant retired their record to another participant?
+     * The ID of the participant this record was retired into, or 0 if not retired.
      *
-     * @access public
-     * @type int
+     * @return int
      */
     function get_retire_to()
     {
         return $this -> _state -> retire_to;
     }
 
+    /**
+     * Retires this participant's record into another participant. Requires authorization.
+     *
+     * @param int $value  the ID of the participant to retire to.
+     * @return bool true on success, false if not authorized, invalid, or the query failed.
+     */
     function retire($value)
     {
 	if ($this->_authed != true)
@@ -204,12 +247,12 @@ class Participant {
     }
 
     /**
-     * The friends of this participant (up to 6)
-     * NOTE: This routine is "load-on-demand" so the friend data is not loaded until
-     *       it is requested by the user interface.
+     * The friends of this participant (up to 6).
      *
-     * @access public
-     * @type int[]
+     * Loaded on demand, then cached.
+     *
+     * @param int $index  which friend to return, or -1 for all.
+     * @return Participant[]|Participant|null all friends, one friend, or null if $index is out of range.
      */
     function get_friends($index = -1)
     {
@@ -224,14 +267,24 @@ class Participant {
             return null;
     }
 
+    /**
+     * Replaces the friends with a list of IDs (saved by save()).
+     *
+     * Note: this replaces the friend objects with an array of ID strings.
+     *
+     * @param string $value  comma-separated participant IDs.
+     * @return void
+     */
     function set_friends($value)
     {
-      // This routine gets friend information in a comma-separated list
-      //NOTE: At this time, setting this value replaces the array of friend
-      //      objects with an array of friend ids
       $this->_friends = explode(",", $value);
     }
 
+    /**
+     * Writes the friends list set by set_friends() to the database. Called by save().
+     *
+     * @return string|bool "" if there was nothing to save, true on success, false on a query failure.
+     */
     function save_friends()
     {
         // If friends is not yet set, then don't try to save it
@@ -263,6 +316,11 @@ class Participant {
         return true;
     }
 
+    /**
+     * Loads this participant's friends with their stats, best overall rank first.
+     *
+     * @return Participant[]
+     */
     function &load_friend_data()
     {
         $qs  = 'SELECT p.*, r.*, r.last_date - r.first_date + 1 AS days_working,';
@@ -295,12 +353,12 @@ class Participant {
     }
 
     /**
-     * The neighbors of this participant
-     * NOTE: This routine is "load-on-demand" so the neighbor data is not loaded until
-     *       it is requested by the user interface.
+     * The participants ranked just above and below this one (up to 3 each side), including this one.
      *
-     * @access public
-     * @type int[]
+     * Loaded on demand, then cached.
+     *
+     * @param int $index  which neighbor to return, or -1 for all.
+     * @return Participant[]|Participant
      */
     function get_neighbors($index = -1)
     {
@@ -313,6 +371,11 @@ class Participant {
             return $this -> _neighbors[$index];
     }
 
+    /**
+     * Loads the neighbors with their stats, ordered by overall rank.
+     *
+     * @return Participant[]
+     */
     function &load_neighbor_data()
     {
         $mystats = $this->get_current_stats();
@@ -361,139 +424,179 @@ class Participant {
     }
 
     /**
-     * Demographic: Year of birth
+     * Demographic: year of birth.
      *
-     * @access public
-     * @type int
+     * @return int
      */
     function get_dem_yob()
     {
         return $this -> _state -> dem_yob;
     }
 
+    /**
+     * Sets the year of birth (saved by save()).
+     *
+     * @param int $value  the new value.
+     * @return void
+     */
     function set_dem_yob($value)
     {
         $this -> _state -> dem_yob = $this->_db->prepare_int($value);
     }
 
     /**
-     * Demographic: How participant learned about distributed.net
+     * Demographic: how the participant learned about distributed.net
      *
-     * @access public
-     * @type smallint
+     * @return int
      */
     function get_dem_heard()
     {
         return $this -> _state -> dem_heard;
     }
 
+    /**
+     * Sets the how they heard about distributed.net (saved by save()).
+     *
+     * @param int $value  the new value.
+     * @return void
+     */
     function set_dem_heard($value)
     {
         $this -> _state -> dem_heard = $this->_db->prepare_int($value);
     }
 
     /**
-     * Demographic: Gender of participant
+     * Demographic: gender.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_dem_gender()
     {
         return $this -> _state -> dem_gender;
     }
 
+    /**
+     * Sets the gender (saved by save()).
+     *
+     * @param string $value  the new value.
+     * @return void
+     */
     function set_dem_gender($value)
     {
         $this -> _state -> dem_gender = stripslashes($value);
     }
 
     /**
-     * Demographic: Motivation for running distributed.net client
+     * Demographic: motivation for running the distributed.net client.
      *
-     * @access public
-     * @type smallint
+     * @return int
      */
     function get_dem_motivation()
     {
         return $this -> _state -> dem_motivation;
     }
 
+    /**
+     * Sets the motivation for running the client (saved by save()).
+     *
+     * @param int $value  the new value.
+     * @return void
+     */
     function set_dem_motivation($value)
     {
         $this -> _state -> dem_motivation = $this->_db->prepare_int($value);
     }
 
     /**
-     * Demographic: Country of origin
+     * Demographic: country of origin.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_dem_country()
     {
         return $this -> _state -> dem_country;
     }
+    /**
+     * Sets the country (saved by save()).
+     *
+     * @param string $value  the new value.
+     * @return void
+     */
     function set_dem_country($value)
     {
         $this -> _state -> dem_country = stripslashes($value);
     }
 
     /**
-     * Contact name for the participant
+     * The contact name of this participant.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_contact_name()
     {
         return $this -> _state -> contact_name;
     }
 
+    /**
+     * Sets the contact name (saved by save()).
+     *
+     * @param string $value  the new value.
+     * @return void
+     */
     function set_contact_name($value)
     {
         $this -> _state -> contact_name = stripslashes($value);
     }
 
     /**
-     * Contact phone for the participant
+     * The contact phone number of this participant.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_contact_phone()
     {
         return $this -> _state -> contact_phone;
     }
 
+    /**
+     * Sets the contact phone (saved by save()).
+     *
+     * @param string $value  the new value.
+     * @return void
+     */
     function set_contact_phone($value)
     {
         $this -> _state -> contact_phone = stripslashes($value);
     }
 
     /**
-     * Participant motto
+     * The motto of this participant.
      *
-     * @access public
-     * @type string
+     * @return string
      */
     function get_motto()
     {
         return $this -> _state -> motto;
     }
 
+    /**
+     * Sets the motto (saved by save()).
+     *
+     * @param string $value  the new value.
+     * @return void
+     */
     function set_motto($value)
     {
         $this -> _state -> motto = stripslashes($value);
     }
 
     /**
-     * Date that this account was retired
+     * Date that this account was retired.
      *
-     * @access public (readonly)
-     * @type datetime
+     * @todo not implemented: $_retireDate is never set, and the method below has a typo ($this > _retireDate).
+     * @return string|null
      */
-    var $_retireDate; //@TODO
+    var $_retireDate;
     function getRetireDate()
     {
         return $this > _retireDate;
@@ -501,13 +604,11 @@ class Participant {
 
 
     /**
-     * Returns the string that represents the name of this
-     * participant, according to the configured public display privary
-     * preferences.  (Be sure to use safe_display() before outputting
-     * this value in an HTML page.)
+     * Returns the name to show publicly for this participant, based on their list mode.
      *
-     * @access public
-     * @type string
+     * Use safe_display() before outputting the value in HTML.
+     *
+     * @return string
      */
     function get_display_name()
     {
@@ -519,18 +620,18 @@ class Participant {
 	
 	
     /**
-     * Returns the string that represents the name of this
-     * participant, according to the configured public display privary
-     * preferences.  (Be sure to use safe_display() before outputting
-     * this value in an HTML page.)
+     * Returns the name to show publicly for a participant, based on their list mode.
      *
-     * @access public
-     * @type string
-     * @param int $ The participant id
-     * @param string $ The participant's email
-     * @param string $ The participant's contact name
-     * @param string $ The participant's listmode
-     */    
+     * Emails are never shown. Modes 0, 1, 8 and 9 show "Participant #id"; mode 2 shows the
+     * contact name (or "Participant #id" if blank); anything else is reported as a record error.
+     * Use safe_display() before outputting the value in HTML.
+     *
+     * @param int $id  the participant ID.
+     * @param string $email  the participant's email (unused).
+     * @param string $contact_name  the participant's contact name.
+     * @param int $listmode  the participant's list mode.
+     * @return string
+     */
     public static function &get_display_name_internal($id, $email, $contact_name, $listmode) {
         // Emails are never shown publicly; modes 0, 8 and 9 fall back to the anonymous label.
         if ($listmode == 0 || $listmode == 1 || $listmode == 8 || $listmode == 9) {
@@ -547,13 +648,12 @@ class Participant {
     }
 
     /**
-     * Instantiates a new participant object, and loads it with the specified participant's information.
+     * Creates a participant object, loading it from the database if $id is given.
      *
-     * @access public
-     * @return void
-     * @param DBClass $ The database connectivity to use
-     *                                  ProjectClass The current project
-     *                                  int The ID of the participant to load
+     * @param DB $dbPtr  the database connection to use.
+     * @param Project $prjPtr  the current project.
+     * @param int|string $id  a participant ID, an email address, or -1 for an empty object (see explode()).
+     * @param bool $include_banned  also load participants with listmode >= 10.
      */
     function __construct($dbPtr, $prjPtr, $id = -1, $include_banned = false )
     {
@@ -579,12 +679,11 @@ class Participant {
 
 
     /**
-     * Loads the requested participant object using the current database connection
+     * Loads a participant by ID into this object.
      *
-     * @access public
-     * @return bool
-     * @param int $ The ID of the participant to load
-     * @param int $include_banned Include participants with listmode >= 10
+     * @param int $id  the participant ID.
+     * @param bool $include_banned  also load participants with listmode >= 10.
+     * @return void
      */
     function load($id, $include_banned = false)
     {
@@ -596,11 +695,11 @@ class Participant {
     }
 
     /**
-     * Loads the requested participant object (by email address) using the current database connection
+     * Loads a participant by email address (case-insensitive) into this object.
      *
-     * @access public
-     * @return bool
-     * @param string $ The email of the participant to load
+     * @param string $email  the email address.
+     * @param bool $include_banned  also load participants with listmode >= 10.
+     * @return void
      */
     function load_by_email($email, $include_banned = false)
     {
@@ -612,14 +711,11 @@ class Participant {
     }
 
     /**
-     * Saves the current user to the database
+     * Saves this participant (and any friends set by set_friends()) in one transaction.
      *
-     * This routine saves the current user to the database, as a secondary result
-     * it also refreshes the internal data for the user based on any new information
-     * that may have appeared in the database since the last load.
+     * Requires authorization. Afterwards the internal data is refreshed from the database.
      *
-     * @access public
-     * @return bool
+     * @return string|false "" on success, otherwise the error message(s); false if not authorized.
      */
     function save()
     {
@@ -698,6 +794,11 @@ class Participant {
         return $chkResult;
     }
 
+    /**
+     * Validates the fields that save() writes.
+     *
+     * @return string "" if valid, otherwise one message per problem, each ending in a newline.
+     */
     function is_valid()
     {
         // @todo - Expand this to verify the validity of all fields
@@ -726,13 +827,10 @@ class Participant {
     }
 
     /**
-     * Deletes the current user from the database
+     * Would delete this participant from the database.
      *
-     * This routine removes the current user from the database, the end result of this
-     * routine is an empty participant object.
-     *
-     * @access public
-     * @return bool
+     * @todo not implemented: does nothing.
+     * @return void
      */
     function delete()
     {
@@ -740,12 +838,10 @@ class Participant {
     }
 
     /**
-     * Returns the current ParticipantStats object for this participant
+     * Returns the latest stats for this participant.
      *
-     * This routine is "load-on-demand", meaning that the data is retrieved from the DB
-     * on first access, and then from a local variable thereafter.
+     * Loaded on demand: queried on first call, then cached.
      *
-     * @access public
      * @return ParticipantStats
      */
     function &get_current_stats()
@@ -758,21 +854,30 @@ class Participant {
     }
 
     /**
-     * Returns the requested amount of historical stats information for this participant
+     * Would return historical stats for this participant.
      *
-     * This routine retrieves the requested number of previous days of stats information
-     * for this participant.  You specify the start date, and the number of previous days
-     * to retrieve.
-     *
-     * @access public
-     * @return ParticipantStats []
-     * @param date $ The date to start retrieval
-     *                                  int The number of days prior to $start to retrieve data for
+     * @todo not implemented: does nothing. Use ParticipantStats::get_stats_history() instead.
+     * @param string $start  the date to start from.
+     * @param int $getDays  how many days back to retrieve.
+     * @return ParticipantStats[]
      */
     function getStatsHistory($start, $getDays)
     {
     }
 
+    /**
+     * Returns a page of participants ranked by overall or yesterday's work.
+     *
+     * "Yesterday" lists skip participants who did no work yesterday.
+     *
+     * @param string $source  'y' for yesterday's rank, anything else for overall rank.
+     * @param int $start  the first rank to return.
+     * @param int $limit  the number of participants to return.
+     * @param int $total  [output] the number of rows the query matched.
+     * @param DB $db  the database to read from.
+     * @param Project $project  the project to rank within.
+     * @return Participant[] each with its stats loaded.
+     */
     public static function &get_ranked_list($source = 'o', $start = 1, $limit = 100, &$total, &$db, &$project)
     {
         // First, we need to determine which query to run...
@@ -820,16 +925,14 @@ class Participant {
         return $retVal;
     }
 
-    /***
-     * Returns a list of participants
+    /**
+     * Searches participants by email address (substring match).
      *
-     * This routine retrieves a list of participants (based on the search string)
-     * You specify the number to return
-     *
-     * @access public
-     * @return Participant[]
-     * @param string The search string
-     *        int The maximum number to return
+     * @param string $sstr  the search text.
+     * @param int $limit  the maximum number of results.
+     * @param DB $db  the database to read from.
+     * @param Project $project  the project whose stats to load.
+     * @return Participant[] best overall rank first, each with its stats loaded.
      */
     public static function &get_search_list($sstr, $limit = 50, &$db, &$project)
     {
@@ -871,16 +974,13 @@ class Participant {
         return $retVal;
     }
 
-    /***
-     * Returns a list of participants' id and email
+    /**
+     * Searches participants by email address, returning bare rows without stats.
      *
-     * This routine retrieves a list of participants' id and email-string
-     * You specify the number to return
-     *
-     * @access public
-     * @return (id,email)[]
-     * @param string The search string
-     *        int The maximum number to return
+     * @param string $sstr  the search text.
+     * @param int $limit  the maximum number of results.
+     * @param DB $db  the database to read from.
+     * @return object[] rows with id, email (lower-cased), listmode, contact_name and display_name.
      */
     public static function &get_search_list_no_stats($sstr, $limit = 50, &$db)
     {
@@ -910,18 +1010,13 @@ class Participant {
         return $retVal;
     }
 
-    /***
-     * Returns a list of participants' id and email
+    /**
+     * Like get_search_list_no_stats(), but ignores list mode, so it also finds hidden and banned participants.
      *
-     * This routine retrieves a list of participants' id and email-string
-     * You specify the number to return
-     * 
-     * THIS FUNCTION IGNORES LISTMODE!
-     *
-     * @access public
-     * @return (id,email)[]
-     * @param string The search string
-     *        int The maximum number to return
+     * @param string $sstr  the search text.
+     * @param int $limit  the maximum number of results.
+     * @param DB $db  the database to read from.
+     * @return object[] rows with id and email (lower-cased).
      */
     public static function &get_search_list_no_stats_all($sstr, $limit = 50, &$db)
     {
@@ -944,18 +1039,19 @@ class Participant {
         return $retVal;
     }
 
-    /***
-     * Returns a list of participants for a team
+    /**
+     * Returns a page of a team's members, ordered by their work for the team.
      *
-     * This routine retrieves a ranked list of participants for a particular team id (based on the source)
-     * You specify the source (overall/yesterday) and the number to return
+     * Only members with work in the chosen period are included.
      *
-     * @access public
-     * @return Participant[]
-     * @param string The source (yesterday, overall, etc)
-     *        int The rank to start with
-     *        int The number to return (starting at rank)
-     *        int [output] The total number of ranked participants
+     * @param int $teamid  the team ID.
+     * @param string $source  'y' for yesterday's work, anything else for overall.
+     * @param int $start  the first row to return.
+     * @param int $limit  the number of members to return.
+     * @param int $total  [output] the number of members the query matched.
+     * @param DB $db  the database to read from.
+     * @param Project $project  the project to read stats for.
+     * @return Participant[] each with its stats loaded.
      */
     public static function &get_team_list($teamid, $source = 'o', $start = 1, $limit = 100, &$total, &$db, &$project)
     {
@@ -1004,16 +1100,13 @@ class Participant {
     }
 
     /**
-     * Turns the current database-oriented object/array into an internal representation
+     * Fills this object from a database row you already have, avoiding another query.
      *
-     * This routine provides for an easy way to turn database-oriented objects/arrays
-     * into the generic internal representation that we're using, avoiding a database hit
-     * in cases where you already have the participants information (i.e. when loading
-     * friends/neighbors).  This is functionally similar to object deserialization.
+     * Used when loading lists, friends and neighbors.
      *
-     * @access protected
-     * @return bool
-     * @param DBVariant $ This is the object/array from the database server which contains the data for the desired participant
+     * @param object $obj  a stats_participant row, possibly joined with rank data.
+     * @param ParticipantStats|null $stats  optional pre-loaded stats for this participant.
+     * @return void
      */
     function explode($obj, $stats = null)
     {

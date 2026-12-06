@@ -1,46 +1,33 @@
 <?php
 /**
- * This class represents a participant stats entry
+ * The stats of one participant in one project (ranks, work totals, history).
  *
- * This class represents a specific instance of the stats
- * for a given participant in the stats system.
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
- *
- * @access public
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
  */
 class ParticipantStats {
-    /**
-     * The Id for the current participant stats info (read only)
-     *
-     * @access public
-     * @type int
-     */
+    /** @var int the participant ID (-1 if none) */
     var $_id;
+    /** @var DB database connection */
     var $_db;
+    /** @var Project the project these stats belong to */
     var $_project;
-    /**
-     * The StatsDate for the current participant stats info
-     *
-     * @access public
-     * @type date
-     */
+    /** @var string|null unused */
     var $statsdate;
+    /** @var object|false row from email_rank, or false if not loaded */
     var $_state;
+    /** @var object[]|null daily work rows cached by get_stats_history() */
     var $_history;
+    /** @var mixed|null unused */
     var $rs_rank;
 
     /**
-     * Instantiates a new participant stats object, and loads it with the specified participant stats information.
+     * Creates a stats object, loading the participant's current stats if $id is given.
      *
-     * @access public
-     * @return void
-     * @param DBClass $ The database connectivity to use
-     *             int The ID of the participant to load
-     *             ProjectClass The project to retrieve stats for
-     *             date The stats date to load
+     * @param DB $dbPtr  the database connection to use.
+     * @param Project $project  the project to read stats for.
+     * @param int $id  the participant ID, or -1 to create an empty object (see explode()).
+     * @param int $date  ignored: only current stats can be loaded.
      */
     function __construct(&$dbPtr, &$project, $id = -1, $date = -1)
     {
@@ -55,15 +42,12 @@ class ParticipantStats {
     }
 
     /**
-     * Loads the requested participant object using the current database connection
-     * This function loads the requested date's stats data. Returns true on success
-     * false otherwise.
+     * Loads a participant's current ranks and work totals from email_rank.
      *
-     * @access public
-     * @return bool
-     * @param int $ The ID of the participant to load
-     *             ProjectClass The project to load for
-     *             date The date to load for
+     * @param int $id  the participant ID.
+     * @param Project $project  the project to load for.
+     * @param int $date  ignored: dated stats are not implemented.
+     * @return bool true if a row was found.
      */
     function load($id, &$project, $date)
     {
@@ -85,21 +69,27 @@ class ParticipantStats {
     }
 
     /**
-     * Loads the requested participant stats object using the current database connection.
+     * Would load historical stats.
      *
-     *       This function loads the requested historical stats data available.
-     *
-     * @access public
-     * @return ParticipantStats []
-     * @param int $ The ID of the participant to load
-     *             ProjectClass The project to load for
-     *             date date to start from
-     *             int Number of days prior to start (including start) to retrieve
+     * @todo not implemented: does nothing. Use get_stats_history() instead.
+     * @param int $id  the participant ID.
+     * @param Project $project  the project to load for.
+     * @param string $start  the date to start from.
+     * @param int $days_back  how many days back to retrieve.
+     * @return void
      */
     function loadHistorical($id, $project, $start, $days_back)
     {
     }
 
+    /**
+     * Returns this participant's daily work, newest first, including any records retired into it.
+     *
+     * The result is also cached in $_history.
+     *
+     * @param int $lastdays  the maximum number of days to return; -1 for all.
+     * @return object[] rows with stats_date (dd-Mon-yyyy) and work_units (unscaled).
+     */
     function get_stats_history($lastdays = -1)
     {
         $qs  = "SELECT to_char(date, 'dd-Mon-yyyy') as stats_date,";
@@ -119,25 +109,23 @@ class ParticipantStats {
     }
 
     /**
-     * Returns true if the paticipant's stats were loaded.
+     * Returns whether this participant has stats (they have submitted work).
      *
-     * This routine relies on load();
-     *
-     * @access public
-     * @return bool
+     * @return bool false if no stats row was loaded.
      */
     function are_stats_loaded() {
         return !($this -> _state === false);
     }
 
     /**
-     * Returns the requested stats item for this ParticipantStats instance
+     * Returns one stats column by name.
      *
-     * This routine retrieves the requested stats item (based on string index)
+     * Available names depend on how the object was loaded. After load():
+     * days_working, day_rank, overall_rank, work_today, work_total, overall_change,
+     * day_change, first_date, last_date.
      *
-     * @access public
-     * @return variant
-     * @param string $ The stats item to retrieve (i.e. FirstBlock)
+     * @param string $name  the column name.
+     * @return mixed the value (null if the name is not in the loaded row).
      */
     function get_stats_item($name)
     {
@@ -145,28 +133,22 @@ class ParticipantStats {
     }
 
     /**
-     * Returns the available stats items
+     * Would return the names get_stats_item() accepts.
      *
-     * This routine retrieves the available stats items
-     *
-     * @access public
-     * @return string []
+     * @todo not implemented: does nothing.
+     * @return string[]
      */
     function getStatsItems()
     {
     }
 
     /**
-     * Turns the current database-oriented object/array into an internal representation
+     * Fills this object from a database row you already have, avoiding another query.
      *
-     * This routine provides for an easy way to turn database-oriented objects/arrays
-     * into the generic internal representation that we're using, avoiding a database hit
-     * in cases where you already have the participants information (i.e. when loading
-     * friends/neighbors).  This is functionally similar to object deserialization.
+     * Used when loading lists, friends and neighbors.
      *
-     * @access protected
-     * @return bool
-     * @param DBVariant $ This is the object/array from the database server which contains the data for the desired participant stats object
+     * @param object $obj  a row with the stats columns (see get_stats_item()).
+     * @return void
      */
     function explode(&$obj)
     {

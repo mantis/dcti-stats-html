@@ -7,9 +7,9 @@
  * methods, as internals can change at any time.
  */
 class OGRStubspaceStats {
-    /** @var DBClass database connection */
+    /** @var DB database connection */
     var $_db;
-    /** @var ProjectClass the current project */
+    /** @var Project the current project */
     var $_project;
     /** @var int|null unused */
     var $_stubspace_id;
@@ -79,8 +79,8 @@ class OGRStubspaceStats {
     /**
      * Creates a stats object, loading it if $id is positive.
      *
-     * @param DBClass $dbPtr  the database connection to use.
-     * @param ProjectClass $prjPtr  the current project.
+     * @param DB $dbPtr  the database connection to use.
+     * @param Project $prjPtr  the current project.
      * @param int $id  stubspace ID to load; omit to create an empty object (see explode()).
      * @param int $date  stats date to load; if not positive, the latest stats are loaded.
      */
@@ -152,8 +152,8 @@ class OGRStubspaceStats {
      *
      * Not tied to this object's state: pass the database and project explicitly.
      *
-     * @param DBClass $dbPtr  the database to read from.
-     * @param ProjectClass $prjPtr  the project the stubspace belongs to.
+     * @param DB $dbPtr  the database to read from.
+     * @param Project $prjPtr  the project the stubspace belongs to.
      * @param int $stubspace_id  the stubspace ID.
      * @param int $lastX  the maximum number of days to return.
      * @return OGRStubspaceStats[]

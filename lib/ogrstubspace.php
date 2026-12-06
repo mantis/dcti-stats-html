@@ -13,9 +13,9 @@
  */
 class OGRStubspace
 {
-    /** @var DBClass database connection */
+    /** @var DB database connection */
     var $_db;
-    /** @var ProjectClass the current project */
+    /** @var Project the current project */
     var $_project;
     /** @var object|null row from ogr_stubspace (project_id, stubspace_id, name, total_stubs) */
     var $_state;
@@ -25,8 +25,8 @@ class OGRStubspace
     /**
      * Creates a stubspace object, loading it from the database if $id is positive.
      *
-     * @param DBClass $dbPtr  the database connection to use.
-     * @param ProjectClass $prjPtr  the current project.
+     * @param DB $dbPtr  the database connection to use.
+     * @param Project $prjPtr  the current project.
      * @param int $id  the ID of the stubspace to load; omit to create an empty object (see explode()).
      */
     function __construct($dbPtr, $prjPtr, $id = -1)
@@ -107,8 +107,8 @@ class OGRStubspace
      * Static: always pass both arguments. The null defaults fall back to
      * $this, which does not exist in a static call.
      *
-     * @param ProjectClass $prjPtr  the project to list stubspaces for.
-     * @param DBClass $dbPtr  the database to read from.
+     * @param Project $prjPtr  the project to list stubspaces for.
+     * @param DB $dbPtr  the database to read from.
      * @return OGRStubspace[] empty if the query fails.
      */
     public static function &get_stubspace_list($prjPtr = null, $dbPtr = null)

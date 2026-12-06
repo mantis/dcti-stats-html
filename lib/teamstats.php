@@ -1,29 +1,27 @@
 <?php
-/***
- * This class represents a team stats entry
+/**
+ * The stats of one team in one project (ranks, member counts, work totals).
  *
- * This class represents a specific instance of the stats
- * for a given team in the stats system.
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
- *
- * @access public
- ***/
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
+ */
 class TeamStats
 {
+    /** @var DB database connection */
     var $_db;
+    /** @var Project the project these stats belong to */
     var $_project;
+    /** @var object|false|null row from team_rank */
     var $_state;
 
-    /***
-     * Instantiates a new [empty] participant stats object
+    /**
+     * Creates a stats object, loading the team's stats if $team_id is given.
      *
-     * @access public
-     * @return void
-     * @param DBClass The database connectivity to use
-     ***/
+     * @param DB $dbPtr  the database connection to use.
+     * @param Project $prjPtr  the project to read stats for.
+     * @param int $team_id  the team ID, or -1 to create an empty object (see explode()).
+     * @param string|int $stats_date  the date to load, or -1 for the latest.
+     */
     function __construct(&$dbPtr, &$prjPtr, $team_id = -1, $stats_date = -1)
     {
         $this->_db =& $dbPtr;
@@ -33,16 +31,14 @@ class TeamStats
             $this->load($team_id, $stats_date);
     }
 
-    /***
-     * Loads the requested team stats object
+    /**
+     * Loads a team's stats from team_rank.
      *
-     *  This function loads the requested date's stats data. (or lastest if $stats_date == -1)
-     *
-     * @access public
-     * @return bool
-     * @param int The ID of the team to load
-     *        date The date to load for
-     ***/
+     * @param int $id  the team ID.
+     * @param string|int $date  the date to load, or -1 for the latest.
+     *                          @todo Dated loads are broken: the query uses "+" instead of "." to join strings.
+     * @return void
+     */
     function load($id, $date)
     {
         $qs  = 'SELECT first_date, last_date';
@@ -66,38 +62,39 @@ class TeamStats
         $this->_state = $this->_db->query_first($qs);
     }
 
-    /***
-     * Returns the requested stats item for this TeamStats instance
+    /**
+     * Returns one stats column by name.
      *
-     * This routine retrieves the requested stats item (based on string index)
+     * Available names: first_date, last_date, day_rank, day_rank_previous, overall_rank,
+     * overall_rank_previous, members_today, members_overall, members_current, work_today,
+     * work_total, days_working. A row filled by explode() may carry other columns.
      *
-     * @access public
-     * @return variant
-     * @param string The stats item to retrieve (i.e. FirstBlock)
+     * @param string $name  the column name.
+     * @return mixed
      */
     function get_stats_item($name)
     {
         return $this->_state->{$name};
     }
 
-    /***
-     * Returns the available stats items
+    /**
+     * Would return the names get_stats_item() accepts.
      *
-     * This routine retrieves the available stats items
-     *
-     * @access public
+     * @todo not implemented: does nothing.
      * @return string[]
      */
     function get_stats_items()
     {
     }
 
-    /***
-     * Explodes this object's internal state with the passed object
+    /**
+     * Fills this object from a database row you already have, avoiding another query.
      *
-     * @access protected
-     * @param DBObject The new state for this object
-     ***/
+     * Used when loading lists and neighbors.
+     *
+     * @param object $obj  a team_rank row, possibly joined with stats_team.
+     * @return void
+     */
     function explode(&$obj)
     {
         $this->_state =& $obj;

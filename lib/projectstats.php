@@ -1,51 +1,31 @@
 <?php
-// ==========================================
-// file: projectstats.inc
-// This file contains the classes which
-// represent projects in the stats
-// system.  It abstracts the concept of a
-// project and their stats into objects.
-// ==========================================
 /**
- * This class represents a project stats entry
+ * Overall stats for a project: latest daily totals, ranked emails and teams, lifetime work.
  *
- * This class represents a specific instance of the stats
- * for a given project in the stats system.
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
+ * Note: the queries use the global $project_id, not the ID passed to the constructor.
  *
- * @access public
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
  */
 class ProjectStats {
-    /**
-     * ** Internal Class variables go here **
-     */
-    // This needs to be filled in
-    /**
-     * ** END Internal Class variables **
-     */
-
-    /**
-     * The Id for the current project stats info (read only)
-     *
-     * @access public
-     * @type int
-     */
+    /** @var int the project ID */
     var $_id;
+    /** @var object|null latest row from daily_summary */
     var $_state;
+    /** @var string|null days between first and last daily_summary rows, loaded on demand */
     var $_time_working;
+    /** @var string|null total work units over all days, loaded on demand (null = not loaded yet) */
     var $_tot_units = null;
+    /** @var string|null unused */
+    var $StatsDate;
+    /** @var DB database connection */
+    var $_db;
 
     /**
-     * The StatsDate for the current project stats info
+     * Counts the participants ranked in the project.
      *
-     * @access public
-     * @type date
+     * @return int
      */
-    var $StatsDate;
-
     function get_total_emails()
     {
         global $project_id;
@@ -54,6 +34,11 @@ class ProjectStats {
         return $ptPtr -> total_emails;
     }
 
+    /**
+     * Counts the teams ranked in the project.
+     *
+     * @return int
+     */
     function get_total_teams()
     {
         global $project_id;
@@ -62,7 +47,11 @@ class ProjectStats {
         return $ptPtr -> total_teams;
     }
 
-    // Project totals over all of daily_summary; only a few pages need them, so load on first use.
+    /**
+     * Loads the project's lifetime totals from daily_summary once; only a few pages need them.
+     *
+     * @return void
+     */
     private function load_totals()
     {
         global $project_id;
@@ -75,23 +64,29 @@ class ProjectStats {
         $this -> _time_working = $ptPtr -> time_working;
     }
 
+    /**
+     * @return string the number of days between the first and last day with stats.
+     */
     function get_time_working()
     {
         $this->load_totals();
         return $this-> _time_working;
     }
 
+    /**
+     * @return string the total work units over all days (unscaled).
+     */
     function get_tot_units()
     {
         $this->load_totals();
         return $this -> _tot_units;
     }
+
     /**
-     * Instantiates a new [empty] project stats object
+     * Creates a project stats object and loads the latest daily stats.
      *
-     * @access public
-     * @return void
-     * @param DBClass $ The database connectivity to use
+     * @param DB $dbPtr  the database connection to use.
+     * @param int $project  the project ID.
      */
     function __construct($dbPtr,$project)
     {
@@ -101,27 +96,22 @@ class ProjectStats {
     }
 
     /**
-     * Loads the requested project stats object using the current database connection
+     * Would load stats for a given date.
      *
-     *        This function loads the requested date's stats data.
-     *
-     * @access public
-     * @return bool
-     * @param int $ The ID of the project to load
-     *              date The date to load for
+     * @todo not implemented: does nothing.
+     * @param int $id  the project ID.
+     * @param string $date  the date to load.
+     * @return void
      */
     function load($id, $date)
     {
     }
 
     /**
-     * Loads the requested project stats object using the current database connection.
+     * Loads the latest row from daily_summary into this object.
      *
-     *        This function loads the most current stats data available.
-     *
-     * @access public
-     * @return bool
-     * @param int $ The ID of the project to load
+     * @param int $id  ignored: the global $project_id is used.
+     * @return void
      */
     function loadCurrent($id)
     {
@@ -137,28 +127,23 @@ class ProjectStats {
     }
 
     /**
-     * Loads the requested project stats object using the current database connection.
+     * Would load historical stats.
      *
-     *        This function loads the requested historical stats data available.
-     *
-     * @access public
-     * @return ProjectStats []
-     * @param int $ The ID of the project to load
-     *              date date to start from
-     *              int Number of days prior to start (including start) to retrieve
+     * @todo not implemented: does nothing.
+     * @param int $id  the project ID.
+     * @param string $start  the date to start from.
+     * @param int $days_back  how many days back to retrieve.
+     * @return void
      */
     function loadHistorical($id, $start, $days_back)
     {
     }
 
     /**
-     * Returns the requested stats item for this ProjectStats instance
+     * Returns one column of the latest daily_summary row by name (e.g. work_units).
      *
-     * This routine retrieves the requested stats item (based on string index)
-     *
-     * @access public
-     * @return variant
-     * @param string $ The stats item to retrieve (i.e. FirstBlock)
+     * @param string $name  the column name.
+     * @return mixed
      */
     function get_stats_item($name)
     {
@@ -166,28 +151,21 @@ class ProjectStats {
     }
 
     /**
-     * Returns the available stats items
+     * Would return the names get_stats_item() accepts.
      *
-     * This routine retrieves the available stats items
-     *
-     * @access public
-     * @return string []
+     * @todo not implemented: does nothing.
+     * @return string[]
      */
     function getStatsItems()
     {
     }
 
     /**
-     * Turns the current database-oriented object/array into an internal representation
+     * Would fill this object from a database row you already have.
      *
-     * This routine provides for an easy way to turn database-oriented objects/arrays
-     * into the generic internal representation that we're using, avoiding a database hit
-     * in cases where you already have the participants information (i.e. when loading
-     * friends/neighbors).  This is functionally similar to object deserialization.
-     *
-     * @access protected
-     * @return bool
-     * @param DBVariant $ This is the object/array from the database server which contains the data for the desired participant stats object
+     * @todo not implemented: does nothing.
+     * @param object $parStatsInfo  a daily_summary row.
+     * @return void
      */
     function explode($parStatsInfo)
     {

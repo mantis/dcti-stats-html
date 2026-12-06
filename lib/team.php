@@ -1,139 +1,176 @@
 <?php
-//==========================================
-// file: team.php
-// This file contains the classes which
-// represent teams in the stats
-// system.  It abstracts the concept of a
-// team and its stats into objects.
-//==========================================
-
-/***
- * This class represents a team
+/**
+ * A team in the stats system.
  *
- * This class represents a team in the stats system.
- * Although PHP supports it, member variables should _not_
- * be accessed directly, please adhere to the published
- * public interface, as private methods and signatures
- * can change at any time.
- *
- * @access public
- ***/
+ * Team objects can be edited and saved back to the database (see save()).
+ * Member variables should not be accessed directly; use the public
+ * methods, as internals can change at any time.
+ */
 class Team
 {
-     /*** Internal Class variables go here ***/
-     // Here, our internal state is located in a DB generated class...
-     var $_db;
-     var $_project;
-     var $_state;
-     var $_authed;
-     var $_IDMismatch;
-
-     /*** END Internal Class variables ***/
-
-     /***
-      * The Id for the current team (read only)
-      *
-      * NOTE: We may want to make these get/set accessor methods
-      *       to enforce business rules, since this type of object can
-      *       actually be saved back to the database.
-      *
-      * @access public
-      * @type int
-      ***/
-      function get_id() { return $this->_state->team; }
+    /** @var DB database connection */
+    var $_db;
+    /** @var Project the current project */
+    var $_project;
+    /** @var object|false row from stats_team, or defaults for a new team */
+    var $_state;
+    /** @var bool true once the team captain has logged in (see authorize()) */
+    var $_authed;
+    /** @var bool|null true if load() found a different team ID than requested (the ID was an old one) */
+    var $_IDMismatch;
+    /** @var TeamStats|null current stats, loaded on demand */
+    var $_stats;
+   
+    /**
+     * The team ID.
+     * @return int
+     */
+    function get_id() { return $this->_state->team; }
+    
+    /**
+     * Whether the team was found under a different ID than requested (the old ID was remapped).
+     * @return bool|null
+     */
 	  function get_id_mismatch() { return $this->_IDMismatch; }
 
-     /***
-	 * The Name for the current team captain
-	 *
-	 * @access public
-	 * @type string
-	 * */
-	 function get_contact_name() { return $this->_state->contactname; }
-	 function set_contact_name($value) {
-           //print("Got contact name: $value<br>");
-           $this->_state->contactname = stripslashes(trim($value));
-           //print('Result: ' . $this->_state->contactname . '<br>');
-         }
+    /**
+     * The team captain's name.
+     * @return string
+     */
+	  function get_contact_name() { return $this->_state->contactname; }
 
-        /***
-         * The Email for the current team captain
-         *
-         * @access public
-         * @type string
-         ***/
+    /**
+     * Sets the team captain's name (saved by save()).
+     * @param string $value  the new name.
+     * @return void
+     */
+    function set_contact_name($value) {
+      //print("Got contact name: $value<br>");
+      $this->_state->contactname = stripslashes(trim($value));
+      //print('Result: ' . $this->_state->contactname . '<br>');
+    }
+
+    /**
+     * The team captain's email address.
+     * @return string
+     */
 	  function get_contact_email() { return $this->_state->contactemail; }
+
+    /**
+     * Sets the team captain's email address (saved by save()).
+     * @param string $value  the new address.
+     * @return void
+     */
 	  function set_contact_email($value) { $this->_state->contactemail = stripslashes(trim($value)); }
 
-        /***
-         * The Password for the current team
-         *
-         * @access public
-         * @type string
-         ***/
-         function get_password() { return $this->_state->password; }
-	 function set_password($value) { $this->_state->password = stripslashes(trim($value)); }
+    /**
+     * The team password.
+     * @return string
+     */
+    function get_password() { return $this->_state->password; }
 
-        /***
-	 * The listmode for the current team
-	 *
-	 * @access public
-	 * @type int
-	 * */
-	 function get_listmode() { return $this->_state->listmode; }
-	 function set_listmode($value) { $this->_state->listmode = (int)$value; }
+    /**
+     * Sets the team password (saved by save()).
+     * @param string $value  the new password.
+     * @return void
+     */
+	  function set_password($value) { $this->_state->password = stripslashes(trim($value)); }
 
-	/***
-	 * The name of the current team
-	 *
-	 * @access public
-	 * @type string
-	 * */
+    /**
+     * The team list mode (above 9 hides the team from public lists).
+     * @return int
+     */
+	  function get_listmode() { return $this->_state->listmode; }
+
+    /**
+     * Sets the list mode (saved by save()).
+     * @param int $value  the new list mode.
+     * @return void
+     */
+    function set_listmode($value) { $this->_state->listmode = (int)$value; }
+
+    /**
+     * The team name.
+     * @return string
+     */
 	 function get_name() { return $this->_state->name; }
+     /**
+      * Sets the team name (saved by save()).
+      * @param string $value  the new name.
+      * @return void
+      */
 	 function set_name($value) { $this->_state->name = stripslashes(trim($value)); }
 
-	/***
-	 * The URL for the team
-	 *
-	 * @access public
-	 * @type string
-	 * */
+     /**
+      * The team's web site URL.
+      * @return string
+      */
 	 function get_url() { return $this->_state->url; }
+     /**
+      * Sets the team's web site URL (saved by save()).
+      * @param string $value  the new URL.
+      * @return string the value as stored.
+      */
 	 function set_url($value) { return $this->_state->url = stripslashes(trim($value)); }
 
-	/***
-	 * The logo for the current team
-	 *
-	 * @access public
-	 * @type string
-	 * */
+     /**
+      * The URL of the team's logo.
+      * @return string
+      */
 	 function get_logo() { return $this->_state->logo; }
+     /**
+      * Sets the team's logo URL (saved by save()).
+      * @param string $value  the new URL.
+      * @return void
+      */
 	 function set_logo($value) { $this->_state->logo = stripslashes(trim($value)); }
 
-	/***
-	 * The description of the current team (in UBBCode)
-	 *
-	 * @access public
-	 * @type string
-	 * */
+     /**
+      * The team description, in UBBCode.
+      * @return string
+      */
 	 function get_description() { return $this->_state->description; }
+     /**
+      * Sets the team description (saved by save()).
+      * @param string $value  the new description, in UBBCode.
+      * @return void
+      */
 	 function set_description($value) { $this->_state->description = stripslashes(trim($value)); }
 
+     /**
+      * Who may see the member list: "YES", "NO", or "PAS" (members with the show password).
+      * @return string
+      */
 	 function get_show_members() { return $this->_state->showmembers; }
+     /**
+      * Sets who may see the member list (saved by save()).
+      * @param string $value  "YES", "NO" or "PAS".
+      * @return void
+      */
 	 function set_show_members($value) { $this->_state->showmembers = stripslashes(trim($value)); }
 
+     /**
+      * The password that unlocks the member list when show members is "PAS".
+      * @return string
+      */
 	 function get_show_password() { return $this->_state->showpassword; }
+     /**
+      * Sets the member list password (saved by save()).
+      * @param string $value  the new password (max 16 characters).
+      * @return void
+      */
 	 function set_show_password($value) { $this->_state->showpassword = stripslashes(trim($value)); }
 
-        /***
-         * Instantiates a new [empty] team object
-         *
-         * @access public
-         * @return void
-         * @param DBClass The database connectivity to use
-         *        ProjectClass The current Project
-         ***/
-         function __construct(&$dbPtr, &$prjPtr, $team_id = -1)
+    /**
+    * Creates a team object, loading it if $team_id is given.
+    *
+    * With no ID, the object is a new team with default values.
+    *
+    * @param DB $dbPtr  the database connection to use.
+    * @param Project $prjPtr  the current project.
+    * @param int $team_id  the team to load, or -1 for a new team.
+    */
+    function __construct(&$dbPtr, &$prjPtr, $team_id = -1)
 	 {
 	    $this->_db =& $dbPtr;
 	    $this->_project =& $prjPtr;
@@ -158,46 +195,41 @@ class Team
             }
 	 }
 
-        /***
-         * Loads the requested team object using the current database connection
-         *
-         * @access public
-         * @return bool
-         * @param int The ID of the team to load
-         ***/
-         function load($team_id)
-           {
-             if($team_id > MAX_OLD_TEAM_ID)
-               {
-                 $this->_state = $this->_db->query_first("SELECT stats_team.* FROM stats_team INNER JOIN new_team_id ON stats_team.team = new_team_id.new_id WHERE new_team_id.old_id = $team_id");
-               }
-             else
-               {
-                 $this->_state = FALSE;
-               }
-             
-             if($this->_state == FALSE)
-               {
-                 $this->_state = $this->_db->query_first("SELECT * FROM stats_team WHERE team = $team_id");
-               }
-             
-             if($this->get_id() != $team_id)
-               $this->_IDMismatch = true;
-             else
-               $this->_IDMismatch = false;
+    /**
+     * Loads a team into this object.
+     *
+     * IDs above MAX_OLD_TEAM_ID are looked up through new_team_id first; see get_id_mismatch().
+     *
+     * @param int $team_id  the team ID.
+     * @return void
+     */
+    function load($team_id)
+      {
+        if($team_id > MAX_OLD_TEAM_ID)
+          {
+            $this->_state = $this->_db->query_first("SELECT stats_team.* FROM stats_team INNER JOIN new_team_id ON stats_team.team = new_team_id.new_id WHERE new_team_id.old_id = $team_id");
+          }
+        else
+          {
+            $this->_state = FALSE;
+          }
+        
+        if($this->_state == FALSE)
+          {
+            $this->_state = $this->_db->query_first("SELECT * FROM stats_team WHERE team = $team_id");
+          }
+        
+        if($this->get_id() != $team_id)
+          $this->_IDMismatch = true;
+        else
+          $this->_IDMismatch = false;
+      }
 
-           }
-
-        /***
-         * Saves the current team to the database
-         *
-         * This routine saves the current team to the database, as a secondary result
-         * it also refreshes the internal data for the team based on any new information
-         * that may have appeared in the database since the last load.
-         *
-         * @access public
-         * @return bool
-         ***/
+         /**
+          * Inserts or updates this team (an ID of 0 inserts), then refreshes the object from the saved row.
+          *
+          * @return string "" on success, otherwise the validation or save error message.
+          */
          function save() {
            $chkValid = $this->is_valid();
            if($chkValid != "")
@@ -269,17 +301,13 @@ class Team
            return "";
          }
 
-        /***
-         * Returns a string containing the errors which prevent an object from being saved
-         *
-         * This routine enforces all the business rules for a given object
-         * If the object's internal data conforms to the ruleset, then nothing
-         * (empty string) is returned, else a string containing the rules which
-         * were violated is returned.
-         *
-         * @access public
-         * @return string
-         ***/
+         /**
+          * Checks the team against the business rules (required fields, lengths, unique name, show members).
+          *
+          * A team that already exists must be authorized first.
+          *
+          * @return string "" if valid, otherwise one message per problem, each ending in a newline.
+          */
          function is_valid()
          {
            // The Rules:
@@ -372,27 +400,23 @@ class Team
            return $retVal;
          }
 
-        /***
-         * Marks the team as authenticated (the caller has verified a login link),
-         * which enables the save logic.
-         *
-         * @access public
-         ***/
+         /**
+          * Marks the team as authenticated; the caller must have verified a login first. Allows editing.
+          *
+          * @return void
+          */
          function authorize()
          {
            $this->_authed = true;
          }
 
-        /***
-         * This function returns an array of team objects representing the neighbors of the current team
-         *
-         * This function is a "load on demand" function, so the first call loads the
-         * team's neighbors from the database, and subsequent calls access the local
-         * data.
-         *
-         * @access public
-         * @return Team[]
-         ***/
+         /**
+          * Returns the teams ranked within 5 places of this team, including this team.
+          *
+          * Each has the basic rank and work stats loaded.
+          *
+          * @return Team[]
+          */
          function &get_neighbors()
          {
            $this->get_current_stats();
@@ -423,18 +447,11 @@ class Team
            return $retVal;
          }
 
-        /***
-         * This function returns an array of team objects representing the neighbors of the current team
-         *
-         * This function is a "load on demand" function, so the first call loads the
-         * team's neighbors from the database, and subsequent calls access the local
-         * data.
-	 * NOTE: This routine returns a "full" neighbor object
-	 *       as if each were the primary team
-         *
-         * @access public
-         * @return Team[]
-         ***/
+         /**
+          * Like get_neighbors(), but each team also has the member counts, day rank and show members setting loaded.
+          *
+          * @return Team[]
+          */
          function &get_neighbors_full()
          {
            $this->get_current_stats();
@@ -467,16 +484,13 @@ class Team
            return $retVal;
          }
 
-        /***
-         * Returns the current TeamStats object for this team
-         *
-         * This routine is "load-on-demand", meaning that the data is retrieved from the DB
-         * on first access, and then from a local variable thereafter.
-         *
-         * @access public
-         * @return TeamStats
-         ***/
-         var $_stats;
+         /**
+          * Returns the latest stats for this team.
+          *
+          * Loaded on demand: queried on first call, then cached.
+          *
+          * @return TeamStats
+          */
          function &get_current_stats()
          {
            if($this->_stats == null)
@@ -487,14 +501,13 @@ class Team
          }
 
 
-        /***
-         * This function returns a recordset representing all of the current team
-         *
-	 * NOTE: This routine does not return any records, only a recordset pointer
-         *
-         * @access public
-         * @return RS<team> 
-         ***/
+         /**
+          * Runs the query for every publicly listed team ranked in the project, for the BOINC export.
+          *
+          * Returns the query handle, not rows.
+          *
+          * @return resource|object|false the query result to read rows from.
+          */
          function get_current_stats_BOINC()
          {
            $sql = "SELECT r.overall_rank, r.overall_rank_previous, t.team, t.name, t.logo, t.description, t.contactname, last_date - first_date +1 AS days_working, work_total ";
@@ -513,33 +526,29 @@ class Team
 
          }
 
-        /***
-         * Returns the requested amount of historical stats information for this team
-         *
-         * This routine retrieves the requested number of previous days of stats information
-         * for this team.  You specify the start date, and the number of previous days
-         * to retrieve.
-         *
-         * @access public
-         * @return TeamStats[]
-         * @param date The date to start retrieval
-         *        int The number of days prior to $start to retrieve data for
-         ***/
+         /**
+          * Would return historical stats for this team.
+          *
+          * @todo not implemented: does nothing.
+          * @param string $start  the date to start from.
+          * @param int $getDays  how many days back to retrieve.
+          * @return TeamStats[]
+          */
          function get_stats_history($start, $getDays) { }
 
-        /***
-         * Returns a list of teams
-         *
-         * This routine retrieves a ranked list of teams (based on the source)
-         * You specify the source (overall/yesterday) and the number to return
-         *
-         * @access public
-         * @return Team[]
-         * @param string The source (yesterday, overall, etc)
-         *        int The rank to start with
-         *        int The number to return (starting at rank)
-         *        int [output] The total number of ranked teams
-         ***/
+         /**
+          * Returns a page of publicly listed teams ranked by overall or yesterday's work.
+          *
+          * "Yesterday" lists skip teams with no work yesterday.
+          *
+          * @param string $source  'y' for yesterday's rank, anything else for overall rank.
+          * @param int $start  the first rank to return.
+          * @param int $limit  the number of teams to return.
+          * @param int $total  [output] the number of rows the query matched.
+          * @param DB $db  the database to read from.
+          * @param Project $project  the project to rank within.
+          * @return Team[] each with its stats loaded.
+          */
          public static function &get_ranked_list($source = 'o', $start = 1, $limit = 100, &$total, &$db, &$project)
          {
            // First, we need to determine which query to run...
@@ -588,17 +597,15 @@ class Team
            return $retVal;
          }
 
-        /***
-         * Returns a list of teams
-         *
-         * This routine retrieves a list of teams (based on the search string)
-         * You specify the number to return
-         *
-         * @access public
-         * @return Team[]
-         * @param string The search string
-         *        int The maximum number to return
-         ***/
+         /**
+          * Searches publicly listed teams by name or team ID (substring match).
+          *
+          * @param string $sstr  the search text.
+          * @param int $limit  the maximum number of results.
+          * @param DB $db  the database to read from.
+          * @param Project $project  the project to rank within.
+          * @return Team[] best overall rank first, each with its stats loaded.
+          */
          public static function &get_search_list($sstr, $limit = 50, &$db, &$project)
          {
            $sstr = strtolower( trim( $sstr ) );
@@ -635,12 +642,15 @@ class Team
            return $retVal;
          }
 
-        /***
-         * Explodes the object state from the database object
-         *
-         * @access public
-         * @param object The database object to explode
-         ***/
+         /**
+          * Fills this object from a database row you already have, avoiding another query.
+          *
+          * Used when loading lists and neighbors.
+          *
+          * @param object $obj  a stats_team row, possibly joined with team_rank.
+          * @param TeamStats|null $stats  optional pre-loaded stats for this team.
+          * @return void
+          */
          function explode($obj, $stats = null) { $this->_state =& $obj; $this->_stats =& $stats; }
 }
 ?>

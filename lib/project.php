@@ -103,7 +103,7 @@ class Project {
      *
      * @access public
      * @return void
-     * @param DBClass $ The database connectivity to use
+     * @param DB $ The database connectivity to use
      *             int The ID of the project to load
      */
     function __construct($dbPtr, $id)
