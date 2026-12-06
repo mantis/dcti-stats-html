@@ -5,7 +5,7 @@
 $title = "Disposition of Prize Money";
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 
 if ( $gproj->get_prize() == 0 ) {

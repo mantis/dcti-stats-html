@@ -5,7 +5,7 @@
   
 include "../etc/global.php";
 include "../etc/project.inc";
-include "../etc/modules.inc";
+
 include "../etc/team.php";
 include "../etc/participant.php";
 

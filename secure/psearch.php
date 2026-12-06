@@ -5,7 +5,7 @@
  //   st == Search Term
 
  include "../etc/global.php";
- include "../etc/modules.inc";
+ 
  include "../etc/project.inc";
  include "../etc/participant.php";
 

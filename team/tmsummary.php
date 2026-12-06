@@ -4,7 +4,7 @@
 //  team == team id to display
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 include "../etc/projectstats.php";
 include "../etc/markup.inc";

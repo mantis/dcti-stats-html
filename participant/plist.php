@@ -7,7 +7,7 @@
 include "../etc/limit.inc"; // Handles low, high, limit calculations
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 include "../etc/participant.php";
 

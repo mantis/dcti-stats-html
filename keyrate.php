@@ -7,7 +7,6 @@
 // daily_summary history.
 
 include "etc/global.php";
-include "etc/modules.inc";
 include "etc/project.inc";
 
 $title = "Keyrate History";

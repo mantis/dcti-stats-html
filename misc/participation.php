@@ -4,7 +4,7 @@
 // client-side with uPlot from daily_summary (misc/participation_history_data.php).
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 
 $title = "Participation History";

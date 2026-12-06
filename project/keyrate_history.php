@@ -1,6 +1,6 @@
 <?php
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 
 $title = "Project Keyrate History";

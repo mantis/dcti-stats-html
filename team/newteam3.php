@@ -2,7 +2,7 @@
  $title = "New Team Creation - Information";
 
  include "../etc/global.php";
- include "../etc/modules.inc";
+ 
  include "../etc/project.inc";
  unset($proj_name);
 

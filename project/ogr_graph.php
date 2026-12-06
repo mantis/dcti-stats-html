@@ -6,7 +6,7 @@
 // Data comes from project/ogr_graph_data.php.
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 
 $title = "OGR-$project_id Completion Statistics";

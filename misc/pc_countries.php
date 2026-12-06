@@ -2,7 +2,7 @@
  $outname = "countries";
 
  include "../etc/global.php";
- include "../etc/modules.inc";
+ 
  include "../etc/project.inc";
 
  $qs = "select distinct code, country, count(country) as recs, sum(work_total)* ".$gproj->get_scale()." as units_total,

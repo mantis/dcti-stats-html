@@ -22,7 +22,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 //   		(DEFAULT value is 'c', set in project.inc
 
  include "../etc/global.php";
- include "../etc/modules.inc";
+ 
  include "../etc/project.inc";
 
  $lastupdate = last_update('e');

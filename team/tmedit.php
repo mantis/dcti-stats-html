@@ -2,7 +2,7 @@
 // tmsecure.inc logs the coordinator in from an emailed link (?t=) and sets $gteam and $token.
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 include "../etc/tmsecure.inc";
 

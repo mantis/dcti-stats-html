@@ -4,7 +4,6 @@
 $title = "Home";
 
 include "etc/global.php";
-include "etc/modules.inc";
 include "etc/project.inc";
 
 $stats_projects = array(

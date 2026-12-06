@@ -3,7 +3,7 @@
   // Input may come from the url, http headers, or a client cookie
 
   include "../etc/global.php";
-  include "../etc/modules.inc";
+  
   include "../etc/project.inc";
   include "../etc/psecure.inc";
   include "../etc/team.php";

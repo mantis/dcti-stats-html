@@ -8,7 +8,7 @@
 //  source == y for yesterday's contributors only
 
 include "../etc/global.php";
-include "../etc/modules.inc";
+
 include "../etc/project.inc";
 include "../etc/team.php";
 include "../etc/teamstats.php";

@@ -8,8 +8,6 @@
 // Needs MAGIC_SECRET in etc/config.inc. Optional: MAGIC_TTL (seconds, default 3600),
 // MAGIC_BASE_URL (default https://stats.distributed.net), MAGIC_FROM.
 
-include_once "modules.inc";
-
 if (!defined('MAGIC_TTL'))      define('MAGIC_TTL', 3600);
 if (!defined('MAGIC_BASE_URL')) define('MAGIC_BASE_URL', 'https://stats.distributed.net');
 if (!defined('MAGIC_FROM'))     define('MAGIC_FROM', 'passmail@distributed.net');

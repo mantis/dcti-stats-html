@@ -2,7 +2,7 @@
 $title = "Home";
 include "../etc/global.php";
 include "../etc/project.inc";
-include "../etc/modules.inc";
+
 
 // Latest stats run per project (same source as the public "data reflects..." banner).
 $lastruns = array();
