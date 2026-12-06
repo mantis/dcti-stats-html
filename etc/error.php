@@ -20,6 +20,9 @@ class ErrorHandler {
 
     /**
      * Construct a new error handler.
+     *
+     * @param bool $verbose  show file, line and stack trace on errors.
+     * @param string|null $proceed_url  URL for the "Proceed" link, or null for none.
      */
     function __construct($verbose = false, $proceed_url = null) {
         $this->verbose = $verbose;
@@ -29,16 +32,18 @@ class ErrorHandler {
     /**
      * The error handler callback function.
      *
-     * @param errno  the error number.
-     * @param errstr  the error message.
-     * @param errfile  the file in which the error occured.
-     * @param errline  the line number in which the error occured.
-     * @param errcontext  the context in which the error occured (array).
+     * @param int $errno - the error number.
+     * @param string $errstr - the error message.
+     * @param string $errfile - the file in which the error occurred.
+     * @param int $errline - the line number in which the error occurred.
+     * @param array|null $errcontext - the context in which the error occurred (array).
+     * @return bool false for suppressed errors (falls through to PHP's handler), true otherwise.
      */
     function error_handler($errno, $errstr, $errfile, $errline, $errcontext = null) {
         # Check if error reporting is turned off.
-        if (error_reporting() == 0) {
-            return;
+        # (PHP 8: @ no longer sets error_reporting() to 0, so test the bitmask.)
+        if (!(error_reporting() & $errno)) {
+            return false;
         }
 
         switch ($errno) {
@@ -58,19 +63,26 @@ class ErrorHandler {
                 # Used for debugging.
                 $this->inline_error($this->error_types['DEBUG'], $errstr, $errfile, $errline, $errcontext);
                 break;
+            case E_RECOVERABLE_ERROR:
+                $this->halt_error($this->error_types['ERROR'], $errstr, $errfile, $errline, $errcontext);
+                break;
+            default: # E_DEPRECATED, E_USER_DEPRECATED, ...
+                $this->inline_error($this->error_types['NOTICE'], $errstr, $errfile, $errline, $errcontext);
+                break;
         }
 
         $this->_previous_errors = true;
+        return true;
     }
 
     /**
      * Displays an inline error message and continues processing.
      *
-     * @param errtype  the error type as string.
-     * @param errstr  the error message.
-     * @param errfile  the file in which the error occured.
-     * @param errline  the line number in which the error occured.
-     * @param errcontext  the context in which the error occured (array).
+     * @param string $errtype - the error type as string.
+     * @param string $errstr - the error message.
+     * @param string $errfile - the file in which the error occurred.
+     * @param int $errline - the line number in which the error occurred.
+     * @param array|null $errcontext - the context in which the error occurred (array).
      */
     function inline_error($errtype, $errstr, $errfile, $errline, $errcontext = null) {
         global $debug;
@@ -82,13 +94,13 @@ class ErrorHandler {
     }
 
     /**
-     * Displays an error and halts processing.
+     * Displays an error and halts processing (never returns).
      *
-     * @param errtype  the error type as string.
-     * @param errstr  the error message.
-     * @param errfile  the file in which the error occured.
-     * @param errline  the line number in which the error occured.
-     * @param errcontext  the context in which the error occured (array).
+     * @param string $errtype - the error type as string.
+     * @param string $errstr - the error message.
+     * @param string $errfile - the file in which the error occurred.
+     * @param int $errline - the line number in which the error occurred.
+     * @param array|null $errcontext - the context in which the error occurred (array).
      */
     function halt_error($errtype, $errstr, $errfile, $errline, $errcontext = null) {
         global $debug;
@@ -155,8 +167,7 @@ class ErrorHandler {
     /**
      * Prints the context contained in the variable.
      *
-     * @param errcontext  an array containing a context, or a normal variable.
-     * @access static
+     * @param array|null $errcontext - an array containing a context, or a normal variable.
      */
     function print_context($errcontext) {
         if ($errcontext == null) return;
@@ -187,8 +198,7 @@ class ErrorHandler {
     /**
      * Prints a stack trace to the current point in the code.
      *
-     * @param unshift  the amount of frames to unshift from the stack trace.
-     * @access static
+     * @param int $unshift - the amount of frames to unshift from the stack trace.
      */
     function print_stack_trace($unshift = 1) {
         if (!is_int($unshift)) {
@@ -226,9 +236,8 @@ class ErrorHandler {
     /**
      * Build a parameter list recursively.
      *
-     * @param param  any type of variable.
-     * @return the parameter list as a string.
-     * @access static
+     * @param mixed $param - any type of variable.
+     * @return string the parameter list.
      */
     function build_parameter_string($param) {
         if (is_array($param)) {
@@ -244,7 +253,7 @@ class ErrorHandler {
                 return 'false';
             }
         } else if (is_float($param) || is_int($param)) {
-            return $param;
+            return (string)$param;
         } else if (is_null($param)) {
             return 'null';
         } else if (is_object($param)) {
@@ -258,21 +267,40 @@ class ErrorHandler {
         } else if (is_string($param)) {
             return "'" . $param . "'";
         }
+        return gettype($param); # resource, etc.
     }
 
     /**
-     * Returns whether an error or warning has already occured.
+     * Returns whether an error or warning has already occurred.
      *
-     * @return true if an error or warning has occured, false otherwise.
+     * @return bool true if an error or warning has occurred, false otherwise.
      */
     function error_handled() {
         return $this->_previous_errors;
     }
 }
 
-# construct and register the error handler.
-# (PHP4 requires the =& operator, but PHP5 uses just = operator.)
+# construct and register the handlers.
 $g_error_handler = new ErrorHandler();
 set_error_handler(array($g_error_handler, 'error_handler'));
+
+# Uncaught exceptions / Errors (TypeError, DivisionByZeroError, ...).
+set_exception_handler(function (Throwable $e) use ($g_error_handler) {
+    global $debug;
+    $msg = get_class($e) . ': ' . $e->getMessage();
+    if (!empty($debug)) {
+        $msg .= "
+" . $e->getTraceAsString();
+    }
+    $g_error_handler->halt_error('STATS ERROR', $msg, $e->getFile(), $e->getLine());
+});
+
+# Fatal errors (parse/compile/out-of-memory) bypass both handlers above.
+register_shutdown_function(function () use ($g_error_handler) {
+    $e = error_get_last();
+    if ($e && ($e['type'] & (E_ERROR | E_PARSE | E_CORE_ERROR | E_COMPILE_ERROR))) {
+        $g_error_handler->halt_error('STATS ERROR', $e['message'], $e['file'], $e['line']);
+    }
+});
 
 ?>
