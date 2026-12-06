@@ -39,12 +39,7 @@ o Look into using a 'view'/stored query to do the listmode logic instead of doin
 ******** PHP features ******** 
 o Add a method for team participants to request the team password be emailed to them via psummary.php3
 
-
-o Add the participant history graphs back in
-
-
 o Set it up so that pedit and teamedit know what page they were called from and return the user there
-
 
 o online list that proxy analizer's can use
 many of the proxy log analizers provide links to stats pages... it would be nice if we had a file somewhere
@@ -58,7 +53,6 @@ o <tibim> Nugget94M: on stats for the overall daily rate... you should use
   <Nugget94M> hmmm.  that's a neat idea.
 
 [12:31pm][Rayden242->] I had an idea for another stat on the main page... If we had been going at our current rate since the begining, it would have taken us x days to get where we are today
-
 
 o 'Team friends' (http://n0cgi.distributed.net/bugs/show_bug.cgi?id=1186)
 
