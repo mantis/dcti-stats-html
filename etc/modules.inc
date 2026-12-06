@@ -11,23 +11,6 @@ function plural($num)
     } 
 } 
 
-function row_background_color($p_index = null, $color_a = '', $color_b = '')
-{
-	static $t_index = 1;
-		
-	if ( null !== $p_index ) {
-		$t_index = $p_index;
-	}    
-    
-    if ( 1 == $t_index++ % 2 ) {
-		if ($color_a == '') $color_a = $GLOBALS['bar_color_a'];
-        return $color_a;
-    } else {
-		if ($color_b == '') $color_b = $GLOBALS['bar_color_b'];
-        return $color_b;
-    } 
-} 
-
 function safe_display($string)
 {
     return stripslashes(htmlspecialchars($string));

@@ -155,8 +155,8 @@ print "
 
   // Start the table
   ?>
-      <table border="1" cellspacing="0" width="100%">
-        <tr>
+      <table class="dt" width="100%">
+        <thead><tr>
           <th class="thead">Team Rank</th>
           <th class="thead">Participant</th>
           <th class="thead">Project Rank</th>
@@ -172,7 +172,7 @@ print "
           if ($totblocks) { ?>
             <th class="thead">%</th>
           <?php } ?>
-        </tr>
+        </tr></thead><tbody>
 
         <?php
         // Generate the listing here.
@@ -194,7 +194,7 @@ print "
           $listas = safe_display($teamMembers[$i]->get_display_name());
 
           print "
-          <tr class=" . row_background_color($i) . ">
+          <tr>
             <td>$rnk</td>
             <td>
               <a href=\"/participant/psummary.php?project_id=$project_id&amp;id=$linkid\">$listas</a>
@@ -225,7 +225,7 @@ print "
         }
         ?>
 
-    </table>
+    </tbody></table>
   <!-- Navigation Buttons here -->
   <table border="0" width="100%">
     <tr>

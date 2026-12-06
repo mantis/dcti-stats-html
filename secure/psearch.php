@@ -50,11 +50,11 @@ $rows = count($result);
  ?> 
   <div style="text-align: center;">
      <br />
-     <table border="1" cellspacing="0" style="margin:auto" width="90%">
-     <tr>
+     <table class="dt" style="margin:auto" width="90%">
+     <thead><tr>
        <th class="thead">Participant ID</th>
        <th class="thead">Email Address</th>
-      </tr>
+      </tr></thead><tbody>
  <?php
 
  if($rows <= 0)
@@ -65,14 +65,14 @@ $rows = count($result);
    $ROWparticipant = $result[$i];
    $id = (int) $ROWparticipant->id;
 	?>
-	<tr class="<?=row_background_color($i)?>">
+	<tr>
          <td align="left"><a href="pedit.php?id=<?=$id?>"><?=$id?></a></td>
          <td align="left"><a href="pedit.php?id=<?=$id?>"><?=safe_display($ROWparticipant->email)?></a></td>
         </tr>
         <?php
  }
 ?>
-	</table>
+	</tbody></table>
 
 	<p>
 	 All participants were searched, regardless of listmode, only the first 50 results have been returned.

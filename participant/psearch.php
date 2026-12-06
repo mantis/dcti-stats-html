@@ -50,15 +50,15 @@ $rows = count($result);
  ?> 
   <div style="text-align: center;">
      <br />
-     <table border="1" cellspacing="0" style="margin:auto" width="90%">
-     <tr>
+     <table class="dt" style="margin:auto" width="90%">
+     <thead><tr>
        <th class="thead">Rank</th>
        <th class="thead">Participant</th>
        <th class="thead" align="right">First Unit</th>
        <th class="thead" align="right">Last Unit</th>
        <th class="thead" align="right">Days</th>
        <th class="thead" align="right"><?=$gproj->get_scaled_unit_name()?></th>
-      </tr>
+      </tr></thead><tbody>
  <?php
 
  $totalblocks = (float) 0;
@@ -73,7 +73,7 @@ $rows = count($result);
    $totalblocks += (float) $ROWstats->get_stats_item("work_total") * $gproj->get_scale();
 
 	?>
-	<tr class="<?=row_background_color($i)?>">
+	<tr>
          <td align="left"><?=$ROWstats->get_stats_item("overall_rank")?><?=html_rank_arrow($ROWstats->get_stats_item("rank_change"))?></td>
          <td align="left"><a href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=$id?>"><?=safe_display($ROWparticipant->get_display_name())?></a></td>
          <td align="right"><?=$ROWstats->get_stats_item("first_date")?></td>
@@ -89,7 +89,7 @@ $rows = count($result);
 	  <td class="tfoot" colspan="4" align="right">Total</td>
 	  <td class="tfoot" align="right"><?php echo number_format($totalblocks, 0) ?></td>
 	 </tr>
-	</table>
+	</tbody></table>
 
 	<p>
 	 Only e-mail addresses were searched.  <a href="http://www.distributed.net/FAQ/">Confused?  Look here</a>.

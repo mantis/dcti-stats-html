@@ -38,8 +38,6 @@ $debug = false;
 // Layout Style Elements //
 ///////////////////////////
 
-$bar_color_a = "row1";
-$bar_color_b = "row2";
 
 $fo_default = "<font face=\"arial,helvetica\">";
 $fo_fixed   = "<font face=\"lucida console, courier\">";
