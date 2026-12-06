@@ -8,7 +8,7 @@ function json_out($data, $status = 200)
   http_response_code($status);
   header("Content-Type: application/json; charset=utf-8");
   // DB is UTF8; substitute (rather than fail on) any stray invalid byte.
-  echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE);
+  echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
   exit;
 }
 
