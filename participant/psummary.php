@@ -101,20 +101,8 @@ $best_rate = number_format((($best_day_units*$constant_keys_in_one_block)/(86400
           </td>
           <td class="py-1.5 px-3 text-right tabular-nums whitespace-nowrap">
             <?php
-            echo $gpartstats->get_stats_item('day_rank') . html_rank_arrow($gpartstats -> get_stats_item('day_change'));
-            ?>
-          </td>
-        </tr>
-        <tr class="border-b border-slate-100">
-          <td class="phead2 py-1.5 px-3 text-left">Percentile:</td>
-          <td class="py-1.5 px-3 text-right tabular-nums">
-            <?php
-            echo number_style_convert( 100 * (1 - ($gpartstats->get_stats_item('overall_rank') / $gprojstats->get_total_emails())), 2 );
-            ?>
-          </td>
-          <td class="py-1.5 px-3 text-right tabular-nums">
-            <?php
-            echo number_style_convert( 100 * (1 - ($gpartstats->get_stats_item('day_rank') / $gprojstats->get_stats_item('participants'))), 2 ) ;
+            // Everyone idle yesterday shares one tied day rank that only moves with how many others worked, so show nothing.
+            if ($gpartstats->get_stats_item('work_today') > 0) echo $gpartstats->get_stats_item('day_rank') . html_rank_arrow($gpartstats -> get_stats_item('day_change'));
             ?>
           </td>
         </tr>
