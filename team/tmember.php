@@ -204,10 +204,6 @@ print "
             print "
             <td>$prnk " . html_rank_arrow($prnkchg) . "</td>";
           }
-          if ( $random_stats == 1 ) {
-            print "
-            <!-- Random goodness! -->";
-          }
           print "
             <td align=\"right\">$first</td>
             <td align=\"right\">$last</td>

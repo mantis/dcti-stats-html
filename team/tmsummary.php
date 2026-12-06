@@ -70,9 +70,6 @@ if (private_markupurl_safety($team->get_logo()) != "") {
 <?php } ?>
     </tr>
     <tr class="border-b border-slate-100">
-    <?php if ( $random_stats == 1 ) { ?>
-      <!-- A random we will go... -->
-    <?php } ?>
       <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->get_scaled_unit_name() ?>:</td>
       <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->get_stats_item('work_total') * $gproj->get_scale()) ?></td>
 <?php if ($stats->get_stats_item('work_today') > 0) { ?>
