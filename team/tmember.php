@@ -10,9 +10,6 @@
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/team.php";
-include "../etc/teamstats.php";
-include "../etc/participant.php";
 
 if ($low == ""){
   $low = 0;

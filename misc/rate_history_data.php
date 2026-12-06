@@ -6,7 +6,6 @@
 // ::loadCurrent() uses for the project's current totals.
 
 include "../etc/global.php";
-include "../etc/db_pgsql.php";
 include "../etc/project.inc";
 
 header('Content-Type: application/json');

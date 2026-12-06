@@ -2,8 +2,6 @@
   include "../etc/global.php";
   
   include "../etc/project.inc";
-  include "../etc/team.php";
-  include "../etc/teamstats.php";
   unset($proj_name);
   $lastupdate = last_update('t');
 

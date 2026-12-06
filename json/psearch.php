@@ -7,7 +7,6 @@
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/participant.php";
 include "json.inc";
 
 $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 50;

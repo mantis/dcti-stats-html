@@ -4,7 +4,6 @@
 // [{date, count, pass1, pass2}, ...] oldest first.
 
 include "../etc/global.php";
-include "../etc/db_pgsql.php";
 
 header('Content-Type: application/json');
 

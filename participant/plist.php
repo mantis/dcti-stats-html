@@ -9,7 +9,6 @@ include "../etc/limit.inc"; // Handles low, high, limit calculations
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/participant.php";
 
 if ("$source" == "y") {
     $title = "Participant Listing by Yesterday's Rank: $lo to $hi";

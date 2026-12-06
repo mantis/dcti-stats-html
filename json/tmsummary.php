@@ -7,9 +7,6 @@ include "../etc/global.php";
 
 include "../etc/markup.inc";
 include "../etc/project.inc";
-include "../etc/team.php";
-include "../etc/teamstats.php";
-include "../etc/projectstats.php";
 include "json.inc";
 
 $team = new Team($gdb, $gproj, $tm);

@@ -6,7 +6,6 @@
   
   include "../etc/project.inc";
   include "../etc/psecure.inc";
-  include "../etc/team.php";
 
   if ($readonly_pedit != 0 || $readonly_tmedit != 0) {
     print "<html>

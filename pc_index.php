@@ -6,9 +6,7 @@
 
   include "etc/global.php";
   
-  include "etc/projectstats.php";
   include "etc/project.inc";
-  include "etc/ogrstubspace.php";
 
   ####
   # Daily summary

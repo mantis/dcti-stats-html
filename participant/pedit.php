@@ -7,7 +7,6 @@ include "../etc/global.php";
 include "../etc/project.inc";
 
 include "../etc/psecure.inc";
-include "../etc/team.php";
 
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
 $saved = false;

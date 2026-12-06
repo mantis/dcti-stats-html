@@ -10,8 +10,6 @@ include "../etc/limit.inc";  // Handles low, high, limit calculations
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/team.php";
-include "../etc/teamstats.php";
 
 if ("$source" == "y") {
   $title = "Team Listing by Yesterday's Rank: $lo to $hi";

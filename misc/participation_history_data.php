@@ -6,7 +6,6 @@
 // misc/rate_history_data.php use).
 
 include "../etc/global.php";
-include "../etc/db_pgsql.php";
 include "../etc/project.inc";
 
 header('Content-Type: application/json');

@@ -1,8 +1,6 @@
 <?php
-// $Id: participant.php,v 1.57 2013/03/09 15:42:41 strigona Exp $
 // vi: expandtab sw=4 ts=4 tw=128
 
-include_once "participantstats.php";
 
 /**
  * This class represents a participant
@@ -797,6 +795,8 @@ class Participant {
         $qs .= "            AND r.project_id = $3";
         $qs .= "            AND p.listmode < 10";
         $qs .= "            AND r.id = p.id";
+        // Everyone idle yesterday shares one tied day rank; they do not belong in a "yesterday" list.
+        if ($source == 'y') $qs .= "            AND r.work_today > 0";
         $qs .= "        ORDER BY r.$rank_field, r.$work_field DESC LIMIT 100";
         $queryData = $db->query_bound($qs, array( (int)$start,
                                                   (int)($start + $limit),

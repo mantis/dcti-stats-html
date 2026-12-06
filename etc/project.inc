@@ -2,8 +2,6 @@
 // vi: ts=2 sw=2 tw=120 syntax=php
 
 require_once "limit.inc";
-require_once "db_pgsql.php";
-require_once "project.php";
 
 ob_start();
 

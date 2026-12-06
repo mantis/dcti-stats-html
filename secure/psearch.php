@@ -7,7 +7,6 @@
  include "../etc/global.php";
  
  include "../etc/project.inc";
- include "../etc/participant.php";
 
  $title = "Participant Search: [".safe_display($st)."]";
 

@@ -6,10 +6,7 @@
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/projectstats.php";
 include "../etc/markup.inc";
-include "../etc/team.php";
-include "../etc/teamstats.php";
 
 // Query server
 $team = new Team($gdb, $gproj, $tm);

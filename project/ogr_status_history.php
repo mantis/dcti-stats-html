@@ -8,9 +8,7 @@
 // ************ Setup any USE statements and initialize variables
 include "../etc/global.php";
 
-include "../etc/db_pgsql.php";
 include "../etc/project.inc";
-include "../etc/ogrstubspace.php";
 include "../etc/markup.inc";
 
 function print_usage_message($error, $addHeader = false)

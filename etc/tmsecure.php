@@ -4,7 +4,6 @@
 // Needs ?team=N (via project.inc's $tm). On success sets $gteam (authorised Team) and $token.
 // Otherwise renders the login form and exits.
 
-include_once "team.php";
 include_once "magic.inc";
 
 // The signed "email" is prefixed so a team token can never pass as a participant token (or vice versa).

@@ -6,8 +6,6 @@
 include "../etc/global.php";
 include "../etc/project.inc";
 
-include "../etc/team.php";
-include "../etc/participant.php";
 
 if (is_int($_REQUEST['id']))
 	$id = $_REQUEST['id'];

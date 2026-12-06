@@ -8,9 +8,6 @@
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/team.php";
-include "../etc/teamstats.php";
-include "../etc/participant.php";
 include "json.inc";
 
 $low = max(1, (int) ($_GET['low'] ?? 1));

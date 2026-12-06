@@ -7,7 +7,6 @@
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/participant.php";
 include "json.inc";
 
 $gpart = new Participant($gdb, $gproj, $id);

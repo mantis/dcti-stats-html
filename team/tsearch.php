@@ -8,8 +8,6 @@
 include "../etc/global.php";
 
 include "../etc/project.inc";
-include "../etc/team.php";
-include "../etc/teamstats.php";
 
 $title = "Team Search: [".safe_display($st)."]";
 

@@ -1,6 +1,4 @@
 <?php
-// $Id: team.php,v 1.35 2010/12/18 05:35:58 jlawson Exp $
-
 //==========================================
 // file: team.php
 // This file contains the classes which
@@ -555,6 +553,7 @@ class Team
                      WHERE st.listmode <= 9
                        AND day_rank <= " . ($start + $limit -1) . "
                        AND day_rank >= $start
+                       AND work_today > 0
                        AND tr.project_id = " . $project->get_id() . "
                      ORDER BY day_rank ASC, work_total DESC LIMIT 100;";
            }

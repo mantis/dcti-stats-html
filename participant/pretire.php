@@ -3,7 +3,6 @@ include "../etc/global.php";
 
 include "../etc/project.inc";
 include "../etc/psecure.inc";
-include "../etc/team.php";
 
 $title = "Retiring " . $gpart->get_email();
 

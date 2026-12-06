@@ -4,7 +4,6 @@
 // On success sets $gpart (authorised Participant), $id and $token. Otherwise renders the
 // login form and exits.
 
-include_once "participant.php";
 include_once "magic.inc";
 
 // Returns the authorised Participant for a token, or null if it is bad, expired or the account is ineligible.
