@@ -12,7 +12,6 @@
   # Daily summary
   $gprojstats = $gproj->get_current_stats();
 	if (!$gprojstats->_state) {
-		display_last_update('i');
 		?>
    <div class="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 text-center shadow-sm">
      <p class="phead mb-3">Information not available</p>
@@ -25,9 +24,11 @@
 	 }
 
 
-  // @todo - this returns date in wrong format for lastupdate
-  $lastupdate = $gprojstats->get_stats_item('date');
-  display_last_update('i');
+  // Date of the data in this page, in the site's dd-Mon-YYYY format.
+  $lastupdate = date('d-M-Y', strtotime($gprojstats->get_stats_item('date')));
+  // projects.php reads this marker from the cached copy to show the date in its footer.
+  echo "<!-- lastupdate: $lastupdate -->
+";
 
   $yest_scaled_work_units = number_format( (float) $gprojstats->get_stats_item('work_units') * $gproj->get_scale());
   $yest_unscaled_work_units = number_format( (float) $gprojstats->get_stats_item('work_units'));
@@ -219,8 +220,7 @@
 ?>
    <div class="mx-auto max-w-4xl text-left">
 
-     <p class="text-sm text-slate-500">Figures include every block received as of <?=safe_display($lastupdate)?>.</p>
-     <div class="mt-2 flex flex-wrap items-center gap-3">
+     <div class="flex flex-wrap items-center gap-3">
        <h1 class="text-4xl font-extrabold leading-none text-slate-900 sm:text-5xl"><?=safe_display($gproj->get_name())?></h1>
 <?php if ($is_completed) { ?>
        <span class="inline-block rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">Completed</span>
