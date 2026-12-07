@@ -4,7 +4,7 @@
 <?php if( isset( $lastupdate ) ) { ?>
      <div class="border-b border-slate-100 bg-amber-50 text-center text-xs text-amber-700 py-1.5 px-4">
 <?php if( $lastupdate <> "" ) { ?>
-      Data shown reflects all blocks received as of <?=$lastupdate?> at 23:59 UTC. Current time is <?=gmstrftime('%d-%b-%Y %T')?>.
+      Data shown reflects all blocks received as of <?=$lastupdate?> at 23:59 UTC. Current time is <?=gmdate('d-M-Y H:i:s')?>.
 <?php } else { ?>
       Update currently in progress...
 <?php } ?>
