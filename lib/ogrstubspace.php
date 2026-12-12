@@ -104,24 +104,12 @@ class OGRStubspace
     /**
      * Returns every stubspace of a project, ordered by stubspace ID.
      *
-     * Static: always pass both arguments. The null defaults fall back to
-     * $this, which does not exist in a static call.
-     *
      * @param Project $prjPtr  the project to list stubspaces for.
      * @param DB $dbPtr  the database to read from.
      * @return OGRStubspace[] empty if the query fails.
      */
-    public static function &get_stubspace_list($prjPtr = null, $dbPtr = null)
+    public static function &get_stubspace_list($prjPtr, $dbPtr)
     {
-      if($prjPtr == null)
-      {
-        $prjPtr = $this->_project;
-      }
-      if($dbPtr == null)
-      {
-        $dbPtr = $this->_db;
-      }
-      
       $qs = "SELECT project_id, stubspace_id, name, total_stubs FROM ogr_stubspace WHERE project_id = $1 ORDER BY stubspace_id ASC";
       $result = array();
       
