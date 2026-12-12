@@ -28,6 +28,9 @@
   .dt tbody tr:nth-child(even) {
     @apply bg-slate-50;
   }
+  .dt tbody tr:hover {
+    @apply bg-amber-100;
+  }
   .dt td {
     @apply py-1.5 px-3;
   }
