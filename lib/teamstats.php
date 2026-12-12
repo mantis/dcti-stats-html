@@ -35,11 +35,9 @@ class TeamStats
      * Loads a team's stats from team_rank.
      *
      * @param int $id  the team ID.
-     * @param string|int $date  the date to load, or -1 for the latest.
-     *                          @todo Dated loads are broken: the query uses "+" instead of "." to join strings.
      * @return void
      */
-    function load($id, $date)
+    function load($id)
     {
         $qs  = 'SELECT first_date, last_date';
         $qs .= "        , day_rank, day_rank_previous";
@@ -50,14 +48,7 @@ class TeamStats
         $qs .= '    FROM team_rank ';
         $qs .= '    WHERE team_id = ' . $this->_db->prepare_int($id);
         $qs .= '        AND project_id = '. $this->_db->prepare_int($this->_project->get_id());
-        if($date == -1)
-        {
-            $qs .= "        AND last_date = (SELECT MAX(last_date) FROM team_rank t2 WHERE t2.team_id = team_rank.team_id AND t2.project_id = team_rank.project_id)";
-        }
-        else
-        {
-            $qs .= "        AND last_date = '" + $date + "'::DATE";
-        }
+        $qs .= "        AND last_date = (SELECT MAX(last_date) FROM team_rank t2 WHERE t2.team_id = team_rank.team_id AND t2.project_id = team_rank.project_id)";
 
         $this->_state = $this->_db->query_first($qs);
     }
