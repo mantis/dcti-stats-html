@@ -52,7 +52,7 @@ class DB {
     /**
      * Return last error message.
      *
-     * @return string returns the last message reported by the server
+     * @return string|false the last message reported by the server, or false if not connected
      * @access public
      */
     function get_last_error()
@@ -87,7 +87,7 @@ class DB {
      * Run Query
      *
      * @param string $p_query Query string to execute
-     * @return int Query id
+     * @return \PgSql\Result|false the result, or false on failure
      * @access public
      */
     function query($p_query)
@@ -109,7 +109,7 @@ class DB {
      *
      * @param string $p_query Query string to execute
      * @param array $arr_parms Query Parameters
-     * @return int Query id
+     * @return \PgSql\Result|false the result, or false on failure
      * @access public
      */
     function query_bound($p_query, $arr_parms)
