@@ -16,12 +16,22 @@ if (!defined('MAGIC_SECRET') || MAGIC_SECRET == '') {
 	trigger_error("Login is not configured: MAGIC_SECRET is missing from config.inc", E_USER_ERROR);
 }
 
+/**
+ * @param int|string $id
+ * @param int|string $expiry
+ * @param string $email
+ * @return string
+ */
 function magic_sign($id, $expiry, $email)
 {
 	return hash_hmac('sha256', (int)$id . '|' . (int)$expiry . '|' . strtolower($email), MAGIC_SECRET);
 }
 
 // Splits "<id>.<expiry>.<hmac>" and checks shape and expiry. Returns array(id, expiry, hmac) or null.
+/**
+ * @param mixed $token
+ * @return string[]|null
+ */
 function magic_parse($token)
 {
 	$bits = explode('.', (string)$token);
@@ -30,6 +40,11 @@ function magic_parse($token)
 }
 
 // Emails a login link to $to for the current page (query string kept, t= replaced by $token).
+/**
+ * @param string $to
+ * @param string $token
+ * @return void
+ */
 function magic_mail($to, $token)
 {
 	$query = $_GET;
@@ -45,6 +60,11 @@ function magic_mail($to, $token)
  * Renders the on-page login form and exits. Query-string fields already on the request
  * (eg. pjointeam.php's team id) are kept in the form action so they survive the round trip
  * and end up in the emailed link.
+ *
+ * @param string $message  text shown above the form.
+ * @param bool $is_error  true for the red error style, false for green.
+ * @param string $hint  help text under the form.
+ * @return never
  */
 function render_login_form($message = '', $is_error = true, $hint = "We'll email you a link that logs you in. No password needed.")
 {
