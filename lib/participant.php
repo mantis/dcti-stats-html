@@ -591,19 +591,6 @@ class Participant {
     }
 
     /**
-     * Date that this account was retired.
-     *
-     * @todo not implemented: $_retireDate is never set, and the method below has a typo ($this > _retireDate).
-     * @return string|null
-     */
-    var $_retireDate;
-    function getRetireDate()
-    {
-        return $this > _retireDate;
-    }
-
-
-    /**
      * Returns the name to show publicly for this participant, based on their list mode.
      *
      * Use safe_display() before outputting the value in HTML.
@@ -617,7 +604,6 @@ class Participant {
                                                   $this -> get_contact_name(),
                                                   $this -> _state -> listmode);
     }
-	
 	
     /**
      * Returns the name to show publicly for a participant, based on their list mode.
