@@ -1,6 +1,10 @@
 <?php 
 // vi: ts=4 sw=4 tw=120 syntax=php
 
+/**
+ * @param int|float $num
+ * @return string 's' unless $num is 1 or -1
+ */
 function plural($num)
 {
 	if (abs($num) > 1 or $num == 0) {
@@ -10,11 +14,19 @@ function plural($num)
     } 
 } 
 
+/**
+ * @param string $string
+ * @return string
+ */
 function safe_display($string)
 {
     return stripslashes(htmlspecialchars($string));
 } 
 
+/**
+ * @param int $change  rank change; positive is up.
+ * @return string an arrow with the amount, or '' for no change.
+ */
 function html_rank_arrow($change)
 {
     if ($change > 0) {
@@ -25,8 +37,14 @@ function html_rank_arrow($change)
             return "<span style=\"color: #990000; white-space: nowrap\">(<img src=\"/images/down.gif\" alt=\"-\" style=\"display: inline; vertical-align: middle\">$offset)</span>";
         }
     }
+    return '';
 }
 
+/**
+ * @param int|float|string $number
+ * @param int $decimal_places
+ * @return int|float|string formatted per the global $number_style (US or EU), else unchanged.
+ */
 function number_style_convert($number, $decimal_places = 0)
 {
     global $number_style;
@@ -39,6 +57,13 @@ function number_style_convert($number, $decimal_places = 0)
     return $number;
 } 
 
+/**
+ * @param string $to_address
+ * @param string $from_address
+ * @param string $subject
+ * @param string $message
+ * @return int 1 if anything was written to sendmail, else 0.
+ */
 function send_mail($to_address, $from_address, $subject, $message)
 {
     $path_to_sendmail = "/usr/sbin/sendmail";
