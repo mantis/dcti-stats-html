@@ -151,16 +151,6 @@ class ProjectStats {
     }
 
     /**
-     * Would return the names get_stats_item() accepts.
-     *
-     * @todo not implemented: does nothing.
-     * @return string[]
-     */
-    function getStatsItems()
-    {
-    }
-
-    /**
      * Would fill this object from a database row you already have.
      *
      * @todo not implemented: does nothing.
