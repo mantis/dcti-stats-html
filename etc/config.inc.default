@@ -4,7 +4,7 @@
 ///////////////////////////
 
 $conn_string = 'dbname=stats';
-define('MAX_PASS_LEN',8);
+
 
 //////////////////////
 // OGR Completion % //
@@ -66,10 +66,6 @@ $number_style = "US";
 ////////////////////////////
 // Miscellaneous Settings //
 ////////////////////////////
-
-define('MAX_OLD_TEAM_ID', 0); // Used to handle team IDs that have been re-numbered. Set to 28889 for d.net.
-
-?>
 
 
 ///////////////////
