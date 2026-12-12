@@ -49,38 +49,44 @@ function number_style_convert($number, $decimal_places = 0)
 {
     global $number_style;
     if ($number_style == "US") {
-        $number = number_format($number, $decimal_places, ".", ",");
+        $number = number_format((float)$number, $decimal_places, ".", ",");
     } 
     if ($number_style == "EU") {
-        $number = number_format($number, $decimal_places, ".", ".");
+        $number = number_format((float)$number, $decimal_places, ".", ".");
     } 
     return $number;
 } 
 
 /**
+ * Sends a plain-text email through sendmail. Failures are logged with error_log().
+ *
  * @param string $to_address
  * @param string $from_address
  * @param string $subject
  * @param string $message
- * @return int 1 if anything was written to sendmail, else 0.
+ * @return bool true if sendmail started and exited with status 0.
  */
 function send_mail($to_address, $from_address, $subject, $message)
 {
     $path_to_sendmail = "/usr/sbin/sendmail";
-    $fp = popen("$path_to_sendmail -t -f $from_address", "w");
-    $num = fputs($fp, "To: $to_address\n");
-    $num += fputs($fp, "From: $from_address\n");
-    $num += fputs($fp, "X-Errors-To: passmail@distributed.net\n");
-    $num += fputs($fp, "X-Distributed: Join the cows!  http://www.distributed.net/ ]:8)\n");
-    $num += fputs($fp, "X-Mailer: distributed.net stats password mailer 1.0\n");
-    $num += fputs($fp, "Subject: $subject\n\n");
-    $num += fputs($fp, "$message");
-    pclose($fp);
-    if ($num > 0) {
-        return 1;
-    } else {
-        return 0;
-    } 
-} 
+    $fp = popen("$path_to_sendmail -t -f " . escapeshellarg($from_address), "w");
+    if ($fp === false) {
+        error_log("send_mail: could not start $path_to_sendmail (to $to_address)");
+        return false;
+    }
+    fputs($fp, "To: $to_address\n");
+    fputs($fp, "From: $from_address\n");
+    fputs($fp, "X-Errors-To: passmail@distributed.net\n");
+    fputs($fp, "X-Distributed: Join the cows!  http://www.distributed.net/ ]:8)\n");
+    fputs($fp, "X-Mailer: distributed.net stats password mailer 1.0\n");
+    fputs($fp, "Subject: $subject\n\n");
+    fputs($fp, "$message");
+    $status = pclose($fp);
+    if ($status !== 0) {
+        error_log("send_mail: sendmail exited with status $status (to $to_address)");
+        return false;
+    }
+    return true;
+}
 
 ?>
