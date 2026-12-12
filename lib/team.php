@@ -549,7 +549,7 @@ class Team
           * @param Project $project  the project to rank within.
           * @return Team[] each with its stats loaded.
           */
-         public static function &get_ranked_list($source = 'o', $start = 1, $limit = 100, &$total, &$db, &$project)
+         public static function &get_ranked_list($source, $start, $limit, &$total, &$db, &$project)
          {
            // First, we need to determine which query to run...
            if($source == 'y')
@@ -606,7 +606,7 @@ class Team
           * @param Project $project  the project to rank within.
           * @return Team[] best overall rank first, each with its stats loaded.
           */
-         public static function &get_search_list($sstr, $limit = 50, &$db, &$project)
+         public static function &get_search_list($sstr, $limit, &$db, &$project)
          {
            $sstr = strtolower( trim( $sstr ) );
 

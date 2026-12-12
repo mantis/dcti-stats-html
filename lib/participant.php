@@ -878,7 +878,7 @@ class Participant {
      * @param Project $project  the project to rank within.
      * @return Participant[] each with its stats loaded.
      */
-    public static function &get_ranked_list($source = 'o', $start = 1, $limit = 100, &$total, &$db, &$project)
+    public static function &get_ranked_list($source, $start, $limit, &$total, &$db, &$project)
     {
         // First, we need to determine which query to run...
         if ($source == 'y') {
@@ -934,7 +934,7 @@ class Participant {
      * @param Project $project  the project whose stats to load.
      * @return Participant[] best overall rank first, each with its stats loaded.
      */
-    public static function &get_search_list($sstr, $limit = 50, &$db, &$project)
+    public static function &get_search_list($sstr, $limit, &$db, &$project)
     {
         $sstr = strtolower( trim( $sstr ) );
 
@@ -982,7 +982,7 @@ class Participant {
      * @param DB $db  the database to read from.
      * @return object[] rows with id, email (lower-cased), listmode, contact_name and display_name.
      */
-    public static function &get_search_list_no_stats($sstr, $limit = 50, &$db)
+    public static function &get_search_list_no_stats($sstr, $limit, &$db)
     {
         $sstr = strtolower($sstr);
 
@@ -1018,7 +1018,7 @@ class Participant {
      * @param DB $db  the database to read from.
      * @return object[] rows with id and email (lower-cased).
      */
-    public static function &get_search_list_no_stats_all($sstr, $limit = 50, &$db)
+    public static function &get_search_list_no_stats_all($sstr, $limit, &$db)
     {
         $sstr = strtolower($sstr);
 
@@ -1053,7 +1053,7 @@ class Participant {
      * @param Project $project  the project to read stats for.
      * @return Participant[] each with its stats loaded.
      */
-    public static function &get_team_list($teamid, $source = 'o', $start = 1, $limit = 100, &$total, &$db, &$project)
+    public static function &get_team_list($teamid, $source, $start, $limit, &$total, &$db, &$project)
     {
         // First, we need to determine which query to run...
         if($source == 'y') {
