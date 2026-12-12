@@ -40,7 +40,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    print '<div class="inline-flex overflow-hidden rounded-md border border-slate-300 text-sm" role="group" aria-label="' . $label . '">';
    $first = true;
    foreach ($options as $text => $val) {
-     print '<a href="' . $url_for($val) . '" aria-pressed="' . ($val == $current ? 'true' : 'false') . '" class="px-3 py-1.5 text-slate-600 aria-pressed:bg-slate-100 aria-pressed:font-medium aria-pressed:text-slate-900' . ($first ? '' : ' border-l border-slate-300') . '">' . htmlspecialchars($text) . '</a>';
+     print '<a href="' . $url_for($val) . '" aria-pressed="' . ($val == $current ? 'true' : 'false') . '" class="px-3 py-1.5 text-slate-600 aria-pressed:bg-amber-100 aria-pressed:font-semibold aria-pressed:text-amber-900 hover:bg-slate-50' . ($first ? '' : ' border-l border-slate-300') . '">' . htmlspecialchars($text) . '</a>';
      $first = false;
    }
    print '</div>';
@@ -234,7 +234,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 <?php
  if($show_yesterday){ print "<th class=\"thead text-right\">Yesterday</th>";}
  if($show_total) { print "<th class=\"thead text-right\">Total ".$gproj->get_scaled_unit_name()."</th>";}
- print '</tr>';
+ print '</tr></thead><tbody>';
  $total_yesterday = 0;
  $total_overall = 0;
  for ($i = 0; $i<$rows; $i++) {
@@ -288,7 +288,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
    print "
    </tr>
-  </table>
+  </tbody></table>
  </div>
 ";
    include "../templates/footer.php";
