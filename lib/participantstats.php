@@ -133,16 +133,6 @@ class ParticipantStats {
     }
 
     /**
-     * Would return the names get_stats_item() accepts.
-     *
-     * @todo not implemented: does nothing.
-     * @return string[]
-     */
-    function getStatsItems()
-    {
-    }
-
-    /**
      * Fills this object from a database row you already have, avoiding another query.
      *
      * Used when loading lists, friends and neighbors.
