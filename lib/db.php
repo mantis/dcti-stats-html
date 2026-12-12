@@ -12,14 +12,20 @@ class DB {
      */
     var $_conn_string;
 
+    /** @var \PgSql\Connection|int 0 until connected */
     var $_link_id = 0;
+    /** @var \PgSql\Result|int result of the last query, 0 before any */
     var $_query_id = 0;
 
+    /** @var bool */
     var $_connected = false;
+    /** @var list<array{string, bool, float, int}> each query run: sql, ok, seconds, rows affected */
     var $_queries_array = array();
 
     /**
      * Constructor
+     *
+     * @param string $conn_string  the pgsql connection string.
      */
     function __construct($conn_string)
     {
@@ -30,6 +36,7 @@ class DB {
     /**
      * Connect to the database
      *
+     * @return void
      * @access private
      */
     function _connect()
@@ -39,13 +46,9 @@ class DB {
           if($this -> _link_id == false || pg_connection_status($this -> _link_id) == PGSQL_CONNECTION_BAD) {
             $this -> _error();
             throw new Exception("Connection to Database Failed");
-      	    $this -> _link_id = 0;
-            return false;
           }
           $this->_connected = true;
           pg_query($this -> _link_id, 'SET STATEMENT_TIMEOUT=30000');
-          
-          return true;
         }
       }
     
@@ -63,6 +66,12 @@ class DB {
         return false;
       }
     
+    /**
+     * Error hook (currently does nothing).
+     *
+     * @param string|null $p_query  the failed query, if any.
+     * @return void
+     */
     function _error( $p_query=null )
       {
         if ( null !== $p_query ) {
@@ -76,7 +85,7 @@ class DB {
      * Get Queries
      * Returns array of queries that have been run
      *
-     * @return array query array
+     * @return list<array{string, bool, float, int}> query array
      * @access public
      */
     function get_queries() {
@@ -87,7 +96,7 @@ class DB {
      * Run Query
      *
      * @param string $p_query Query string to execute
-     * @return \PgSql\Result|false the result, or false on failure
+     * @return \PgSql\Result|false the result; a failure raises E_USER_ERROR first
      * @access public
      */
     function query($p_query)
@@ -98,7 +107,6 @@ class DB {
           $this -> _error ($p_query);
           array_push ( $this->_queries_array, array($p_query,false,microtime(true)-$t0,0) );
           trigger_error("DB Query Failed",E_USER_ERROR);
-          return false;
         }
         array_push ( $this->_queries_array, array($p_query,true,microtime(true)-$t0,pg_affected_rows($this->_query_id)) );
         return $this -> _query_id;
@@ -108,8 +116,8 @@ class DB {
      * Run Bound Query
      *
      * @param string $p_query Query string to execute
-     * @param array $arr_parms Query Parameters
-     * @return \PgSql\Result|false the result, or false on failure
+     * @param list<mixed> $arr_parms Query Parameters
+     * @return \PgSql\Result|false the result; a failure raises E_USER_ERROR first
      * @access public
      */
     function query_bound($p_query, $arr_parms)
@@ -149,7 +157,6 @@ class DB {
           array_push ( $this->_queries_array, array($p_query,false,microtime(true)-$t0,0) );
           $this -> _error ($p_query);
           trigger_error("DB Query Failed",E_USER_ERROR);
-          return false;
         }
         array_push ( $this->_queries_array, array($p_query,true,microtime(true)-$t0,pg_affected_rows($this->_query_id)) );
         return $this -> _query_id;
@@ -159,22 +166,23 @@ class DB {
 
     /**
      * Fetch result as an array
+     *
+     * @param \PgSql\Result|int|null $query_id  the result to read, or -1 / null for the last query.
+     * @return array<int|string, mixed>|false false when there are no more rows.
      */
     function fetch_array($query_id = null)
       {
         if($query_id != -1)
           $this -> _query_id = $query_id;
         
-        if(isset($this -> _query_id)) {
-          $record = pg_fetch_array($this -> _query_id);
-        } else {
-          throw new Exception("Invalid Query ID");
-        }
-        return $record;
+        return pg_fetch_array($this -> _query_id);
       }
     
     /**
      * Fetch result as an object
+     *
+     * @param \PgSql\Result|int $query_id  the result to read, or -1 for the last query.
+     * @return object|false false when there are no more rows.
      */
     function fetch_object($query_id = -1)
       {
@@ -182,16 +190,16 @@ class DB {
         if($query_id != -1)
           $this -> _query_id = $query_id;
         
-        if(isset($this -> _query_id)) {
-          $record = pg_fetch_object($this -> _query_id);
-        } else {
-          throw new Exception("Invalid Query ID");
-        }
-        return $record;
+        return pg_fetch_object($this -> _query_id);
       }
     
     /**
      * fetch_paged_result
+     *
+     * @param \PgSql\Result|int $query_id  the result to read.
+     * @param int $start  1-based first row to return, or -1 for the start.
+     * @param int $limit  most rows to return, or -1 for all.
+     * @return object[]
      */
     function &fetch_paged_result($query_id, $start = -1, $limit = -1)
       {
@@ -213,6 +221,9 @@ class DB {
     /**
      * free result and releases the memory belonging to a previous
      * query (although PHP should do this automagically)
+     *
+     * @param \PgSql\Result|int $query_id  the result to free, or -1 for the last query.
+     * @return bool
      */
     function free_result($query_id = -1)
       {
@@ -227,6 +238,9 @@ class DB {
      * Executes a query and returns an object.
      * Useful if you are expecting a single row to be returned so you
      * don't have to loop
+     *
+     * @param string $query_string  the SQL to run.
+     * @return object|false the first row, or false if there is none.
      */
     function query_first($query_string)
       {
@@ -242,6 +256,10 @@ class DB {
      * Executes a query and returns an object.
      * Useful if you are expecting a single row to be returned so you
      * don't have to loop
+     *
+     * @param string $query_string  the SQL to run, with $1, $2... placeholders.
+     * @param list<mixed> $arr_parms  the placeholder values.
+     * @return object|false the first row, or false if there is none.
      */
     function query_bound_first($query_string, $arr_parms)
       {
@@ -254,6 +272,10 @@ class DB {
 
     /**
      * If you want to move around (generally don't use).
+     *
+     * @param int $pos  the row to move to.
+     * @param \PgSql\Result|int $query_id  the result, or -1 for the last query.
+     * @return bool
      */
     function data_seek($pos = 1, $query_id = -1)
       {
@@ -267,6 +289,9 @@ class DB {
     
     /**
      * if you want the num rows returned
+     *
+     * @param \PgSql\Result|int $query_id  the result, or -1 for the last query.
+     * @return int
      */
     function num_rows($query_id = -1)
       {
@@ -279,6 +304,8 @@ class DB {
 
     /**
      * close the database connection.
+     *
+     * @return bool
      */
     function close()
       {
@@ -286,11 +313,19 @@ class DB {
       }
 
 
+    /**
+     * @param int $integer
+     * @return int
+     */
     function prepare_int($integer)
     {
         return $integer;
     }
 
+    /**
+     * @param string $string
+     * @return string
+     */
     function prepare_string($string)
     {
         return $string;
