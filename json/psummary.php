@@ -6,8 +6,8 @@
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
-include "json.inc";
+include "../etc/project.php";
+include "json.php";
 
 $gpart = new Participant($gdb, $gproj, $id);
 if ($gpart->get_id() == 0) json_error("Participant not found", 404);

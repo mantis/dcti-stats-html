@@ -4,7 +4,7 @@
 // Input may come from the url, http headers, or a client cookie
   
 include "../etc/global.php";
-include "../etc/project.inc";
+include "../etc/project.php";
 
 
 if (is_int($_REQUEST['id']))

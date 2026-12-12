@@ -5,8 +5,8 @@
 // ************ Setup any USE statements and initialize variables
 include "../etc/global.php";
 
-include "../etc/project.inc";
-include "../etc/markup.inc";
+include "../etc/project.php";
+include "../etc/markup.php";
 
 // load up the list of OGR Stubspaces
 $stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);

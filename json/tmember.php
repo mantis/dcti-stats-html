@@ -7,8 +7,8 @@
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
-include "json.inc";
+include "../etc/project.php";
+include "json.php";
 
 $low = max(1, (int) ($_GET['low'] ?? 1));
 $limit = (int) ($_GET['limit'] ?? 100);

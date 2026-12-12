@@ -1,7 +1,7 @@
 <?php
 $title = "Home";
 include "../etc/global.php";
-include "../etc/project.inc";
+include "../etc/project.php";
 
 
 // Latest stats run per project (same source as the public "data reflects..." banner).

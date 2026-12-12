@@ -3,8 +3,8 @@
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
-include "../etc/tmsecure.inc";
+include "../etc/project.php";
+include "../etc/tmsecure.php";
 
 unset($gproj);
 $gproj = new Project($gdb, 0);

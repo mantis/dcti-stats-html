@@ -8,7 +8,7 @@
 
  include "../etc/global.php";
  
- include "../etc/project.inc";
+ include "../etc/project.php";
  
  unset($proj_name);
 
@@ -17,7 +17,7 @@
  if ($readonly_tmedit != 0) {
      $title = "Team Creation Disabled";
      include "../templates/header.php";
-     include "../templates/readonly.inc";
+     include "../templates/readonly.php";
      include "../templates/footer.php";
      exit;
  }

@@ -7,7 +7,7 @@
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
+include "../etc/project.php";
 
 $title = "Team Search: [".safe_display($st)."]";
 

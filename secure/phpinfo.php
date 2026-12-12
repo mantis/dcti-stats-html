@@ -1,7 +1,7 @@
 <?php
 $title = "Server Info";
 include "../etc/global.php";
-include "../etc/project.inc";
+include "../etc/project.php";
 include "etc/header.inc";
 
 $apache = function_exists('apache_get_version') ? apache_get_version() : $_SERVER['SERVER_SOFTWARE'];

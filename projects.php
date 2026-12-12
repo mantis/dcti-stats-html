@@ -2,7 +2,7 @@
 
 include "etc/global.php";
 
-include "etc/project.inc";
+include "etc/project.php";
 
 $title = "Overall Project Stats";
 

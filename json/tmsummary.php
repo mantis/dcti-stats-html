@@ -5,9 +5,9 @@
 
 include "../etc/global.php";
 
-include "../etc/markup.inc";
-include "../etc/project.inc";
-include "json.inc";
+include "../etc/markup.php";
+include "../etc/project.php";
+include "json.php";
 
 $team = new Team($gdb, $gproj, $tm);
 if ($team->get_id() == 0) json_error("That team is not known.", 404);

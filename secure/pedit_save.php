@@ -6,7 +6,7 @@
   // Input may come from the url, http headers, or a client cookie
 
   include "../etc/global.php";
-  include "../etc/project.inc";
+  include "../etc/project.php";
 
 if (is_int($_REQUEST['id']))
         $id = $_REQUEST['id'];
@@ -83,9 +83,7 @@ if ($readonly_secure == 0) {
 </head>
 <body>
 ";
-include("../templates/readonly.inc");
+include("../templates/readonly.php");
 print "</body>
 </html>";
 }
-?>
-

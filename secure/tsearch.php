@@ -4,7 +4,7 @@
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
+include "../etc/project.php";
 
 $st = isset($_GET['st']) ? trim($_GET['st']) : '';
 $title = "Team Search: [".safe_display($st)."]";

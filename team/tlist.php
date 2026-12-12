@@ -6,10 +6,10 @@
 //   limit == how many lines to return
 //   source == "y" for yesterday, all other values ignored.
 
-include "../etc/limit.inc";  // Handles low, high, limit calculations
+include "../etc/limit.php";  // Handles low, high, limit calculations
 include "../etc/global.php";
 
-include "../etc/project.inc";
+include "../etc/project.php";
 
 if ("$source" == "y") {
   $title = "Team Listing by Yesterday's Rank: $lo to $hi";

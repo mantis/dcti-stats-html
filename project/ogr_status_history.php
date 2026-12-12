@@ -8,8 +8,8 @@
 // ************ Setup any USE statements and initialize variables
 include "../etc/global.php";
 
-include "../etc/project.inc";
-include "../etc/markup.inc";
+include "../etc/project.php";
+include "../etc/markup.php";
 
 function print_usage_message($error, $addHeader = false)
 {

@@ -1,7 +1,7 @@
 <?php
 // vi: ts=2 sw=2 tw=120 syntax=php
 
-require_once "limit.inc";
+require_once "limit.php";
 
 ob_start();
 

@@ -5,8 +5,8 @@
 // days == how many days to return (1-3653, default 30), project_id == project id
 
 include "../etc/global.php";
-include "../etc/project.inc";
-include "json.inc";
+include "../etc/project.php";
+include "json.php";
 
 $days = (int)($_GET['days'] ?? 30);
 if ($days < 1 || $days > 3653) {
