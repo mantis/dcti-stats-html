@@ -7,12 +7,22 @@
 include_once "magic.php";
 
 // The signed "email" is prefixed so a team token can never pass as a participant token (or vice versa).
+/**
+ * @param Team $team
+ * @param int|string $expiry  Unix time the link stops working (a string when parsed from a token).
+ * @return string the HMAC for the link.
+ */
 function team_magic_sign($team, $expiry)
 {
 	return magic_sign($team->get_id(), $expiry, 'team:' . $team->get_contact_email());
 }
 
 // Returns the authorised Team for a token, or null if it is bad, expired or not for team $tm.
+/**
+ * @param string $token
+ * @param int $tm  the team ID.
+ * @return Team|null
+ */
 function team_magic_verify($token, $tm)
 {
 	global $gdb, $gproj;
@@ -28,6 +38,11 @@ function team_magic_verify($token, $tm)
 }
 
 // Emails a login link for team $tm if $email is its contact email. Says nothing either way.
+/**
+ * @param string $email
+ * @param int $tm  the team ID.
+ * @return void
+ */
 function team_magic_send($email, $tm)
 {
 	global $gdb, $gproj;
@@ -40,6 +55,7 @@ function team_magic_send($email, $tm)
 	magic_mail($team->get_contact_email(), (int)$team->get_id() . '.' . $expiry . '.' . team_magic_sign($team, $expiry));
 }
 
+global $tm; // set by project.inc
 $token = $_REQUEST['t'] ?? '';
 $gteam = $token != '' ? team_magic_verify($token, $tm) : null;
 
