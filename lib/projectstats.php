@@ -31,7 +31,7 @@ class ProjectStats {
         global $project_id;
         $qs = "select count(*) as total_emails from Email_Rank where PROJECT_ID=" . $this->_db->prepare_int($project_id);
         $ptPtr = $this -> _db -> query_first ($qs);
-        return $ptPtr -> total_emails;
+        return $ptPtr->total_emails ?? 0;
     }
 
     /**
@@ -44,7 +44,7 @@ class ProjectStats {
         global $project_id;
         $qs = "select count(*) as total_teams from Team_Rank where PROJECT_ID=" . $this->_db->prepare_int($project_id);
         $ptPtr = $this -> _db -> query_first ($qs);
-        return $ptPtr -> total_teams;
+        return $ptPtr->total_teams ?? 0;
     }
 
     /**
@@ -60,8 +60,8 @@ class ProjectStats {
         $qs .= "       FROM daily_summary";
         $qs .= "        WHERE project_id=" . $this->_db->prepare_int($project_id);
         $ptPtr = $this -> _db -> query_first ($qs);
-        $this -> _tot_units = $ptPtr -> tot_units;
-        $this -> _time_working = $ptPtr -> time_working;
+        $this -> _tot_units = $ptPtr->tot_units ?? null;
+        $this -> _time_working = $ptPtr->time_working ?? null;
     }
 
     /**

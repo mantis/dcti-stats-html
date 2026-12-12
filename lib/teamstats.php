@@ -20,15 +20,14 @@ class TeamStats
      * @param DB $dbPtr  the database connection to use.
      * @param Project $prjPtr  the project to read stats for.
      * @param int $team_id  the team ID, or -1 to create an empty object (see explode()).
-     * @param string|int $stats_date  the date to load, or -1 for the latest.
      */
-    function __construct(&$dbPtr, &$prjPtr, $team_id = -1, $stats_date = -1)
+    function __construct(&$dbPtr, &$prjPtr, $team_id = -1)
     {
         $this->_db =& $dbPtr;
         $this->_project =& $prjPtr;
 
         if($team_id != -1)
-            $this->load($team_id, $stats_date);
+            $this->load($team_id);
     }
 
     /**
@@ -65,16 +64,6 @@ class TeamStats
     function get_stats_item($name)
     {
         return $this->_state->{$name};
-    }
-
-    /**
-     * Would return the names get_stats_item() accepts.
-     *
-     * @todo not implemented: does nothing.
-     * @return string[]
-     */
-    function get_stats_items()
-    {
     }
 
     /**
