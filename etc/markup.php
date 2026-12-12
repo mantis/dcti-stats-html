@@ -15,7 +15,6 @@
 // This requires at least PHP 4.0.6 due to the use of array_map(),
 // and the PREG_SPLIT_DELIM_CAPTURE flag on preg_split().
 //
-// $Id: markup.inc,v 1.8 2005/06/16 22:24:26 decibel Exp $
 
 
 // This is the only function that is meant to be publicly callable.
