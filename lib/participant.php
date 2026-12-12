@@ -222,7 +222,7 @@ class Participant {
     /**
      * Retires this participant's record into another participant. Requires authorization.
      *
-     * @param int $value  the ID of the participant to retire to.
+     * @param int|string $value  the ID of the participant to retire to (may be raw user input).
      * @return bool true on success, false if not authorized, invalid, or the query failed.
      */
     function retire($value)
@@ -840,18 +840,6 @@ class Participant {
     }
 
     /**
-     * Would return historical stats for this participant.
-     *
-     * @todo not implemented: does nothing. Use ParticipantStats::get_stats_history() instead.
-     * @param string $start  the date to start from.
-     * @param int $getDays  how many days back to retrieve.
-     * @return ParticipantStats[]
-     */
-    function getStatsHistory($start, $getDays)
-    {
-    }
-
-    /**
      * Returns a page of participants ranked by overall or yesterday's work.
      *
      * "Yesterday" lists skip participants who did no work yesterday.
@@ -981,11 +969,9 @@ class Participant {
 
         // Actually run the query...
         $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$limit ));
-        $total = $db->num_rows($queryData);
 	$retVal = [];
-        for($i = 0; $i < $total; $i++)
+        while($obj = $db->fetch_object($queryData))
         {
-            $obj = $db->fetch_object($queryData);
             $obj -> display_name = self::get_display_name_internal($obj -> id,
                                                                    $obj -> email,
                                                                    $obj -> contact_name,
