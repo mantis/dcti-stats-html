@@ -21,9 +21,14 @@ function json_error($message, $status = 400, $code = null)
 function json_participant_stats($stats, $proj)
 {
   $scale = $proj->get_scale();
-  return array(
+  $out = array(
     'rank-project'     => array('value' => $stats->get_stats_item("overall_rank"), 'change' => $stats->get_stats_item("overall_change")),
-    'rank-project-day' => array('value' => $stats->get_stats_item("day_rank"), 'change' => $stats->get_stats_item("day_change")),
+  );
+  // Participants idle yesterday all share one tied day rank, which carries no information (same as json_team_stats).
+  if ($stats->get_stats_item("work_today") > 0) {
+    $out['rank-project-day'] = array('value' => $stats->get_stats_item("day_rank"), 'change' => $stats->get_stats_item("day_change"));
+  }
+  return $out + array(
     'work-overall'     => array('value' => round((float) $stats->get_stats_item("work_total") * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
     'work-day'         => array('value' => round((float) $stats->get_stats_item("work_today") * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
     'work-first'       => array('value' => $stats->get_stats_item("first_date")),
