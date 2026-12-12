@@ -11,88 +11,68 @@
  * @access public
  */
 class Project {
-    /**
-     * database object
-     */
+    /** @var DB database connection */
     var $_db;
-
-
-    /**
-     * The Id for the current project (read only)
-     *
-     * @access public
-     * @type int
-     */
+    /** @var int the project ID (read only) */
     var $_id;
-
-    /**
-     * The type of the current project
-     *
-     * @access public
-     * @type string
-     */
-    var $type;
-
-    /**
-     * The name of the current project
-     *
-     * @access public
-     * @type string
-     */
-
+    /** @var object|null row from projects, or null for the "no project" (id 0) object */
     var $_state;
+    /** @var string */
     var $_name;
+    /** @var string */
     var $_type;
+    /** @var float */
     var $_totalunits;
+    /** @var float */
     var $_scale;
+    /** @var string */
     var $_scaled_unit_name;
+    /** @var string */
     var $_unscaled_unit_name;
+    /** @var ProjectStats|null loaded on demand by get_current_stats() */
     var $_stats;
 
-    /**
-     * The status of the current project
-     *
-     * @access public
-     * @type string
-     */
-    var $Status;
-
-    /**
-     * ... Other properties of the Project object (too numerous to list) ...
-     */
+    /** @return int */
     function get_id()
     {
       return $this->_id;
     }
+    /** @return string */
     function get_name()
     {
       return $this->_state->name;
     }
 
+    /** @return float */
     function get_total_units()
     {
         return $this -> _totalunits;
     }
+    /** @return string|int */
     function get_prize()
     {
         return $this -> _state -> prize ?? 0; // no state for the "no project" (id 0) object used by team pages
     }
 
+    /** @return string */
     function get_scaled_unit_name()
     {
         return $this -> _scaled_unit_name;
     }
 
+    /** @return string */
     function get_unscaled_unit_name()
     {
         return $this -> _unscaled_unit_name;
     }
 
+    /** @return float */
     function get_scale()
     {
         return $this -> _scale;
     }
 
+    /** @return string */
     function get_type()
     {
         return $this -> _type;
@@ -138,6 +118,7 @@ class Project {
         return true;
     }
 
+    /** @return ProjectStats */
     function get_current_stats()
     {
         if($this -> _stats == null) {
