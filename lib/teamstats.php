@@ -48,7 +48,6 @@ class TeamStats
         $qs .= '    FROM team_rank ';
         $qs .= '    WHERE team_id = ' . $this->_db->prepare_int($id);
         $qs .= '        AND project_id = '. $this->_db->prepare_int($this->_project->get_id());
-        $qs .= "        AND last_date = (SELECT MAX(last_date) FROM team_rank t2 WHERE t2.team_id = team_rank.team_id AND t2.project_id = team_rank.project_id)";
 
         $this->_state = $this->_db->query_first($qs);
     }
