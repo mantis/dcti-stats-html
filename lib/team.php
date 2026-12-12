@@ -12,7 +12,7 @@ class Team
     var $_db;
     /** @var Project the current project */
     var $_project;
-    /** @var object|false row from stats_team, or defaults for a new team */
+    /** @var object row from stats_team, or defaults for a new team */
     var $_state;
     /** @var bool true once the team captain has logged in (see authorize()) */
     var $_authed;
@@ -205,24 +205,15 @@ class Team
      */
     function load($team_id)
       {
+        $row = false;
         if($team_id > MAX_OLD_TEAM_ID)
-          {
-            $this->_state = $this->_db->query_first("SELECT stats_team.* FROM stats_team INNER JOIN new_team_id ON stats_team.team = new_team_id.new_id WHERE new_team_id.old_id = $team_id");
-          }
-        else
-          {
-            $this->_state = FALSE;
-          }
-        
-        if($this->_state == FALSE)
-          {
-            $this->_state = $this->_db->query_first("SELECT * FROM stats_team WHERE team = $team_id");
-          }
-        
-        if($this->get_id() != $team_id)
-          $this->_IDMismatch = true;
-        else
-          $this->_IDMismatch = false;
+          $row = $this->_db->query_first("SELECT stats_team.* FROM stats_team INNER JOIN new_team_id ON stats_team.team = new_team_id.new_id WHERE new_team_id.old_id = $team_id");
+
+        if(!$row)
+          $row = $this->_db->query_first("SELECT * FROM stats_team WHERE team = $team_id");
+        $this->_state = $row;
+
+        $this->_IDMismatch = ($this->get_id() != $team_id);
       }
 
          /**
@@ -525,16 +516,6 @@ class Team
            return $queryData;
 
          }
-
-         /**
-          * Would return historical stats for this team.
-          *
-          * @todo not implemented: does nothing.
-          * @param string $start  the date to start from.
-          * @param int $getDays  how many days back to retrieve.
-          * @return TeamStats[]
-          */
-         function get_stats_history($start, $getDays) { }
 
          /**
           * Returns a page of publicly listed teams ranked by overall or yesterday's work.
