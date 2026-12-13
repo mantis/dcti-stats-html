@@ -12,7 +12,7 @@
      </div>
 <?php } ?>
      <div class="px-4 py-6 text-center text-xs text-slate-400">
-      Built with <a class="hover:underline hover:text-slate-500" href="http://www.php.net">PHP</a> and <a class="hover:underline hover:text-slate-500" href="http://www.postgresql.org/">PostgreSQL</a>
+      Built with <a class="hover:underline hover:text-slate-500" href="https://www.php.net">PHP</a> and <a class="hover:underline hover:text-slate-500" href="https://www.postgresql.org/">PostgreSQL</a>
      </div>
     </footer>
    </div>
@@ -32,7 +32,7 @@
     }
 ?>
 
-<script src="http://www.google-analytics.com/urchin.js" type="text/javascript">
+<script src="https://www.google-analytics.com/urchin.js" type="text/javascript">
 </script>
 <script type="text/javascript">
 _uacct = "UA-327688-4";
