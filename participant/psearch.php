@@ -94,7 +94,7 @@ $rows = count($result);
 	</tbody></table>
 
 	<p>
-	 Only e-mail addresses were searched.  <a href="http://www.distributed.net/FAQ/">Confused?  Look here</a>.
+	 Only e-mail addresses were searched.  <a href="https://www.distributed.net/FAQ/">Confused?  Look here</a>.
 	</p>
 
 <?php include "../templates/footer.php";?>

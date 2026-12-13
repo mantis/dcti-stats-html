@@ -77,7 +77,7 @@ function send_mail($to_address, $from_address, $subject, $message)
     fputs($fp, "To: $to_address\n");
     fputs($fp, "From: $from_address\n");
     fputs($fp, "X-Errors-To: passmail@distributed.net\n");
-    fputs($fp, "X-Distributed: Join the cows!  http://www.distributed.net/ ]:8)\n");
+    fputs($fp, "X-Distributed: Join the cows!  https://www.distributed.net/ ]:8)\n");
     fputs($fp, "X-Mailer: distributed.net stats password mailer 1.0\n");
     fputs($fp, "Subject: $subject\n\n");
     fputs($fp, "$message");
