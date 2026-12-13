@@ -4,7 +4,9 @@
 // WARNING: experimental, the schema is subject to change at any time.
 
 include "../etc/global.php";
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$project_id = $app->project_id;
 include "json.php";
 
 $qs = "SELECT	to_char(date, 'YYYY-MM-DD') AS date, work_units, participants, teams

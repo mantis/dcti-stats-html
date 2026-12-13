@@ -6,7 +6,10 @@
 // days == how many days to return (1-3653, default 30), project_id == project id
 
 include "../etc/global.php";
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
 include "json.php";
 
 $days = (int)($_GET['days'] ?? 30);

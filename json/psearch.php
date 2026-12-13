@@ -6,7 +6,11 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$st = $app->st;
+$limit = $app->paging->limit;
 include "json.php";
 
 $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 50;

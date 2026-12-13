@@ -5,7 +5,11 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$id = $app->id;
 include "json.php";
 
 $gpart = new Participant($gdb, $gproj, $id);
@@ -30,6 +34,6 @@ json_out(array(
   'id' => (int) $id,
   'name' => $gpart->get_display_name(),
   'project-id' => (int) $gproj->get_id(),
-  'last-update' => last_update('ec'),
+  'last-update' => $app->last_update('ec'),
   'history' => $history,
 ));

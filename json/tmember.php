@@ -7,7 +7,14 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$tm = $app->team_id;
+$pass = $app->pass;
+$source = $app->source;
+$low = $app->paging->lo;
+$limit = $app->paging->limit;
 include "json.php";
 
 $low = max(1, (int) ($_GET['low'] ?? 1));
@@ -48,6 +55,6 @@ json_out(array(
   'id' => (int) $tm,
   'project' => $gproj->get_name(),
   'project-id' => (int) $gproj->get_id(),
-  'date' => last_update('m'),
+  'date' => $app->last_update('m'),
   'members' => array('start' => $low, 'limit' => $limit, 'total' => $rows, 'list' => $list),
 ));

@@ -1,7 +1,12 @@
 <?php
-// Shared helpers for the json/ endpoints. Include after project.inc.
+// Shared helpers for the json/ endpoints. Include after project.php.
 
-// Drop anything buffered so far (project.inc starts output buffering), then emit $data as JSON.
+// Drop anything buffered so far (project.php starts output buffering), then emit $data as JSON.
+/**
+ * @param mixed $data  anything json_encode() accepts.
+ * @param int $status  the HTTP status code.
+ * @return never
+ */
 function json_out($data, $status = 200)
 {
   while (ob_get_level()) ob_end_clean();
@@ -12,12 +17,23 @@ function json_out($data, $status = 200)
   exit;
 }
 
+/**
+ * @param string $message  the error text.
+ * @param int $status  the HTTP status code.
+ * @param int|null $code  an optional application error code.
+ * @return never
+ */
 function json_error($message, $status = 400, $code = null)
 {
   json_out(array('error' => array_filter(array('code' => $code, 'message' => $message))), $status);
 }
 
 // Participant stats block, keyed by stat name (ranks carry a "change").
+/**
+ * @param ParticipantStats $stats
+ * @param Project $proj
+ * @return array<string, array<string, mixed>>
+ */
 function json_participant_stats($stats, $proj)
 {
   $scale = $proj->get_scale();
@@ -38,6 +54,12 @@ function json_participant_stats($stats, $proj)
 }
 
 // Team stats block; $full adds the fields only shown for the team itself.
+/**
+ * @param TeamStats $stats
+ * @param Project $proj
+ * @param bool $full  also add the fields only shown for the team itself.
+ * @return array<string, array<string, mixed>>
+ */
 function json_team_stats($stats, $proj, $full = false)
 {
   $scale = $proj->get_scale();
@@ -62,6 +84,10 @@ function json_team_stats($stats, $proj, $full = false)
 }
 
 // Map the show_members setting to its public label.
+/**
+ * @param Team $team
+ * @return string "private", "password" or "public".
+ */
 function json_membership($team)
 {
   switch ($team->get_show_members()) {

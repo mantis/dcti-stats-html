@@ -6,7 +6,10 @@
 include "../etc/global.php";
 
 include "../etc/markup.php";
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$tm = $app->team_id;
 include "json.php";
 
 $team = new Team($gdb, $gproj, $tm);
@@ -28,7 +31,7 @@ json_out(array(
   'id' => (int) $team->get_id(),
   'project' => $gproj->get_name(),
   'project-id' => (int) $gproj->get_id(),
-  'date' => last_update('t'),
+  'date' => $app->last_update('t'),
   'name' => $team->get_name(),
   'logo' => $team->get_logo(),
   'description_html' => markup_to_html($team->get_description()),
