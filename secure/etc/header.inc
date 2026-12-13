@@ -10,7 +10,7 @@ $t_btn = 'rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo
  <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stats Administration<?php if (isset($app->title)) { echo ' - ' . $app->title; } ?></title>
+  <title>Stats Administration<?php if ($app->title !== '') { echo ' - ' . $app->title; } ?></title>
   <link rel="stylesheet" type="text/css" href="/css/default.css" />
  </head>
  <body class="bg-slate-50 text-slate-900 antialiased">
@@ -59,7 +59,7 @@ $t_btn = 'rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo
 
    <div class="min-w-0 flex-1 lg:flex lg:flex-col lg:min-h-screen">
     <div class="border-b border-slate-200 bg-white px-4 py-3 flex flex-wrap items-baseline justify-between gap-2">
-     <h1 class="text-lg font-semibold text-slate-900"><?php echo isset($app->title) ? $app->title : 'Stats Administration'; ?></h1>
+     <h1 class="text-lg font-semibold text-slate-900"><?php echo $app->title !== '' ? $app->title : 'Stats Administration'; ?></h1>
      <span class="text-xs text-slate-500">Logged in as <?php echo htmlspecialchars($_SERVER['REMOTE_USER'] ?? ''); ?></span>
     </div>
 

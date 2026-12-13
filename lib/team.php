@@ -12,7 +12,7 @@ class Team
     var $_db;
     /** @var Project the current project */
     var $_project;
-    /** @var object row from stats_team, or defaults for a new team */
+    /** @var TeamRow row from stats_team, or defaults for a new team */
     var $_state;
     /** @var bool true once the team captain has logged in (see authorize()) */
     var $_authed;
@@ -37,7 +37,7 @@ class Team
      * The team captain's name.
      * @return string
      */
-	  function get_contact_name() { return $this->_state->contactname; }
+	  function get_contact_name() { return $this->_state->contactname ?? ''; }
 
     /**
      * Sets the team captain's name (saved by save()).
@@ -54,7 +54,7 @@ class Team
      * The team captain's email address.
      * @return string
      */
-	  function get_contact_email() { return $this->_state->contactemail; }
+	  function get_contact_email() { return $this->_state->contactemail ?? ''; }
 
     /**
      * Sets the team captain's email address (saved by save()).
@@ -67,7 +67,7 @@ class Team
      * The team password.
      * @return string
      */
-    function get_password() { return $this->_state->password; }
+    function get_password() { return $this->_state->password ?? ''; }
 
     /**
      * Sets the team password (saved by save()).
@@ -105,7 +105,7 @@ class Team
       * The team's web site URL.
       * @return string
       */
-	 function get_url() { return $this->_state->url; }
+	 function get_url() { return $this->_state->url ?? ''; }
      /**
       * Sets the team's web site URL (saved by save()).
       * @param string $value  the new URL.
@@ -117,7 +117,7 @@ class Team
       * The URL of the team's logo.
       * @return string
       */
-	 function get_logo() { return $this->_state->logo; }
+	 function get_logo() { return $this->_state->logo ?? ''; }
      /**
       * Sets the team's logo URL (saved by save()).
       * @param string $value  the new URL.
@@ -129,7 +129,7 @@ class Team
       * The team description, in UBBCode.
       * @return string
       */
-	 function get_description() { return $this->_state->description; }
+	 function get_description() { return $this->_state->description ?? ''; }
      /**
       * Sets the team description (saved by save()).
       * @param string $value  the new description, in UBBCode.
@@ -141,7 +141,7 @@ class Team
       * Who may see the member list: "YES", "NO", or "PAS" (members with the show password).
       * @return string
       */
-	 function get_show_members() { return $this->_state->showmembers; }
+	 function get_show_members() { return $this->_state->showmembers ?? ''; }
      /**
       * Sets who may see the member list (saved by save()).
       * @param string $value  "YES", "NO" or "PAS".
@@ -153,7 +153,7 @@ class Team
       * The password that unlocks the member list when show members is "PAS".
       * @return string
       */
-	 function get_show_password() { return $this->_state->showpassword; }
+	 function get_show_password() { return $this->_state->showpassword ?? ''; }
      /**
       * Sets the member list password (saved by save()).
       * @param string $value  the new password (max 16 characters).
@@ -184,14 +184,7 @@ class Team
             else
             {
               // Initialize the object with reasonable defaults for non-required fields
-              $this->_state = new stdClass();
-              $this->_state->team = 0;
-              $this->_state->listmode = 0;
-              $this->_state->showmembers = "YES";
-              $this->_state->showpassword = "";
-              $this->_state->logo = "";
-              $this->_state->url = "";
-              $this->_state->description = "";
+              $this->_state = new TeamRow();
             }
 	 }
 
@@ -207,11 +200,11 @@ class Team
       {
         $row = false;
         if($team_id > MAX_OLD_TEAM_ID)
-          $row = $this->_db->query_first("SELECT stats_team.* FROM stats_team INNER JOIN new_team_id ON stats_team.team = new_team_id.new_id WHERE new_team_id.old_id = $team_id");
+          $row = $this->_db->query_first_as("SELECT stats_team.* FROM stats_team INNER JOIN new_team_id ON stats_team.team = new_team_id.new_id WHERE new_team_id.old_id = $team_id", TeamRow::class);
 
         if(!$row)
-          $row = $this->_db->query_first("SELECT * FROM stats_team WHERE team = $team_id");
-        $this->_state = $row;
+          $row = $this->_db->query_first_as("SELECT * FROM stats_team WHERE team = $team_id", TeamRow::class);
+        $this->_state = $row ?: new TeamRow(); // not found: an empty team with ID 0
 
         $this->_IDMismatch = ($this->get_id() != $team_id);
       }
@@ -266,20 +259,20 @@ class Team
                            $this->_state->logo,          #6
                            $this->_state->showmembers,   #7
                            $this->_state->showpassword,  #8
-                           (int)$this->_state->listmode  #9
+                           $this->_state->listmode  #9
                            );
            if($this->_state->team != 0)
            {
 		// For updates, we need two additional values.
 		array_push($params,
                            $this->_state->description,   #10
-                           (int)$this->_state->team      #11
+                           $this->_state->team      #11
 			   );
 	   }
 
-           $retVal = $this->_db->query_bound_first($sql, $params);
+           $retVal = $this->_db->query_bound_first_as($sql, $params, TeamRow::class);
 
-           if($retVal == FALSE)
+           if($retVal === false)
            {
              return "Error Saving Team Data";
            }
@@ -315,7 +308,7 @@ class Team
            // Setup the return value
            $retVal = "";
 
-           if($this->_authed != true && $this->get_id() > 0)
+           if(!$this->_authed && $this->get_id() > 0)
            {
              $retVal = "You must be authenticated to edit team information.";
              return $retVal;
@@ -323,29 +316,25 @@ class Team
 
            // Required Fields
            if($this->_state->password == '' ||
-              $this->_state->password == null ||
-              strlen($this->_state->password) != MAX_PASS_LEN)
+              strlen($this->_state->password ?? '') != MAX_PASS_LEN)
            {
              $retVal .= "Password must be " . MAX_PASS_LEN . " characters in length\n";
            }
 
            if($this->_state->name == '' ||
-              $this->_state->name == null ||
               strlen($this->_state->name) > 64)
            {
              $retVal .= "Team name is required and must be no longer than 64 characters.\n";
            }
 
            if($this->_state->contactname == '' ||
-              $this->_state->contactname == null ||
-              strlen($this->_state->contactname) > 64)
+              strlen($this->_state->contactname ?? '') > 64)
            {
              $retVal .= "Contact name is required and must be no longer than 64 characters.\n";
            }
 
            if($this->_state->contactemail == '' ||
-              $this->_state->contactemail == null ||
-              strlen($this->_state->contactemail) > 64)
+              strlen($this->_state->contactemail ?? '') > 64)
            {
              $retVal .= "Contact email is required and must be no longer than 64 characters.\n";
            }
@@ -354,7 +343,7 @@ class Team
            if($retVal == "")
            {
              $sql = 'SELECT * FROM stats_team WHERE team != $1 AND lower(name) = $2::char(64)';
-             $queryData = $this->_db->query_bound_first($sql, array((int) $this->_state->team, strtolower($this->_state->name)));
+             $queryData = $this->_db->query_bound_first($sql, array($this->_state->team, strtolower($this->_state->name)));
 
              if($queryData != FALSE)
              {
@@ -363,12 +352,12 @@ class Team
            }
 
            // Non-required fields
-           if(strlen($this->_state->url) > 128)
+           if(strlen($this->_state->url ?? '') > 128)
            {
              $retVal .= "URL must be no longer than 128 characters\n";
            }
 
-           if(strlen($this->_state->logo) > 128)
+           if(strlen($this->_state->logo ?? '') > 128)
            {
              $retVal .= "Logo URL must be no longer than 128 characters\n";
            }
@@ -382,8 +371,7 @@ class Team
 
            if($this->_state->showmembers == "PAS" &&
               ($this->_state->showpassword == '' ||
-               $this->_state->showpassword == null ||
-               strlen($this->_state->showpassword) > 16))
+               strlen($this->_state->showpassword ?? '') > 16))
            {
              $retVal .= "Member access password is required and must be no longer than 16 characters.\n";
            }
@@ -399,6 +387,17 @@ class Team
          function authorize()
          {
            $this->_authed = true;
+         }
+
+         /**
+          * This team's overall rank, from its current stats.
+          *
+          * @return int
+          */
+         private function overall_rank()
+         {
+           $rank = $this->get_current_stats()->get_stats_item('overall_rank');
+           return is_numeric($rank) ? (int)$rank : 0;
          }
 
          /**
@@ -419,7 +418,7 @@ class Team
            $sql .= "        AND listmode <= 9 ORDER BY overall_rank ASC ";
 
            $queryData = $this->_db->query_bound($sql, array(
-                                                                (int)$this->_stats->get_stats_item('overall_rank'),
+                                                                $this->overall_rank(),
                                                                 $this->_project->get_id()
                                                             ) );
 
@@ -456,7 +455,7 @@ class Team
            $sql .= "        AND listmode <= 9 ORDER BY overall_rank ASC ";
 
            $queryData = $this->_db->query_bound($sql, array(
-                                                                (int)$this->_stats->get_stats_item('overall_rank'),
+                                                                $this->overall_rank(),
                                                                 $this->_project->get_id()
                                                             ) );
 
@@ -628,10 +627,17 @@ class Team
           *
           * Used when loading lists and neighbors.
           *
-          * @param object $obj  a stats_team row, possibly joined with team_rank.
+          * @param \stdClass $obj  a stats_team row, possibly joined with team_rank.
           * @param TeamStats|null $stats  optional pre-loaded stats for this team.
           * @return void
           */
-         function explode($obj, $stats = null) { $this->_state =& $obj; $this->_stats =& $stats; }
+         function explode($obj, $stats = null)
+         {
+           $this->_state = new TeamRow();
+           foreach (get_object_vars($obj) as $col => $value) {
+             if (property_exists($this->_state, $col)) $this->_state->$col = $value;
+           }
+           $this->_stats =& $stats;
+         }
 }
 ?>

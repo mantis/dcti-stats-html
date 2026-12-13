@@ -13,7 +13,7 @@ class OGRStubspaceStats {
     var $_project;
     /** @var int|null unused */
     var $_stubspace_id;
-    /** @var object|null row from ogr_stubspace_stats */
+    /** @var OGRStubspaceStatsRow row from ogr_stubspace_stats (empty if none was loaded) */
     var $_state;
 
     /** @return int the project ID. */
@@ -37,43 +37,43 @@ class OGRStubspaceStats {
     /** @return int stubs completed. */
     function get_stubs_done()
     {
-      return $this->_state->stubs_done;
+      return (int)$this->_state->stubs_done;
     }
 
     /** @return int stubs verified. */
     function get_stubs_verified()
     {
-      return $this->_state->stubs_verified;
+      return (int)$this->_state->stubs_verified;
     }
 
     /** @return int change in stubs done since the previous day. */
     function get_stub_delta()
     {
-      return $this->_state->stub_delta;
+      return (int)$this->_state->stub_delta;
     }
 
     /** @return float average daily delta over 3 days. */
     function get_3day_avg_delta()
     {
-      return $this->_state->delta_3day_average;
+      return (float)($this->_state->delta_3day_average ?? 0);
     }
 
     /** @return float average daily delta over 7 days. */
     function get_7day_avg_delta()
     {
-      return $this->_state->delta_7day_average;
+      return (float)($this->_state->delta_7day_average ?? 0);
     }
 
     /** @return float average daily delta over 14 days. */
     function get_14day_avg_delta()
     {
-      return $this->_state->delta_14day_average;
+      return (float)($this->_state->delta_14day_average ?? 0);
     }
 
     /** @return float average daily delta over 30 days. */
     function get_30day_avg_delta()
     {
-      return $this->_state->delta_30day_average;
+      return (float)($this->_state->delta_30day_average ?? 0);
     }
 
     /**
@@ -88,6 +88,7 @@ class OGRStubspaceStats {
     {
         $this->_db =& $dbPtr;
         $this->_project =& $prjPtr;
+        $this->_state = new OGRStubspaceStatsRow();
         if($id > 0)
         {
             if($date > 0)
@@ -118,11 +119,11 @@ class OGRStubspaceStats {
         $qs .= " WHERE project_id = $1 AND stubspace_id = $2 ";
         $qs .= "   AND stats_date = $3; ";
 
-        $this->_state = $this->_db->query_bound_first($qs, array(
+        $this->_state = $this->_db->query_bound_first_as($qs, array(
 								$this->_project->get_id(),
 								$id,
 								$date
-							    ));
+							    ), OGRStubspaceStatsRow::class) ?: new OGRStubspaceStatsRow();
     }
 
     /**
@@ -141,10 +142,10 @@ class OGRStubspaceStats {
         $qs .= " WHERE project_id = $1 AND stubspace_id = $2 ";
         $qs .= " ORDER BY stats_date DESC LIMIT 1; ";
 
-        $this->_state = $this->_db->query_bound_first($qs, array(
+        $this->_state = $this->_db->query_bound_first_as($qs, array(
 								$this->_project->get_id(),
 								$id
-							    ));
+							    ), OGRStubspaceStatsRow::class) ?: new OGRStubspaceStatsRow();
     }
 
     /**
@@ -191,11 +192,11 @@ class OGRStubspaceStats {
     /**
      * Fills this object from a database row you already have, avoiding another query.
      *
-     * @param object $stats  an ogr_stubspace_stats row.
+     * @param \stdClass $stats  an ogr_stubspace_stats row.
      * @return void
      */
     function explode($stats)
     {
-      $this->_state =& $stats;
+      $this->_state = OGRStubspaceStatsRow::fromObject($stats);
     }
 }

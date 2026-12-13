@@ -25,7 +25,8 @@ class DB {
     /**
      * Constructor
      *
-     * @param string $conn_string  the pgsql connection string.
+     * @param string $conn_string the pgsql connection string.
+     * @throws Exception
      */
     function __construct($conn_string)
     {
@@ -37,6 +38,7 @@ class DB {
      * Connect to the database
      *
      * @return void
+     * @throws Exception
      * @access private
      */
     function _connect()
@@ -56,6 +58,7 @@ class DB {
      * The open connection (it is opened by the constructor, which throws if it cannot).
      *
      * @return \PgSql\Connection
+     * @throws Exception
      */
     function _link()
       {
@@ -68,8 +71,9 @@ class DB {
     /**
      * Makes $query_id the current result (if one is given) and returns it.
      *
-     * @param \PgSql\Result|int|null $query_id  a result, or -1 / null for the last query.
+     * @param \PgSql\Result|null $query_id a result
      * @return \PgSql\Result
+     * @throws Exception
      */
     function _result($query_id = null)
       {
@@ -103,7 +107,8 @@ class DB {
      * @return list<array{string, bool, float, int}> query array
      * @access public
      */
-    function get_queries() {
+    function get_queries(): array
+    {
         return $this->_queries_array;
     }
 
@@ -112,6 +117,7 @@ class DB {
      *
      * @param string $p_query Query string to execute
      * @return \PgSql\Result the result; a failure raises E_USER_ERROR, which halts
+     * @throws Exception
      * @access public
      */
     function query($p_query)
@@ -133,10 +139,11 @@ class DB {
      * @param string $p_query Query string to execute
      * @param list<mixed> $arr_parms Query Parameters
      * @return \PgSql\Result the result; a failure raises E_USER_ERROR, which halts
+     * @throws Exception
      * @access public
      */
-    function query_bound($p_query, $arr_parms)
-      {
+    function query_bound(string $p_query, array $arr_parms): \PgSql\Result
+    {
         $t0 = microtime(true);
         $result = @pg_query_params($this -> _link(), $p_query, $arr_parms);
         if($result === false) {
@@ -151,8 +158,9 @@ class DB {
     /**
      * Fetch result as an array
      *
-     * @param \PgSql\Result|int|null $query_id  the result to read, or -1 / null for the last query.
+     * @param null $query_id the result to read, or -1 / null for the last query.
      * @return array<int|string, mixed>|false false when there are no more rows.
+     * @throws Exception
      */
     function fetch_array($query_id = null)
       {
@@ -162,8 +170,9 @@ class DB {
     /**
      * Fetch result as an object
      *
-     * @param \PgSql\Result|int|null $query_id  the result to read, or -1 / null for the last query.
-     * @return \stdClass|false false when there are no more rows.
+     * @param int $query_id the result to read, or -1 / null for the last query.
+     * @return stdClass|false false when there are no more rows.
+     * @throws Exception
      */
     function fetch_object($query_id = -1)
       {
@@ -200,8 +209,9 @@ class DB {
      * free result and releases the memory belonging to a previous
      * query (although PHP should do this automagically)
      *
-     * @param \PgSql\Result|int|null $query_id  the result to free, or -1 / null for the last query.
+     * @param int $query_id the result to free, or -1 / null for the last query.
      * @return bool
+     * @throws Exception
      */
     function free_result($query_id = -1)
       {
@@ -310,9 +320,10 @@ class DB {
     /**
      * If you want to move around (generally don't use).
      *
-     * @param int $pos  the row to move to.
-     * @param \PgSql\Result|int|null $query_id  the result, or -1 / null for the last query.
+     * @param int $pos the row to move to.
+     * @param int $query_id the result, or -1 / null for the last query.
      * @return bool
+     * @throws Exception
      */
     function data_seek($pos = 1, $query_id = -1)
       {
@@ -324,11 +335,12 @@ class DB {
     /**
      * if you want the num rows returned
      *
-     * @param \PgSql\Result|int|null $query_id  the result, or -1 / null for the last query.
+     * @param int $query_id the result, or -1 / null for the last query.
      * @return int
+     * @throws Exception
      */
-    function num_rows($query_id = -1)
-      {
+    function num_rows($query_id = -1): int
+    {
         // returns number of rows in query
         return pg_num_rows($this -> _result($query_id));
       }
@@ -337,9 +349,10 @@ class DB {
      * close the database connection.
      *
      * @return bool
+     * @throws Exception
      */
-    function close()
-      {
+    function close(): bool
+    {
         return pg_close($this -> _link());
       }
 
@@ -348,7 +361,7 @@ class DB {
      * @param int $integer
      * @return int
      */
-    function prepare_int($integer)
+    function prepare_int($integer): int
     {
         return $integer;
     }
@@ -357,11 +370,9 @@ class DB {
      * @param string $string
      * @return string
      */
-    function prepare_string($string)
+    function prepare_string($string): string
     {
         return $string;
     }
 
 }
-
-?>

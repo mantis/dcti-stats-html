@@ -17,14 +17,25 @@
 //
 
 
-// This is the only function that is meant to be publicly callable.
-function markup_to_html($markup) {
+/**
+ * Translates UBB-style markup into HTML that is safe to display. This is the only function meant to be called.
+ *
+ * @param string $markup  the stored markup text.
+ * @return string the HTML.
+ */
+function markup_to_html(string $markup): string {
   $marr = preg_split('/(\[.*?\])/', $markup, -1, PREG_SPLIT_DELIM_CAPTURE);
+  if ($marr === false) return htmlspecialchars($markup, ENT_NOQUOTES);
   return join('', array_map('private_markup_walker', $marr));
 }
 
-// Internal helper function.
-function private_markupurl_safety($url) {
+/**
+ * Returns $url if it is an http(s) or mailto link that looks safe to put in an attribute, else ''.
+ *
+ * @param string $url
+ * @return string
+ */
+function private_markupurl_safety(string $url): string {
   if (strlen($url) > 128) return '';
   $newurl = urldecode($url);
   if (!preg_match('/^(https?:\/\/|mailto:)/i', $newurl)) return '';
@@ -35,8 +46,13 @@ function private_markupurl_safety($url) {
   return $url;
 }
 
-// Internal helper function.
-function private_markup_walker($element) {
+/**
+ * Converts one piece of the split markup: a known tag becomes HTML, anything else is escaped.
+ *
+ * @param string $element
+ * @return string
+ */
+function private_markup_walker(string $element): string {
   if (strcasecmp($element, '[B]') == 0) return '<b>';
   elseif (strcasecmp($element, '[/B]') == 0) return '</b>';
   elseif (strcasecmp($element, '[I]') == 0) return '<i>';

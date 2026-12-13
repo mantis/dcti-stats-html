@@ -13,7 +13,7 @@ class Participant {
     var $_db;
     /** @var Project the current project */
     var $_project;
-    /** @var object|null row from stats_participant */
+    /** @var ParticipantRow row from stats_participant (empty if none was loaded) */
     var $_state;
     /** @var Participant[]|string[]|null friends: objects once loaded, ids after set_friends() */
     var $_friends;
@@ -33,13 +33,10 @@ class Participant {
     {
         $qs  = 'SELECT team_id, last_date FROM team_joins' .
           ' WHERE id = $1 ORDER BY join_date DESC LIMIT 1;';
-        $res = $this->_db->query_bound_first($qs, array((int)$this->_state->id) );
-        if($res == FALSE)
-            return 0;
-        else if(is_null($res->last_date))
+        $res = $this->_db->query_bound_first_as($qs, array($this->_state->id), TeamJoinRow::class);
+        if($res !== false && $res->last_date === null)
             return $res->team_id;
-        else
-            return 0;
+        return 0;
     }
 
     /**
@@ -61,11 +58,8 @@ class Participant {
             return false;
 
         $qs = 'SELECT p_teamjoin($1, $2);';
-        $res = $this->_db->query_bound($qs, array( (int)$this->get_id(), (int)$team_id ) );
-        if($res == FALSE)
-            return false;
-        else
-            return true;
+        $this->_db->query_bound($qs, array( (int)$this->get_id(), (int)$team_id ) );
+        return true;
     }
 
     /**
@@ -91,7 +85,7 @@ class Participant {
      * @param string $value  the new email address.
      * @return void
      */
-    function set_email($value)
+    function set_email(string $value)
     {
         $this -> _state -> email = stripslashes($value);
     }
@@ -101,7 +95,7 @@ class Participant {
      *
      * @return string
      */
-    function get_password()
+    function get_password(): string
     {
         return $this -> _state -> password;
     }
@@ -112,7 +106,7 @@ class Participant {
      * @param string $value  the new password.
      * @return void
      */
-    function set_password($value)
+    function set_password($value): void
     {
         $this -> _state -> password = stripslashes($value);
     }
@@ -125,7 +119,7 @@ class Participant {
      * @param string $pass  the password to check (truncated to MAX_PASS_LEN).
      * @return bool true if the password is correct and login is allowed.
      */
-    function check_password($pass)
+    function check_password($pass): bool
     {
         $pass = substr($pass,0,MAX_PASS_LEN);
 
@@ -172,7 +166,7 @@ class Participant {
      *
      * @return int
      */
-    function get_list_mode()
+    function get_list_mode(): int
     {
         return $this -> _state -> listmode;
     }
@@ -183,7 +177,7 @@ class Participant {
      * @param int $value  the new list mode.
      * @return void
      */
-    function set_list_mode($value)
+    function set_list_mode($value): void
     {
         $this -> _state -> listmode = $this->_db->prepare_int($value);
     }
@@ -203,7 +197,7 @@ class Participant {
      * @param int $value  the non-profit ID.
      * @return void
      */
-    function set_non_profit($value)
+    function set_non_profit($value): void
     {
         $this -> _state -> nonprofit = $this->_db->prepare_int($value);
     }
@@ -216,7 +210,7 @@ class Participant {
      */
     function get_retire_to()
     {
-        return $this -> _state -> retire_to;
+        return $this -> _state -> retire_to ?? 0;
     }
 
     /**
@@ -227,7 +221,7 @@ class Participant {
      */
     function retire($value)
     {
-	if ($this->_authed != true)
+	if (!$this->_authed)
             return false;
 	if (!is_numeric($value))
 	    return false;
@@ -235,12 +229,8 @@ class Participant {
 	    return false;
         if ( $this ->_state->id > 0 ) {
             $qs = 'select p_retire($1, $2)';
-	    $res = $this->_db->query_bound($qs, array( (int)$this->_state->id, (int)$value ));
-            if($res == FALSE) {
-		return false;
-            } else {
-                return true;
-            }
+	    $this->_db->query_bound($qs, array( $this->_state->id, (int)$value ));
+            return true;
         } else {
             return false;
         }
@@ -252,7 +242,8 @@ class Participant {
      * Loaded on demand, then cached.
      *
      * @param int $index  which friend to return, or -1 for all.
-     * @return Participant[]|Participant|null all friends, one friend, or null if $index is out of range.
+     * @return Participant[]|string[]|Participant|string|null all friends, one friend, or null if $index is out of range;
+     *         IDs (strings) instead of objects after set_friends().
      */
     function get_friends($index = -1)
     {
@@ -298,19 +289,15 @@ class Participant {
 
         // This routine saves current friend data to the database
         $qs = 'DELETE FROM stats_participant_friend WHERE id = $1;';
-        $res = $this->_db->query_bound($qs, array( (int)$this->_state->id ));
-        if($res == FALSE)
-            return false;
+        $this->_db->query_bound($qs, array( $this->_state->id ));
 
         foreach($this->_friends as $friend)
         {
-            $friend = (int) $friend;
+            $friend = is_string($friend) ? (int) $friend : 0;
             if($friend > 0)
             {
                 $qs  = 'INSERT INTO stats_participant_friend (id, friend) VALUES ($1, $2)';
-                $res = $this->_db->query_bound($qs, array( (int)$this->_state->id, (int)$friend ));
-                if($res == FALSE)
-                    return false;
+                $this->_db->query_bound($qs, array( $this->_state->id, $friend ));
            }
         }
         return true;
@@ -402,9 +389,9 @@ class Participant {
         $qs .= '              ) a';
         $qs .= '        ORDER BY overall_rank ASC, work_total ASC';
 
-        $queryData = $this->_db->query_bound($qs, array( (int)$baserank, 
+        $queryData = $this->_db->query_bound($qs, array( is_numeric($baserank) ? (int)$baserank : 0, 
                                                          (int)$this->_project->get_id(),
-                                                         (int)$this->_state->id
+                                                         $this->_state->id
                                                      ));
         $total = $this->_db->num_rows($queryData);
         $result =& $this->_db->fetch_paged_result($queryData);
@@ -472,7 +459,7 @@ class Participant {
      */
     function get_dem_gender()
     {
-        return $this -> _state -> dem_gender;
+        return $this -> _state -> dem_gender ?? '';
     }
 
     /**
@@ -514,7 +501,7 @@ class Participant {
      */
     function get_dem_country()
     {
-        return $this -> _state -> dem_country;
+        return $this -> _state -> dem_country ?? '';
     }
     /**
      * Sets the country (saved by save()).
@@ -645,6 +632,7 @@ class Participant {
     {
         $this -> _db = $dbPtr;
         $this -> _project = $prjPtr;
+        $this -> _state = new ParticipantRow();
 
         if(is_numeric($id))
         {
@@ -677,7 +665,7 @@ class Participant {
             $qs = 'SELECT * FROM stats_participant WHERE id = $1';
         else
             $qs = 'SELECT * FROM stats_participant WHERE id = $1 AND listmode < 10';
-        $this -> _state = $this -> _db -> query_bound_first ($qs, array( $id ));
+        $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $id ), ParticipantRow::class) ?: new ParticipantRow();
     }
 
     /**
@@ -693,7 +681,7 @@ class Participant {
             $qs = 'SELECT * FROM stats_participant WHERE lower(email) = lower($1)';
         else
             $qs = 'SELECT * FROM stats_participant WHERE lower(email) = lower($1) AND listmode < 10';
-        $this -> _state = $this -> _db -> query_bound_first ($qs, array( $email ));
+        $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $email ), ParticipantRow::class) ?: new ParticipantRow();
     }
 
     /**
@@ -715,9 +703,7 @@ class Participant {
             return $chkResult;
 
         $qs = 'BEGIN;';
-        $res = $this->_db->query($qs);
-        if($res == FALSE)
-            return "Error starting transaction for save\n";
+        $this->_db->query($qs);
 
         $qs  = 'UPDATE stats_participant ' .
           '          SET password = $1, ' .
@@ -734,25 +720,23 @@ class Participant {
           '              WHERE id = $12;';
 
         $params = array( $this->_state->password,
-                         (int)$this->_state->listmode,
-                         (int)$this->_state->dem_yob,
-                         (int)$this->_state->dem_heard,
-                         (int)$this->_state->dem_motivation,
-                         (trim($this->_state->dem_gender) == "" ? NULL : $this->_state->dem_gender),
-                         (trim($this->_state->dem_country) == "" ? NULL : $this->_state->dem_country),
+                         $this->_state->listmode,
+                         $this->_state->dem_yob,
+                         $this->_state->dem_heard,
+                         $this->_state->dem_motivation,
+                         (trim($this->_state->dem_gender ?? '') == "" ? NULL : $this->_state->dem_gender),
+                         (trim($this->_state->dem_country ?? '') == "" ? NULL : $this->_state->dem_country),
                          $this->_state->contact_name,
                          $this->_state->contact_phone,
                          $this->_state->motto,
                          $this->_state->nonprofit,
-                         (int)$this->_state->id
+                         $this->_state->id
                          );
-        $res = $this->_db->query_bound($qs, $params);
-        if($res == FALSE)
-            $chkResult = "Error Updating Participant Record.$qs\n";
+        $this->_db->query_bound($qs, $params);
 
         $qs = 'SELECT * FROM stats_participant WHERE id = $1;';
-        $res = $this->_db->query_bound_first($qs, array( (int)$this->_state->id ));
-        if($res == FALSE)
+        $res = $this->_db->query_bound_first_as($qs, array( $this->_state->id ), ParticipantRow::class);
+        if($res === false)
             $chkResult = "Error retrieving updated participant record.\n";
         else
         $this->_state = $res;
@@ -768,13 +752,9 @@ class Participant {
 
         if($chkResult != "")
         {
-            $res = $this->_db->query("ROLLBACK;");
-            if($res == FALSE)
-                $chkResult .= "Error rolling back transaction.\n";
+            $this->_db->query("ROLLBACK;");
         } else {
-            $res = $this->_db->query("COMMIT;");
-            if($res == FALSE)
-                $chkResult = "Error committing transaction.\n";
+            $this->_db->query("COMMIT;");
         }
 
         return $chkResult;
@@ -799,10 +779,9 @@ class Participant {
             $strResult .= "Contact Name must be no more than 50 characters.\n";
         if($this->_state->dem_gender != "M" &&
            $this->_state->dem_gender != "F" &&
-           trim($this->_state->dem_gender) != "" &&
-           !is_null($this->_state->dem_gender))
+           trim($this->_state->dem_gender ?? '') != "")
             $strResult .= "Invalid gender specification(".$this->_state->dem_gender.").\n";
-        if(strlen($this->_state->dem_country) != 2 && $this->_state->dem_country != "")
+        if(strlen($this->_state->dem_country ?? '') != 2 && $this->_state->dem_country != "")
             $strResult .= "Invalid country selected.\n";
         if(strlen($this->_state->contact_phone) > 20)
             $strResult .= "Contact Phone must be no more than 20 characters.\n";
@@ -810,17 +789,6 @@ class Participant {
             $strResult .= "Motto must be no more than 255 characters.\n";
 
         return $strResult;
-    }
-
-    /**
-     * Would delete this participant from the database.
-     *
-     * @todo not implemented: does nothing.
-     * @return void
-     */
-    function delete()
-    {
-
     }
 
     /**
@@ -954,7 +922,7 @@ class Participant {
      * @param string $sstr  the search text.
      * @param int $limit  the maximum number of results.
      * @param DB $db  the database to read from.
-     * @return object[] rows with id, email (lower-cased), listmode, contact_name and display_name.
+     * @return ParticipantRow[] rows with id, email (lower-cased), listmode, contact_name and display_name.
      */
     public static function &get_search_list_no_stats($sstr, $limit, &$db)
     {
@@ -972,11 +940,12 @@ class Participant {
 	$retVal = [];
         while($obj = $db->fetch_object($queryData))
         {
-            $obj -> display_name = self::get_display_name_internal($obj -> id,
-                                                                   $obj -> email,
-                                                                   $obj -> contact_name,
-                                                                   $obj -> listmode);
-            $retVal[] = $obj;
+            $row = ParticipantRow::fromObject($obj);
+            $row -> display_name = self::get_display_name_internal($row -> id,
+                                                                   $row -> email,
+                                                                   $row -> contact_name,
+                                                                   $row -> listmode);
+            $retVal[] = $row;
         }
 
         return $retVal;
@@ -988,7 +957,7 @@ class Participant {
      * @param string $sstr  the search text.
      * @param int $limit  the maximum number of results.
      * @param DB $db  the database to read from.
-     * @return object[] rows with id and email (lower-cased).
+     * @return ParticipantRow[] rows with id and email (lower-cased).
      */
     public static function &get_search_list_no_stats_all($sstr, $limit, &$db)
     {
@@ -1001,11 +970,10 @@ class Participant {
                 LIMIT $2';
         // Actually run the query...
         $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$limit ));
-        $total = $db->num_rows($queryData);
 	$retVal = [];
-        for($i = 0; $i < $total; $i++)
+        while($obj = $db->fetch_object($queryData))
         {
-            $retVal[] = $db->fetch_object($queryData);
+            $retVal[] = ParticipantRow::fromObject($obj);
         }
 
         return $retVal;
@@ -1076,13 +1044,13 @@ class Participant {
      *
      * Used when loading lists, friends and neighbors.
      *
-     * @param object $obj  a stats_participant row, possibly joined with rank data.
+     * @param \stdClass $obj  a stats_participant row, possibly joined with rank data.
      * @param ParticipantStats|null $stats  optional pre-loaded stats for this participant.
      * @return void
      */
     function explode($obj, $stats = null)
     {
-        $this->_state =& $obj;
+        $this->_state = ParticipantRow::fromObject($obj);
         $this->_stats =& $stats;
     }
 }

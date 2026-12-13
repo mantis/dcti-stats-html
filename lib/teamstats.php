@@ -61,7 +61,7 @@ class TeamStats
      * @param string $name  the column name.
      * @return mixed
      */
-    function get_stats_item($name)
+    function get_stats_item(string $name): mixed
     {
         return $this->_state->{$name};
     }
@@ -80,4 +80,4 @@ class TeamStats
     }
 
 }
-?>
+

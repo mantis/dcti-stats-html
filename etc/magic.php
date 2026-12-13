@@ -1,5 +1,5 @@
 <?php
-// Shared by psecure.inc (participants) and tmsecure.inc (teams): "magic link" signing and the login form.
+// Shared by psecure.php (participants) and tmsecure.php (teams): "magic link" signing and the login form.
 //
 // A link carries a token "<id>.<expiry>.<hmac>" in ?t=. The HMAC covers the id, the expiry and a
 // per-kind email string, so changing the email invalidates every outstanding link. Nothing is stored
@@ -68,9 +68,7 @@ function magic_mail($to, $token)
  */
 function render_login_form($message = '', $is_error = true, $hint = "We'll email you a link that logs you in. No password needed.")
 {
-	// header.inc/footer.inc are included from function scope, so import the globals they read.
-	global $title, $debug, $gdb, $log_timing, $gproj, $project_id, $project_filter, $myname, $lastupdate, $other, $source;
-	$title = 'Log In Required';
+	App::get()->title = 'Log In Required';
 
 	$field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 	$label_cls = "block text-sm font-medium text-slate-700 mb-1";

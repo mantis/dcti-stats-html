@@ -7,6 +7,7 @@
  * @version 1.0
  */
 class ErrorHandler {
+    /** @var array<string, string> */
     var $error_types = array(
         'WARNING' => 'STATS WARNING',
         'NOTICE' => 'STATS NOTICE',
@@ -14,8 +15,11 @@ class ErrorHandler {
         'DEBUG' => 'DEBUG',
     );
 
+    /** @var bool */
     var $verbose = false;
+    /** @var string|null */
     var $proceed_url = null;
+    /** @var bool */
     var $_previous_errors = false;
 
     /**
@@ -36,7 +40,7 @@ class ErrorHandler {
      * @param string $errstr - the error message.
      * @param string $errfile - the file in which the error occurred.
      * @param int $errline - the line number in which the error occurred.
-     * @param array|null $errcontext - the context in which the error occurred (array).
+     * @param array<string, mixed>|null $errcontext - the context in which the error occurred (array).
      * @return bool false for suppressed errors (falls through to PHP's handler), true otherwise.
      */
     function error_handler($errno, $errstr, $errfile, $errline, $errcontext = null) {
@@ -55,7 +59,6 @@ class ErrorHandler {
                 break;
             case E_USER_ERROR:
                 $this->halt_error($this->error_types['ERROR'], $errstr, $errfile, $errline, $errcontext);
-                break;
             case E_USER_WARNING:
                 $this->inline_error($this->error_types['WARNING'], $errstr, $errfile, $errline, $errcontext);
                 break;
@@ -65,7 +68,6 @@ class ErrorHandler {
                 break;
             case E_RECOVERABLE_ERROR:
                 $this->halt_error($this->error_types['ERROR'], $errstr, $errfile, $errline, $errcontext);
-                break;
             default: # E_DEPRECATED, E_USER_DEPRECATED, ...
                 $this->inline_error($this->error_types['NOTICE'], $errstr, $errfile, $errline, $errcontext);
                 break;
@@ -82,7 +84,8 @@ class ErrorHandler {
      * @param string $errstr - the error message.
      * @param string $errfile - the file in which the error occurred.
      * @param int $errline - the line number in which the error occurred.
-     * @param array|null $errcontext - the context in which the error occurred (array).
+     * @param array<string, mixed>|null $errcontext - the context in which the error occurred (array).
+     * @return void
      */
     function inline_error($errtype, $errstr, $errfile, $errline, $errcontext = null) {
         global $debug;
@@ -100,7 +103,8 @@ class ErrorHandler {
      * @param string $errstr - the error message.
      * @param string $errfile - the file in which the error occurred.
      * @param int $errline - the line number in which the error occurred.
-     * @param array|null $errcontext - the context in which the error occurred (array).
+     * @param array<string, mixed>|null $errcontext - the context in which the error occurred (array).
+     * @return never
      */
     function halt_error($errtype, $errstr, $errfile, $errline, $errcontext = null) {
         global $debug;
@@ -167,7 +171,8 @@ class ErrorHandler {
     /**
      * Prints the context contained in the variable.
      *
-     * @param array|null $errcontext - an array containing a context, or a normal variable.
+     * @param array<string, mixed>|null $errcontext - an array containing a context, or a normal variable.
+     * @return void
      */
     function print_context($errcontext) {
         if ($errcontext == null) return;
@@ -199,12 +204,9 @@ class ErrorHandler {
      * Prints a stack trace to the current point in the code.
      *
      * @param int $unshift - the amount of frames to unshift from the stack trace.
+     * @return void
      */
     function print_stack_trace($unshift = 1) {
-        if (!is_int($unshift)) {
-            $unshift = 1;
-        }
-
         $stack = debug_backtrace();
 
         while ($unshift-- > 0) {

@@ -15,20 +15,20 @@ class Project {
     var $_db;
     /** @var int the project ID (read only) */
     var $_id;
-    /** @var object|null row from projects, or null for the "no project" (id 0) object */
+    /** @var ProjectRow|null row from projects, or null for the "no project" (id 0) object */
     var $_state;
     /** @var string */
-    var $_name;
+    var $_name = '';
     /** @var string */
-    var $_type;
+    var $_type = '';
     /** @var float */
-    var $_totalunits;
+    var $_totalunits = 0.0;
     /** @var float */
-    var $_scale;
+    var $_scale = 0.0;
     /** @var string */
-    var $_scaled_unit_name;
+    var $_scaled_unit_name = '';
     /** @var string */
-    var $_unscaled_unit_name;
+    var $_unscaled_unit_name = '';
     /** @var ProjectStats|null loaded on demand by get_current_stats() */
     var $_stats;
 
@@ -40,7 +40,7 @@ class Project {
     /** @return string */
     function get_name()
     {
-      return $this->_state->name;
+      return $this->_name;
     }
 
     /** @return float */
@@ -51,7 +51,7 @@ class Project {
     /** @return string|int */
     function get_prize()
     {
-        return $this -> _state -> prize ?? 0; // no state for the "no project" (id 0) object used by team pages
+        return $this -> _state->prize ?? 0; // no state for the "no project" (id 0) object used by team pages
     }
 
     /** @return string */
@@ -67,7 +67,7 @@ class Project {
     }
 
     /** @return float */
-    function get_scale()
+    function get_scale(): float
     {
         return $this -> _scale;
     }
@@ -104,14 +104,14 @@ class Project {
     function load($id)
     {
         $qs = "SELECT * FROM projects WHERE project_id = " . $this->_db->prepare_int($id);
-        $prj_info = $this -> _db -> query_first($qs);
-        if($prj_info == FALSE)
+        $prj_info = $this -> _db -> query_first_as($qs, ProjectRow::class);
+        if($prj_info === false)
             return false;
 
         $this -> _name = $prj_info -> name;
         $this -> _type = $prj_info -> project_type;
         $this -> _totalunits = (float)$prj_info -> work_unit_qty;
-        $this -> _scale = (float)$prj_info -> work_unit_disp_multiplier / $prj_info -> work_unit_disp_divisor;
+        $this -> _scale = (float)$prj_info -> work_unit_disp_multiplier / (float)$prj_info -> work_unit_disp_divisor;
         $this -> _scaled_unit_name = $prj_info -> scaled_work_unit_name;
         $this -> _unscaled_unit_name = $prj_info -> unscaled_work_unit_name;
         $this -> _state = $prj_info ;
