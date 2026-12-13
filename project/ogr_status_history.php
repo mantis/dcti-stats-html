@@ -8,7 +8,9 @@
 // ************ Setup any USE statements and initialize variables
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
 include "../etc/markup.php";
 
 function print_usage_message($error, $addHeader = false)

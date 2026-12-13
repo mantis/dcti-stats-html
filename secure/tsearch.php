@@ -4,12 +4,16 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$id = $app->id;
+$st = $app->st;
 
 $st = isset($_GET['st']) ? trim($_GET['st']) : '';
-$title = "Team Search: [".safe_display($st)."]";
+$app->title = "Team Search: [".safe_display($st)."]";
 
-$lastupdate = last_update('t');
+$app->lastupdate = $app->last_update('t');
 
 if (!is_numeric($st) && strlen($st) < 3) {
   include "etc/header.inc";

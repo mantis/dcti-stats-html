@@ -1,16 +1,21 @@
 <?php
 //
-// psecure.inc logs the user in from an emailed link (?t=) and sets $gpart, $id and $token.
+// participant_login() (etc/psecure.php) logs the user in from an emailed link (?t=).
 // Input may come from the url, http headers, or a client cookie
 
 include "../etc/global.php";
-include "../etc/project.inc";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$id = $app->id;
 
-include "../etc/psecure.inc";
+require_once __DIR__ . "/../etc/psecure.php";
+$gpart = participant_login();
+$id = $gpart->get_id();
 
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
 $saved = false;
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $readonly_pedit == 0) {
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $app->readonly_pedit == 0) {
   $listas = (int) $_POST['listas'];
   if ($gpart->get_list_mode() <= 2 && $listas <= 2)
     $gpart->set_list_mode($listas);
@@ -32,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $readonl
   $saved = true;
 }
 
-$title = 'Participant Edit';
+$app->title = 'Participant Edit';
 $nonprofit = 0+$gpart->get_non_profit();
 
 $team = $gpart -> get_team_id();
@@ -198,14 +203,14 @@ switch ($gpart->get_dem_motivation()) {
 }
 
 include "../templates/header.php";
-display_last_update();
+$app->display_last_update();
 
 ?>
   <div class="mx-auto max-w-2xl">
     <h1 class="phead mb-1">Participant Configuration</h1>
     <p class="mb-6 text-center text-sm text-slate-600"><?=safe_display($gpart->get_email())?></p>
 
-<?php if ($readonly_pedit != 0) { ?>
+<?php if ($app->readonly_pedit != 0) { ?>
     <div class="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
       <strong>Read-only.</strong> The server is currently undergoing maintenance. As a result, you cannot currently edit your details. Sorry for any inconvenience.
     </div>
@@ -218,7 +223,7 @@ display_last_update();
 <?php } ?>
     <form action="pedit.php" method="post" class="space-y-6">
       <input name="id" type="hidden" value="<?=safe_display($gpart->get_id())?>">
-      <input name="t" type="hidden" value="<?=safe_display($token)?>">
+      <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="project_id" type="hidden" value="<?=$gproj->get_id()?>">
 
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -230,7 +235,7 @@ display_last_update();
             <p class="mt-1 text-xs text-slate-500">
               To join a team, visit that team's stats summary page.
 <?php if ($team != 0) { ?>
-              If you do not wish to be on a team, click <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="pjointeam.php?team=0&amp;t=<?=urlencode($token)?>">here</a>.
+              If you do not wish to be on a team, click <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="pjointeam.php?team=0&amp;t=<?=urlencode($app->token)?>">here</a>.
 <?php } ?>
             </p>
           </div>
@@ -347,8 +352,8 @@ display_last_update();
 
     <div class="mx-auto mt-10 max-w-lg text-center text-sm text-slate-600">
       <p>If this address is no longer current/valid, you may &ldquo;retire&rdquo; its blocks into another email address. Before you can do this, you should update all of your clients to your new email address and wait for that new address to appear in the stats database.</p>
-<?php if ($readonly_pretire == 0) { ?>
-      <p class="mt-2"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="pretire.php?t=<?=urlencode($token)?>">Retire this email address permanently</a></p>
+<?php if ($app->readonly_pretire == 0) { ?>
+      <p class="mt-2"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="pretire.php?t=<?=urlencode($app->token)?>">Retire this email address permanently</a></p>
 <?php } else { ?>
       <p class="mt-2 text-slate-400">Retiring is temporarily unavailable.</p>
 <?php } ?>

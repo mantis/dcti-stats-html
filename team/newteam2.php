@@ -1,14 +1,14 @@
 <?php
- $title = "New Team Creation - Information";
 
  include "../etc/global.php";
  
- include "../etc/project.php";
+ $app = App::boot();
+ $app->title = "New Team Creation - Information";
  unset($proj_name);
 
- $lastupdate = last_update('t');
- if ($readonly_tmedit != 0) {
-     $title = "Team Creation Disabled";
+ $app->lastupdate = $app->last_update('t');
+ if ($app->readonly_tmedit != 0) {
+     $app->title = "Team Creation Disabled";
      include "../templates/header.php";
      include "../templates/readonly.php";
      include "../templates/footer.php";

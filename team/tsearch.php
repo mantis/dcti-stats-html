@@ -7,9 +7,14 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$id = $app->id;
+$st = $app->st;
 
-$title = "Team Search: [".safe_display($st)."]";
+$app->title = "Team Search: [".safe_display($st)."]";
 
 if (is_numeric($st)) {
   $team = new Team($gdb, $gproj, (int)$st);
@@ -27,7 +32,7 @@ if($rows == 1) {
   exit;
 }
 
-$lastupdate = last_update('t');
+$app->lastupdate = $app->last_update('t');
 
 include "../templates/header.php";
 

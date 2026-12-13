@@ -1,7 +1,8 @@
 <?php
-$title = "Server Info";
 include "../etc/global.php";
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$app->title = "Server Info";
 include "etc/header.inc";
 
 $apache = function_exists('apache_get_version') ? apache_get_version() : $_SERVER['SERVER_SOFTWARE'];

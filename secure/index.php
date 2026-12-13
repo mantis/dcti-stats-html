@@ -1,7 +1,8 @@
 <?php
-$title = "Home";
 include "../etc/global.php";
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$app->title = "Home";
 
 
 // Latest stats run per project (same source as the public "data reflects..." banner).
@@ -15,8 +16,8 @@ for ($i = 0, $n = $gdb->num_rows($res); $i < $n; $i++) {
 
 // Split into [heading => project ids]; only active projects get the stale flag.
 $groups = array('Active projects' => array(), 'Completed projects' => array());
-foreach ($stats_project_list as $pid => $label) {
-  $groups[stats_project_is_completed($pid) ? 'Completed projects' : 'Active projects'][$pid] = $label;
+foreach (App::project_options() as $pid => $label) {
+  $groups[App::is_completed($pid) ? 'Completed projects' : 'Active projects'][$pid] = $label;
 }
 
 include "etc/header.inc";
@@ -26,7 +27,7 @@ include "etc/header.inc";
   <p class="mt-4 text-lg text-slate-700">
     Welcome to stats-slash-secure! Select from the menu on the left!
   </p>
-<?php if ($GLOBALS['readonly_secure'] != 0) { ?>
+<?php if ($app->readonly_secure != 0) { ?>
   <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800">
     <div class="font-semibold">Read only</div>
     <p class="mt-1 text-sm">The site is currently read-only. As a result no changes are possible at the moment.</p>

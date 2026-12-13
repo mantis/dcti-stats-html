@@ -5,13 +5,17 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$tm = $app->team_id;
 include "../etc/markup.php";
 
 // Query server
 $team = new Team($gdb, $gproj, $tm);
 if($team->get_id() == 0) {
-	$title = "Team Summary";
+	$app->title = "Team Summary";
 	include "../templates/header.php";
 	echo '<p class="text-center text-slate-600">That team is not known.</p>';
 	include "../templates/footer.php";
@@ -21,8 +25,8 @@ if($team->get_id() == 0) {
 // Set the current $tm to be the retrieved team_id (to support team renumbering)
 $tm = $team->get_id();
 
-$title = "Team #$tm Summary";
-$lastupdate = last_update('t');
+$app->title = "Team #$tm Summary";
+$app->lastupdate = $app->last_update('t');
 include "../templates/header.php";
 
 $stats = $team->get_current_stats();
@@ -91,32 +95,6 @@ if (private_markupurl_safety($team->get_logo()) != "") {
 <?php } ?>
     </tr>
     <?php }?>
-    <!-- tr>
-      <td align="left" class="phead2"><?= $proj_unscaled_unit_name ?>:</td>
-      <td align="right"><?= number_style_convert($par->WORK_TOTAL) ?></td>
-<?php if ($par->WORK_TODAY > 0) { ?>
-      <td align="right"><?= number_style_convert($par->WORK_TODAY) ?></td>
-<?php } ?>
-    </tr>
-    <?php if ($par->Days_Working > 0) { ?>
-    <tr>
-      <td align="left" class="phead2"><?= $proj_unscaled_unit_name ?>/sec:</td>
-      <td align="right"><?= number_style_convert($par->WORK_TOTAL / (86400 * $par->Days_Working)) ?></td>
-<?php if ($par->WORK_TODAY > 0) { ?>
-      <td align="right"><?= number_style_convert($par->WORK_TODAY / 86400) ?></td>
-<?php } ?>
-    </tr>
-    <?php }?>
-    <?php if($par->MEMBERS_OVERALL > 0) {?>
-    <tr>
-      <td align="left" class="phead2"><?= $proj_unscaled_unit_name ?>/member:</td>
-      <td align="right"><?= number_style_convert($par->WORK_TOTAL / $par->MEMBERS_OVERALL) ?></td>
-<?php if ($par->WORK_TODAY > 0) { ?>
-      <td align="right"><?= number_style_convert($par->WORK_TODAY / $par->MEMBERS_TODAY) ?></td>
-<?php } ?>
-    </tr>
-    <?php }?>
-    -->
     <tr>
       <td class="phead2 py-1.5 px-3 text-left">Time Working:</td>
       <td class="py-1.5 px-3 text-right tabular-nums" colspan="<?= ($stats->get_stats_item('work_today') > 0) ? 3 : 2 ?>"><?= number_style_convert($stats->get_stats_item('days_working')) ?> days</td>

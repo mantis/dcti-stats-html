@@ -2,11 +2,14 @@
   # vi: ts=2 sw=2 tw=120 syntax=php
   # $Id: pc_index.php,v 1.51 2009/02/27 03:45:10 thejet Exp $
 
-  $title = "Overall Project Stats";
 
   include "etc/global.php";
   
-  include "etc/project.inc";
+  $app = App::boot();
+  $gdb = $app->db;
+  $gproj = $app->project;
+  $project_id = $app->project_id;
+  $app->title = "Overall Project Stats";
 
   ####
   # Daily summary
@@ -25,9 +28,9 @@
 
 
   // Date of the data in this page, in the site's dd-Mon-YYYY format.
-  $lastupdate = date('d-M-Y', strtotime($gprojstats->get_stats_item('date')));
+  $app->lastupdate = date('d-M-Y', strtotime($gprojstats->get_stats_item('date')));
   // projects.php reads this marker from the cached copy to show the date in its footer.
-  echo "<!-- lastupdate: $lastupdate -->
+  echo "<!-- lastupdate: $app->lastupdate -->
 ";
 
   $yest_scaled_work_units = number_format( (float) $gprojstats->get_stats_item('work_units') * $gproj->get_scale());
@@ -87,7 +90,7 @@
   } else {
       $pace_multiplier = null;
   }
-  $is_completed = stats_project_is_completed($project_id);
+  $is_completed = App::is_completed($project_id);
   $pace_max_rate = max($yest_unscaled_rate_raw, $overall_unscaled_rate_raw, 1);
   $pace_yest_bar_pct = min(100, max(1, 100 * $yest_unscaled_rate_raw / $pace_max_rate));
   $pace_overall_bar_pct = min(100, max(1, 100 * $overall_unscaled_rate_raw / $pace_max_rate));
@@ -220,23 +223,15 @@
 ?>
    <div class="mx-auto max-w-4xl text-left">
 
-     <div class="flex flex-wrap items-center gap-3">
-       <h1 class="text-4xl font-extrabold leading-none text-slate-900 sm:text-5xl"><?=safe_display($gproj->get_name())?></h1>
-<?php if ($is_completed) { ?>
-       <span class="inline-block rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">Completed</span>
-<?php } else { ?>
-       <span class="inline-block rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">Active</span>
-<?php } ?>
-     </div>
      <p class="mt-4 max-w-2xl text-lg text-slate-700 sm:text-xl">
 <?php if ($timeline_available) { ?>
        Searching since <?=$format_year($timeline_start_year)?> and <strong class="font-bold tabular-nums"><?=$pct_searched?>%</strong> of the way through the keyspace.
 <?php } elseif (isset($pct_searched)) { ?>
-       <strong class="font-bold tabular-nums"><?=$pct_searched?>%</strong> of the keyspace has been searched so far.
+       <strong class="font-bold tabular-nums"><?=$pct_searched?>%</strong> of the keyspace <?=$is_completed ? 'was searched' : 'has been searched so far'?><?php if ($time_working_raw > 0) { ?> over <strong class="font-bold tabular-nums"><?=$time_working?></strong> days<?php } ?>.
 <?php } ?>
 <?php if ($pace_multiplier !== null) { ?>
   <?php if ($is_completed) { ?>
-       On the final day of searching, <?=safe_display($lastupdate)?>, the project ran at <strong class="font-bold tabular-nums"><?=$pace_multiplier?>&times;</strong> its lifetime average.
+       On the final day of searching, <?=safe_display($app->lastupdate)?>, the project ran at <strong class="font-bold tabular-nums"><?=$pace_multiplier?>&times;</strong> its lifetime average.
   <?php } else { ?>
        Yesterday ran at <strong class="font-bold tabular-nums"><?=$pace_multiplier?>&times;</strong> the project's lifetime average.
   <?php } ?>
@@ -274,7 +269,7 @@
            <p class="mt-2 text-sm text-slate-500">The final day's rate against the lifetime average</p>
            <div class="mt-5 space-y-3 text-sm">
              <div>
-               <div class="flex justify-between"><span class="text-slate-600">Final day (<?=safe_display($lastupdate)?>)</span><span class="font-semibold tabular-nums text-slate-900"><?=$yest_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec</span></div>
+               <div class="flex justify-between"><span class="text-slate-600">Final day (<?=safe_display($app->lastupdate)?>)</span><span class="font-semibold tabular-nums text-slate-900"><?=$yest_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec</span></div>
                <div class="mt-1 h-2.5 w-full rounded-full bg-slate-200"><div class="h-2.5 rounded-full bg-indigo-600" style="width: <?=$pace_yest_bar_pct?>%"></div></div>
              </div>
              <div>

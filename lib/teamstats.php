@@ -11,7 +11,7 @@ class TeamStats
     var $_db;
     /** @var Project the project these stats belong to */
     var $_project;
-    /** @var object|false|null row from team_rank */
+    /** @var \stdClass|false|null row from team_rank */
     var $_state;
 
     /**
@@ -71,7 +71,7 @@ class TeamStats
      *
      * Used when loading lists and neighbors.
      *
-     * @param object $obj  a team_rank row, possibly joined with stats_team.
+     * @param \stdClass $obj  a team_rank row, possibly joined with stats_team.
      * @return void
      */
     function explode(&$obj)

@@ -1,24 +1,30 @@
 <?php
-  // psecure.inc logs the user in from an emailed link (?t=) and sets $gpart, $id and $token.
+  // participant_login() (etc/psecure.php) logs the user in from an emailed link (?t=).
   // Input may come from the url, http headers, or a client cookie
 
   include "../etc/global.php";
   
-  include "../etc/project.inc";
-  include "../etc/psecure.inc";
+  $app = App::boot();
+  $gdb = $app->db;
+  $gproj = $app->project;
+  $tm = $app->team_id;
+  $id = $app->id;
+  require_once __DIR__ . "/../etc/psecure.php";
+  $gpart = participant_login();
+  $id = $gpart->get_id();
 
-  if ($readonly_pedit != 0 || $readonly_tmedit != 0) {
+  if ($app->readonly_pedit != 0 || $app->readonly_tmedit != 0) {
     print "<html>
 <head>
 <title>Cannot join team: site is read-only</title>
 </head>
 <body>";
-    include "../templates/readonly.inc";
+    include "../templates/readonly.php";
     print "<a href=\"/\">Oh well, I guess I'll go somewhere else then</a>
 </body>
 </html>";
     exit;
-  } // if ($readonly_pedit != 0 || $readonly_tmedit != 0)
+  } // if ($app->readonly_pedit != 0 || $app->readonly_tmedit != 0)
    
 
   $id = $gpart->get_id();
@@ -47,9 +53,9 @@
       // reset the $team variable based on the newly loaded new team
       $team = $pteam->get_id();
       if( $pteam->get_listmode() > 0 ) {
-          $title = "This team has been revoked";
+          $app->title = "This team has been revoked";
           include "../templates/header.php";
-          display_last_update('t');
+          $app->display_last_update('t');
           print "<div style=\"text-align:center\">
                      <h2>This team has been revoked</h2>
                      <p>Team #$team ($newteamname) is no longer valid.</p>
@@ -63,9 +69,9 @@
   $result = $gpart->join_team($team);
   if(!$result)
   {
-      $title = "Error joining team #$team";
+      $app->title = "Error joining team #$team";
       include "../templates/header.php";
-      display_last_update('t');
+      $app->display_last_update('t');
       print "<div style=\"text-align:center\">
              <!-- $oldteamid, $oldteamname, $team, $newteamname -->
                  <h2>There was an error when joining team</h2>
@@ -75,10 +81,10 @@
       exit;
    }
 
-  $title = $gpart->get_email()." has joined $newteamname";
+  $app->title = $gpart->get_email()." has joined $newteamname";
 
   include "../templates/header.php";
-  display_last_update('t');
+  $app->display_last_update('t');
 
   print "<div style=\"text-align: center\">
           <h2>You have joined $newteamname</h2>

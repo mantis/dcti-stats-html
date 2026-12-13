@@ -7,9 +7,10 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$project_id = $app->project_id;
 
-$title = "OGR-$project_id Completion Statistics";
+$app->title = "OGR-$project_id Completion Statistics";
 
 include "../templates/header.php";
 ?>

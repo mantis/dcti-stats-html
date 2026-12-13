@@ -1,4 +1,5 @@
 <?php
+$app = App::get();
 $t_link = 'block rounded px-2 py-1 -mx-2 text-slate-100 hover:bg-slate-900 hover:text-white';
 $t_head = 'text-xs font-semibold uppercase tracking-wide text-indigo-400 mb-2';
 $t_input = 'min-w-0 flex-1 rounded border-0 bg-slate-900 px-2 py-1 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-indigo-500';
@@ -9,7 +10,7 @@ $t_btn = 'rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo
  <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stats Administration<?php if (isset($title)) { echo ' - ' . $title; } ?></title>
+  <title>Stats Administration<?php if (isset($app->title)) { echo ' - ' . $app->title; } ?></title>
   <link rel="stylesheet" type="text/css" href="/css/default.css" />
  </head>
  <body class="bg-slate-50 text-slate-900 antialiased">
@@ -58,7 +59,7 @@ $t_btn = 'rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo
 
    <div class="min-w-0 flex-1 lg:flex lg:flex-col lg:min-h-screen">
     <div class="border-b border-slate-200 bg-white px-4 py-3 flex flex-wrap items-baseline justify-between gap-2">
-     <h1 class="text-lg font-semibold text-slate-900"><?php echo isset($title) ? $title : 'Stats Administration'; ?></h1>
+     <h1 class="text-lg font-semibold text-slate-900"><?php echo isset($app->title) ? $app->title : 'Stats Administration'; ?></h1>
      <span class="text-xs text-slate-500">Logged in as <?php echo htmlspecialchars($_SERVER['REMOTE_USER'] ?? ''); ?></span>
     </div>
 

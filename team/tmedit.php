@@ -1,10 +1,14 @@
 <?php
-// tmsecure.inc logs the coordinator in from an emailed link (?t=) and sets $gteam and $token.
+// team_login() (etc/tmsecure.php) logs the coordinator in from an emailed link (?t=).
 
 include "../etc/global.php";
 
-include "../etc/project.php";
-include "../etc/tmsecure.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$tm = $app->team_id;
+require_once __DIR__ . "/../etc/tmsecure.php";
+$gteam = team_login();
 
 unset($gproj);
 $gproj = new Project($gdb, 0);
@@ -17,7 +21,7 @@ $locked = in_array($gteam->get_listmode(), array(8, 9, 18, 19));
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
 $saved = false;
 $errors = "";
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save']) && $readonly_tmedit == 0 && !$locked) {
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save']) && $app->readonly_tmedit == 0 && !$locked) {
   if ($gteam->get_listmode() <= 2 && isset($_POST['listmode']) && (int) $_POST['listmode'] <= 2)
     $gteam->set_listmode((int) $_POST['listmode']);
   $gteam->set_name($_POST['name']);
@@ -35,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save']) && $readonly_t
 
 // A changed contact email invalidates the link in use, so hand out a fresh one for it.
 if ($saved && strtolower($gteam->get_contact_email()) != strtolower($_POST['old_contactemail'] ?? $gteam->get_contact_email())) {
-  $token = $gteam->get_id() . '.' . ($exp = time() + MAGIC_TTL) . '.' . team_magic_sign($gteam, $exp);
+  $app->token = $gteam->get_id() . '.' . ($exp = time() + MAGIC_TTL) . '.' . team_magic_sign($gteam, $exp);
 }
 
 $lmlist = $lmmore = '';
@@ -62,9 +66,9 @@ if ($gteam->get_listmode() <= 2) {
   }
 }
 
-$title = "Edit Team Information";
+$app->title = "Edit Team Information";
 include "../templates/header.php";
-display_last_update('t');
+$app->display_last_update('t');
 ?>
   <div class="mx-auto max-w-2xl">
     <h1 class="phead mb-1">Team Configuration</h1>
@@ -74,7 +78,7 @@ display_last_update('t');
     <div class="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
       This team is locked and cannot be edited. Contact <a class="underline" href="mailto:help@distributed.net">help@distributed.net</a> for help.
     </div>
-<?php } elseif ($readonly_tmedit != 0) { ?>
+<?php } elseif ($app->readonly_tmedit != 0) { ?>
     <div class="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
       <strong>Read-only.</strong> The server is currently undergoing maintenance. As a result, you cannot currently edit this team's details. Sorry for any inconvenience.
     </div>
@@ -91,7 +95,7 @@ display_last_update('t');
 <?php } ?>
     <form action="tmedit.php" method="post" class="space-y-6">
       <input name="team" type="hidden" value="<?=(int) $gteam->get_id()?>">
-      <input name="t" type="hidden" value="<?=safe_display($token)?>">
+      <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="save" type="hidden" value="1">
       <input name="old_contactemail" type="hidden" value="<?=safe_display($gteam->get_contact_email())?>">
 

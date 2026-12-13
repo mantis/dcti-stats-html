@@ -5,7 +5,9 @@
 // ************ Setup any USE statements and initialize variables
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
 include "../etc/markup.php";
 
 // load up the list of OGR Stubspaces
@@ -33,7 +35,7 @@ for($i = 0; $i < $cnt; $i++)
   $delta30Day += $tmpStats->get_30day_avg_delta();
   if($i <= 0)
   {
-    $lastupdate = strftime("%d-%b-%Y", strtotime($tmpStats->get_stats_date()));
+    $app->lastupdate = strftime("%d-%b-%Y", strtotime($tmpStats->get_stats_date()));
   }
   unset($tmpStats);
 }
@@ -45,10 +47,10 @@ if($totPctComp == 100 && $stubsLeft != 0)
   $totPctComp = 99.99;
 }
 
-$title = "Stubspace Status";
-#$lastupdate = last_update('e');
+$app->title = "Stubspace Status";
+#$app->lastupdate = $app->last_update('e');
 
-$project_filter = array(25, 26, 27, 28);
+$app->project_filter = array(25, 26, 27, 28);
 
 include "../templates/header.php";
 
@@ -88,7 +90,7 @@ $nextRowClass = "row2";
 <?php
 if($stubDelta > 0) {
   $endDate = round($stubsLeft / $stubDelta, 0) * 60 * 60 * 24;
-  $endDate = strftime("%d-%b-%Y", strtotime($lastupdate) + $endDate);
+  $endDate = strftime("%d-%b-%Y", strtotime($app->lastupdate) + $endDate);
 ?>
 <tr class="<?=$nextRowClass?>">
   <td class="thead">1 Day Average</td>
@@ -104,7 +106,7 @@ if($delta3Day > 0) {
 <tr class="<?=$nextRowClass?>">
   <td class="thead">3 Day Average</td>
   <td align="right"><?=number_style_convert($delta3Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($lastupdate) + round($stubsLeft / $delta3Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta3Day, 0) * 60 * 60 * 24)?></td>
 </tr>
 <?php
   $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
@@ -116,7 +118,7 @@ if($delta7Day > 0) {
 <tr class="row2">
   <td class="thead">7 Day Average</td>
   <td align="right"><?=number_style_convert($delta7Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($lastupdate) + round($stubsLeft / $delta7Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta7Day, 0) * 60 * 60 * 24)?></td>
 </tr>
 <?php
   $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
@@ -127,7 +129,7 @@ if($delta14Day > 0) {
 <tr class="<?=$nextRowClass?>">
   <td class="thead">14 Day Average</td>
   <td align="right"><?=number_style_convert($delta14Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($lastupdate) + round($stubsLeft / $delta14Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta14Day, 0) * 60 * 60 * 24)?></td>
 </tr>
 <?php
   $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
@@ -138,7 +140,7 @@ if($delta30Day > 0) {
 <tr class="<?=$nextRowClass?>">
   <td class="thead">30 Day Average</td>
   <td align="right"><?=number_style_convert($delta30Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($lastupdate) + round($stubsLeft / $delta30Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta30Day, 0) * 60 * 60 * 24)?></td>
 </tr>
 <?php
 }

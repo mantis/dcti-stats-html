@@ -1,18 +1,20 @@
 <?php
   include "../etc/global.php";
   
-  include "../etc/project.php";
+  $app = App::boot();
+  $gdb = $app->db;
+  $gproj = $app->project;
   unset($proj_name);
-  $lastupdate = last_update('t');
+  $app->lastupdate = $app->last_update('t');
 
-  if ($readonly_tmedit != 0) {
-     $title = "Team Creation Disabled";
+  if ($app->readonly_tmedit != 0) {
+     $app->title = "Team Creation Disabled";
      include "../templates/header.php";
      include "../templates/readonly.php";
      include "../templates/footer.php";
      exit;
   }
-  $title = "Adding Team data to stats...";
+  $app->title = "Adding Team data to stats...";
   include "../templates/header.php";
 
   // Create the team object to save the information

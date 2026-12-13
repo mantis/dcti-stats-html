@@ -4,12 +4,16 @@
 // id == Participant ID
 
 include '../etc/global.php';
-include '../etc/project.inc';
-include '../etc/markup.inc';
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$id = $app->id;
+include '../etc/markup.php';
 
 function par_list($par, $stats, $proj_scale, $highlight = false)
 {
-    global $gproj;
+    $gproj = App::get()->project;
     ?>
     <tr<?=$highlight ? ' class="bg-amber-50"' : ''?>>
       <td class="whitespace-nowrap"><?php echo $stats->get_stats_item("overall_rank") . html_rank_arrow($stats->get_stats_item("overall_change")) ?></td>
@@ -27,7 +31,7 @@ $gprojstats = $gproj->get_current_stats();
 // Get the participant's record from STATS_Participant and store it in $person
 $gpart = new Participant($gdb, $gproj, $id);
 if($gpart->get_id() == 0) {
-    $title = "Participant Summary - Error occured ";
+    $app->title = "Participant Summary - Error occured ";
     include "../templates/header.php";
     include "../templates/error.inc";
     include "../templates/footer.php";
@@ -42,12 +46,12 @@ if($gpart -> get_retire_to() > 0) {
 
 $gpartstats = $gpart->get_current_stats();  // shared with get_neighbors(), so email_rank is read once
 
-$title = "Participant Summary for " . safe_display($gpart -> get_display_name());
+$app->title = "Participant Summary for " . safe_display($gpart -> get_display_name());
 
-$lastupdate = last_update('e');
+$app->lastupdate = $app->last_update('e');
 
 // Data only changes when the nightly stats run finishes, so let browsers and crawlers revalidate cheaply.
-$etag = '"' . md5($project_id . '-' . $id . '-' . $lastupdate . '-' . filemtime(__FILE__)
+$etag = '"' . md5($project_id . '-' . $id . '-' . $app->lastupdate . '-' . filemtime(__FILE__)
     . '-' . filemtime(__DIR__ . '/../templates/phistory.php') . '-' . filemtime(__DIR__ . '/../templates/header.php')) . '"';
 header('ETag: ' . $etag);
 header('Cache-Control: public, max-age=0, must-revalidate');

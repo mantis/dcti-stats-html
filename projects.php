@@ -2,16 +2,17 @@
 
 include "etc/global.php";
 
-include "etc/project.php";
+$app = App::boot();
+$project_id = $app->project_id;
 
-$title = "Overall Project Stats";
+$app->title = "Overall Project Stats";
 
 // The page is a cached copy, so the footer shows the date it was generated for (see the marker in pc_index.php),
 // not the live last-update date.
 $fh = @fopen("cache/index_$project_id.inc", 'r');
 $first = $fh ? fgets($fh) : false;   // the marker is the first line
 if ($first !== false && preg_match('/<!-- lastupdate: (.+?) -->/', $first, $m)) {
-    $lastupdate = $m[1];
+    $app->lastupdate = $m[1];
 }
 
 include "templates/header.php";

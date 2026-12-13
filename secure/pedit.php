@@ -4,7 +4,11 @@
 // Input may come from the url, http headers, or a client cookie
   
 include "../etc/global.php";
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$pass = $app->pass;
+$id = $app->id;
 
 
 if (is_int($_REQUEST['id']))
@@ -15,7 +19,7 @@ if (!$gpart) {
 	trigger_error('No participant found with that ID!');
 }
 
-$title = 'Participant Edit';  
+$app->title = 'Participant Edit';  
 // @todo - nonprofit + global vars?
 $nonprofit = 0+$gpart->get_non_profit();
 $password = $gpart->get_password();
@@ -197,7 +201,7 @@ switch ($gpart->get_dem_motivation()) {
 }
 
 include "etc/header.inc";
-display_last_update();
+$app->display_last_update();
 
 $email = safe_display($gpart->get_email());
 ?>
@@ -205,7 +209,7 @@ $email = safe_display($gpart->get_email());
     <h1 class="phead mb-1">Participant Configuration</h1>
     <p class="mb-6 text-center text-sm text-slate-600"><?php echo $email; ?></p>
 
-<?php if ($readonly_secure != 0) { ?>
+<?php if ($app->readonly_secure != 0) { ?>
     <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-center text-sm text-amber-800">
       <strong>Read only.</strong> The site is currently read-only, so changes are not possible at the moment.
     </div>
@@ -330,7 +334,7 @@ $email = safe_display($gpart->get_email());
         </div>
       </section>
 
-<?php if ($readonly_secure == 0) { ?>
+<?php if ($app->readonly_secure == 0) { ?>
       <div class="text-center">
         <input value="Update Information" type="submit" class="cursor-pointer rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700">
       </div>

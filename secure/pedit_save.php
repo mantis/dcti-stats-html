@@ -6,7 +6,11 @@
   // Input may come from the url, http headers, or a client cookie
 
   include "../etc/global.php";
-  include "../etc/project.php";
+  $app = App::boot();
+  $gdb = $app->db;
+  $gproj = $app->project;
+  $pass = $app->pass;
+  $id = $app->id;
 
 if (is_int($_REQUEST['id']))
         $id = $_REQUEST['id'];
@@ -38,7 +42,7 @@ if (!$gpart) {
   
   $password = $_POST['password'];
   
-if ($readonly_secure == 0) {
+if ($app->readonly_secure == 0) {
   // Update main participant info
   $gpart->set_list_mode($listas);
   $gpart->set_non_profit($nonprofit);

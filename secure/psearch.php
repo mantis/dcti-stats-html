@@ -6,11 +6,15 @@
 
  include "../etc/global.php";
  
- include "../etc/project.php";
+ $app = App::boot();
+ $gdb = $app->db;
+ $gproj = $app->project;
+ $id = $app->id;
+ $st = $app->st;
 
- $title = "Participant Search: [".safe_display($st)."]";
+ $app->title = "Participant Search: [".safe_display($st)."]";
 
- $lastupdate = last_update('e');
+ $app->lastupdate = $app->last_update('e');
 
 if (is_numeric($st)) {
   $onepp = new Participant($gdb, $gproj, (int)$st);

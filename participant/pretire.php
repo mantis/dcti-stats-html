@@ -1,10 +1,15 @@
 <?php
 include "../etc/global.php";
 
-include "../etc/project.inc";
-include "../etc/psecure.inc";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$id = $app->id;
+require_once __DIR__ . "/../etc/psecure.php";
+$gpart = participant_login();
+$id = $gpart->get_id();
 
-$title = "Retiring " . $gpart->get_email();
+$app->title = "Retiring " . $gpart->get_email();
 
 $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 $btn_cls = "cursor-pointer rounded bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-500";
@@ -12,14 +17,14 @@ $danger_cls = "cursor-pointer rounded bg-red-600 px-3 py-1 text-xs font-medium t
 $old_email = safe_display($gpart->get_email());
 
 include "../templates/header.php";
-display_last_update('t');
+$app->display_last_update('t');
 ?>
   <div class="mx-auto max-w-2xl">
     <h1 class="phead mb-1">Retire Email Address</h1>
     <p class="mb-6 text-center text-sm text-slate-600"><?=$old_email?></p>
 <?php
-if ($readonly_pretire == 1) {
-    include "../templates/readonly.inc";
+if ($app->readonly_pretire == 1) {
+    include "../templates/readonly.php";
     ?>
     <p class="text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/">I'll go find something else to do then</a></p>
   </div>
@@ -63,7 +68,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
       No other participants were found matching <strong><?=safe_display($ems)?></strong>.
       For more information, see <a class="underline" href="http://www.distributed.net/faqs">the FAQ</a>.
     </div>
-    <p class="text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="pretire.php?t=<?=urlencode($token)?>">Search again</a></p>
+    <p class="text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="pretire.php?t=<?=urlencode($app->token)?>">Search again</a></p>
 <?php
     } else {
         ?>
@@ -84,7 +89,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
             <td class="px-4 py-2"><?=safe_display($row->email)?></td>
             <td class="px-4 py-2 text-right">
               <form method="post" action="pretire.php" onsubmit="return confirm('Permanently retire <?=addslashes($old_email)?> into this address?')">
-                <input type="hidden" name="t" value="<?=safe_display($token)?>">
+                <input type="hidden" name="t" value="<?=safe_display($app->token)?>">
                 <input type="hidden" name="destid" value="<?=(int) $row->id?>">
                 <input type="submit" value="Retire into this address" class="<?=$danger_cls?>">
               </form>
@@ -108,7 +113,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
       <p>Before you start, change your clients over to the new address, flush blocks from it, and wait until those blocks are visible in stats.</p>
     </div>
     <form action="pretire.php" method="post" class="space-y-4 rounded-lg border border-slate-200 bg-white p-6 shadow-sm">
-      <input type="hidden" name="t" value="<?=safe_display($token)?>">
+      <input type="hidden" name="t" value="<?=safe_display($app->token)?>">
       <div>
         <label class="mb-1 block text-sm font-medium text-slate-700" for="ems">Your new email address</label>
         <input id="ems" type="text" name="ems" maxlength="64" class="<?=$field_cls?>" autofocus required>
