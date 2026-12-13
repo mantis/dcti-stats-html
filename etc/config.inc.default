@@ -5,7 +5,6 @@
 
 $conn_string = 'dbname=stats';
 
-
 //////////////////////
 // OGR Completion % //
 //////////////////////
@@ -31,26 +30,6 @@ $readonly_secure = $readonly;
 
 $debug = false;
 
-
-///////////////////////////
-// Layout Style Elements //
-///////////////////////////
-
-
-$fo_default = "<font face=\"arial,helvetica\">";
-$fo_fixed   = "<font face=\"lucida console, courier\">";
-$fo_h1      = "<font face=\"verdana,arial,helvetica\" size=\"+2\">";
-$fo_h2      = "<font face=\"verdana,arial,helvetica\" size=\"+1\">";
-$foff       = "</font>";
-
-$co_bgcolor = "#dddddd";
-$co_text    = "#000000";
-$co_link    = "#222255";
-$co_heada   = "#ffffff";
-$co_lista   = "#9999cc";
-$co_listb   = "#9999bb";
-$co_listc   = "#cccccc";
-
 // Use this project if no project_id specified
 $default_project = 8;
 
@@ -61,12 +40,6 @@ $default_project = 8;
 
 $decimal_places = "2";
 $number_style = "US";
-
-
-////////////////////////////
-// Miscellaneous Settings //
-////////////////////////////
-
 
 ///////////////////
 // Participant login (emailed magic links, see etc/psecure.inc)

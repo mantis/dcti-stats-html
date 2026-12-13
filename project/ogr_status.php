@@ -55,6 +55,19 @@ $app->project_filter = array(25, 26, 27, 28);
 include "../templates/header.php";
 
 $nextRowClass = "row2";
+
+/**
+ * The date a count of remaining stubs runs out at a daily rate, as "dd-Mon-YYYY".
+ *
+ * @param string|null $lastupdate  the date of the latest stats.
+ * @param int|float $stubsLeft  stubs still to do.
+ * @param int|float $delta  stubs done per day.
+ * @return string
+ */
+function ogr_end_date($lastupdate, $stubsLeft, $delta)
+{
+  return date('d-M-Y', (int)strtotime($lastupdate ?? '') + (int)(round($stubsLeft / $delta, 0) * 86400));
+}
 ?>
 <h3 align="center">Status Overview</h3>
 <table align="center" border="0" cellspacing="0" cellpadding="0">
@@ -89,8 +102,7 @@ $nextRowClass = "row2";
 </tr>
 <?php
 if($stubDelta > 0) {
-  $endDate = round($stubsLeft / $stubDelta, 0) * 60 * 60 * 24;
-  $endDate = strftime("%d-%b-%Y", strtotime($app->lastupdate) + $endDate);
+  $endDate = ogr_end_date($app->lastupdate, $stubsLeft, $stubDelta);
 ?>
 <tr class="<?=$nextRowClass?>">
   <td class="thead">1 Day Average</td>
@@ -98,7 +110,7 @@ if($stubDelta > 0) {
   <td align="center"><?=$endDate?></td>
 </tr>
 <?php
-  $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
+  $nextRowClass = "row1";
 }
 
 if($delta3Day > 0) {
@@ -106,7 +118,7 @@ if($delta3Day > 0) {
 <tr class="<?=$nextRowClass?>">
   <td class="thead">3 Day Average</td>
   <td align="right"><?=number_style_convert($delta3Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta3Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta3Day)?></td>
 </tr>
 <?php
   $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
@@ -115,10 +127,9 @@ if($delta3Day > 0) {
 if($delta7Day > 0) {
 ?>
 <tr class="<?=$nextRowClass?>">
-<tr class="row2">
   <td class="thead">7 Day Average</td>
   <td align="right"><?=number_style_convert($delta7Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta7Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta7Day)?></td>
 </tr>
 <?php
   $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
@@ -129,7 +140,7 @@ if($delta14Day > 0) {
 <tr class="<?=$nextRowClass?>">
   <td class="thead">14 Day Average</td>
   <td align="right"><?=number_style_convert($delta14Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta14Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta14Day)?></td>
 </tr>
 <?php
   $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
@@ -140,7 +151,7 @@ if($delta30Day > 0) {
 <tr class="<?=$nextRowClass?>">
   <td class="thead">30 Day Average</td>
   <td align="right"><?=number_style_convert($delta30Day)?></td>
-  <td align="center"><?=strftime("%d-%b-%Y", strtotime($app->lastupdate) + round($stubsLeft / $delta30Day, 0) * 60 * 60 * 24)?></td>
+  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta30Day)?></td>
 </tr>
 <?php
 }
