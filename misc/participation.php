@@ -5,9 +5,10 @@
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
+$app = App::boot();
+$project_id = $app->project_id;
 
-$title = "Participation History";
+$app->title = "Participation History";
 
 include "../templates/header.php";
 ?>

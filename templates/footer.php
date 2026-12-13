@@ -1,10 +1,11 @@
+<?php $app = App::get(); ?>
     </main>
 
     <footer class="mt-auto border-t border-slate-200 bg-white">
-<?php if( isset( $lastupdate ) ) { ?>
+<?php if( $app->lastupdate !== null ) { ?>
      <div class="border-b border-slate-100 bg-amber-50 text-center text-xs text-amber-700 py-1.5 px-4">
-<?php if( $lastupdate <> "" ) { ?>
-      Data shown reflects all blocks received as of <?=$lastupdate?> at 23:59 UTC. Current time is <?=gmdate('d-M-Y H:i:s')?>.
+<?php if( $app->lastupdate <> "" ) { ?>
+      Data shown reflects all blocks received as of <?=$app->lastupdate?> at 23:59 UTC. Current time is <?=gmdate('d-M-Y H:i:s')?>.
 <?php } else { ?>
       Update currently in progress...
 <?php } ?>
@@ -17,8 +18,8 @@
    </div>
   </div>
 <?php
-    if($debug) {
-        $queries = $gdb->get_queries();
+    if($app->debug) {
+        $queries = $app->db->get_queries();
         ?>
         <script>
           console.groupCollapsed("Debug: Total queries: <?=count($queries)?>, <?=sprintf('%.1f', array_sum(array_column($queries, 2)) * 1000)?> ms");

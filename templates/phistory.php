@@ -1,16 +1,17 @@
 <?php
+$app = App::get();
 // Participant history: summary cards (server-rendered); chart, monthly table and daily table (built by JS).
 // Shared by participant/psummary.php. Expects $history (newest-first rows with stats_date + work_units, from
-// ParticipantStats::get_stats_history()), $gproj and $project_id/$id.
+// ParticipantStats::get_stats_history()), $app->project and $app->project_id/$id.
 // Optional: $friends_html, the Friends box from psummary.php, printed between the chart and the Monthly history block.
 //
 // Scripters: the same data is available as JSON at /json/phistory.php (project_id and id parameters).
 
 $ph_days = array();   // oldest first: [Y-m-d, units]
 foreach (array_reverse($history) as $r) {
-    $ph_days[] = array(gmdate('Y-m-d', strtotime($r->stats_date . ' UTC')), round((float) $r->work_units * $gproj->get_scale()));
+    $ph_days[] = array(gmdate('Y-m-d', strtotime($r->stats_date . ' UTC')), round((float) $r->work_units * $app->project->get_scale()));
 }
-$ph_unit = safe_display($gproj->get_scaled_unit_name());
+$ph_unit = safe_display($app->project->get_scaled_unit_name());
 ?>
     <div id="history" class="mt-4 space-y-4 text-left">
 <?php if (count($ph_days) == 0) { ?>

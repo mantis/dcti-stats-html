@@ -17,13 +17,18 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 //   source == "y" for yseterday, all other values ignored.
 //   view == display and sort order (t = total blocks, c = cpu, o = os, v = version)
 //           page will show those columns in view, sorted in view's order
-//   		(DEFAULT value is 'c', set in project.inc
+//   		(DEFAULT value is 'c', set in project.php
 
  include "../etc/global.php";
- include "../etc/project.inc";
+ $app = App::boot();
+ $gdb = $app->db;
+ $gproj = $app->project;
+ $project_id = $app->project_id;
+ $view = $app->view;
+ $source = $app->source;
 
- $lastupdate = last_update('e');
- $title = "CPU Participation";
+ $app->lastupdate = $app->last_update('e');
+ $app->title = "CPU Participation";
 
  include "../templates/header.php";
 

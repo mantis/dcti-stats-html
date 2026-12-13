@@ -3,7 +3,11 @@
 
  include "../etc/global.php";
  
- include "../etc/project.inc";
+ $app = App::boot();
+ $gdb = $app->db;
+ $gproj = $app->project;
+ $project_id = $app->project_id;
+ $source = $app->source;
 
  $qs = "select distinct code, country, count(country) as recs, sum(work_total)* ".$gproj->get_scale()." as units_total,
 		sum(work_today)* ".$gproj->get_scale()." as units_today
@@ -20,7 +24,7 @@
    $qs .= "	order by sum(work_total)* ".$gproj->get_scale()." desc";
  };
 
- display_last_update('e');
+ $app->display_last_update('e');
 
  // Fetch every row once into a plain array, used for both the bar chart
  // and the table below (avoids querying/seeking twice).

@@ -6,12 +6,17 @@
 
   include "../etc/global.php";
   
-  include "../etc/project.inc";
+  $app = App::boot();
+  $gdb = $app->db;
+  $gproj = $app->project;
+  $pass = $app->pass;
+  $id = $app->id;
+  $myname = $app->myname;
 
-  $title = "Password request: individual email [$id]";
+  $app->title = "Password request: individual email [$id]";
 
   include "../templates/header.php";
-  display_last_update();
+  $app->display_last_update();
 
   $id = 0 + $id;
  

@@ -2,9 +2,10 @@
     // vi: ts=4 sw=4 tw=120
 
     include '../etc/global.php';
-    include '../etc/project.inc';
+    $app = App::boot();
+    $project_id = $app->project_id;
 
-    $title = 'Disposition of Prize Money';
+    $app->title = 'Disposition of Prize Money';
     $filename = '../cache/money_' . $project_id . '.inc';
 
     include '../templates/header.php';
@@ -12,7 +13,7 @@
     if(file_exists($filename)) {
         include "$filename";
     } else {
-        include("../templates/stale.inc");
+        include("../templates/stale.php");
     }
 
     include '../templates/footer.php';

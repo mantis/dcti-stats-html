@@ -1,10 +1,10 @@
 <?php
 // vi: ts=2 sw=2 tw=120 syntax=php
 
-$title = "Home";
 
 include "etc/global.php";
-include "etc/project.inc";
+$app = App::boot();
+$app->title = "Home";
 
 $stats_projects = array(
     array('id' => 8,   'name' => 'RC5-72',       'icon' => 'cowhead-96x96.png', 'desc' => "RSA Labs' 72bit RC5 Encryption Challenge",                  'status' => 'active'),
@@ -18,7 +18,7 @@ $stats_projects = array(
     array('id' => 205, 'name' => 'RC5-64 (all)', 'icon' => 'cowhead-96x96.png', 'desc' => 'RC5-64, plus the work done after the key was found',        'status' => 'completed'),
 );
 
-$no_project = true; // home page: sidebar shows no project selected
+$app->no_project = true; // home page: sidebar shows no project selected
 include "templates/header.php";
 ?>
 

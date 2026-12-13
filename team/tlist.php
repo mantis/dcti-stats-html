@@ -6,19 +6,28 @@
 //   limit == how many lines to return
 //   source == "y" for yesterday, all other values ignored.
 
-include "../etc/limit.php";  // Handles low, high, limit calculations
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$source = $app->source;
+$myname = $app->myname;
+$lo = $app->paging->lo;
+$hi = $app->paging->hi;
+$limit = $app->paging->limit;
+$prev_lo = $app->paging->prev_lo;
+$next_lo = $app->paging->next_lo;
 
 if ("$source" == "y") {
-  $title = "Team Listing by Yesterday's Rank: $lo to $hi";
+  $app->title = "Team Listing by Yesterday's Rank: $lo to $hi";
 } else {
   $source = "o";
-  $title = "Team Listing by Overall Rank: $lo to $hi";
+  $app->title = "Team Listing by Overall Rank: $lo to $hi";
 }
 
-$lastupdate = last_update('t');
+$app->lastupdate = $app->last_update('t');
 
 include "../templates/header.php";
 

@@ -9,7 +9,18 @@
 
 include "../etc/global.php";
 
-include "../etc/project.php";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$tm = $app->team_id;
+$pass = $app->pass;
+$source = $app->source;
+$myname = $app->myname;
+$low = $app->paging->lo;
+$lo = $app->paging->lo;
+$hi = $app->paging->hi;
+$limit = $app->paging->limit;
 
 if ($low == ""){
   $low = 0;
@@ -26,7 +37,7 @@ if ($limit == "") {
 }
 $lim = $limit;
 
-$lastupdate = last_update('m');
+$app->lastupdate = $app->last_update('m');
 
 // Query server for basic team information
 $team = new Team($gdb, $gproj, $tm);
@@ -40,7 +51,7 @@ if($team->get_id() == 0)
 $tm = $team->get_id();
 
 // Verify the team exists
-$title = "Team Members Listing - Team #".$tm;
+$app->title = "Team Members Listing - Team #".$tm;
 
 // Do the password checking
 if ($team->get_show_members() == "NO") {
@@ -103,15 +114,15 @@ if ($teamStats == null) {
 }
 
 // The source of the data...
-$title = safe_display($team->get_name()) . " Members ";
+$app->title = safe_display($team->get_name()) . " Members ";
 if ($source == 'y') {
-  $title = $title . "Yesterday ";
+  $app->title = $app->title . "Yesterday ";
   $source = 'y';
 } else {
-  $title = $title . "Overall ";
+  $app->title = $app->title . "Overall ";
   $source = 'o';
 }
-$title = $title . "$lo - $hi";
+$app->title = $app->title . "$lo - $hi";
 
 $teamMembers =& Participant::get_team_list($team->get_id(), $source, $lo, $limit, $rows, $gdb, $gproj);
 

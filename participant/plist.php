@@ -4,19 +4,28 @@
 // low == lowest rank used
 // limit == how many lines to retuwn
 // source == "y" for yseterday, all other values ignored.
-include "../etc/limit.inc"; // Handles low, high, limit calculations
 
 include "../etc/global.php";
 
-include "../etc/project.inc";
+$app = App::boot();
+$gdb = $app->db;
+$gproj = $app->project;
+$project_id = $app->project_id;
+$source = $app->source;
+$myname = $app->myname;
+$lo = $app->paging->lo;
+$hi = $app->paging->hi;
+$limit = $app->paging->limit;
+$prev_lo = $app->paging->prev_lo;
+$next_lo = $app->paging->next_lo;
 
 if ("$source" == "y") {
-    $title = "Participant Listing by Yesterday's Rank: $lo to $hi";
+    $app->title = "Participant Listing by Yesterday's Rank: $lo to $hi";
 } else {
     $source = "o";
-    $title = "Participant Listing by Overall Rank: $lo to $hi";
+    $app->title = "Participant Listing by Overall Rank: $lo to $hi";
 }
-$lastupdate = last_update('e');
+$app->lastupdate = $app->last_update('e');
 include "../templates/header.php";
 
 ?>

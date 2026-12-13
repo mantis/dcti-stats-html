@@ -7,9 +7,11 @@
 // daily_summary history.
 
 include "etc/global.php";
-include "etc/project.php";
+$app = App::boot();
+$gproj = $app->project;
+$project_id = $app->project_id;
 
-$title = "Keyrate History";
+$app->title = "Keyrate History";
 
 include "templates/header.php";
 ?>
