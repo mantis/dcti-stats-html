@@ -1,7 +1,7 @@
 <?php
 // Team login via emailed "magic link" to the team's contact email. See magic.php for how tokens work.
 //
-// Needs ?team=N (via project.inc's $tm). On success sets $gteam (authorised Team) and $token.
+// Needs ?team=N (via App::boot()'s team_id). On success sets $gteam (authorised Team) and $token.
 // Otherwise renders the login form and exits.
 
 include_once "magic.php";
@@ -21,11 +21,12 @@ function team_magic_sign($team, $expiry)
 /**
  * @param string $token
  * @param int $tm  the team ID.
+ * @param DB $gdb  the database connection.
+ * @param Project $gproj  the current project.
  * @return Team|null
  */
-function team_magic_verify($token, $tm)
+function team_magic_verify($token, $tm, $gdb, $gproj)
 {
-	global $gdb, $gproj;
 	$bits = magic_parse($token);
 	if (!$bits || (int)$bits[0] != $tm) return null;
 
@@ -41,11 +42,12 @@ function team_magic_verify($token, $tm)
 /**
  * @param string $email
  * @param int $tm  the team ID.
+ * @param DB $gdb  the database connection.
+ * @param Project $gproj  the current project.
  * @return void
  */
-function team_magic_send($email, $tm)
+function team_magic_send($email, $tm, $gdb, $gproj)
 {
-	global $gdb, $gproj;
 	if (!preg_match('/^[^@\s]+@[^@\s]+$/', $email)) return;
 
 	$team = new Team($gdb, $gproj, $tm);
@@ -55,20 +57,31 @@ function team_magic_send($email, $tm)
 	magic_mail($team->get_contact_email(), (int)$team->get_id() . '.' . $expiry . '.' . team_magic_sign($team, $expiry));
 }
 
-global $tm; // set by project.inc
-$token = $_REQUEST['t'] ?? '';
-$gteam = $token != '' ? team_magic_verify($token, $tm) : null;
+/**
+ * Logs the team coordinator in from an emailed link (?t=), or renders the login form and exits.
+ * Sets App::get()->token to the link token.
+ *
+ * @return Team the authorised team.
+ */
+function team_login()
+{
+	$app = App::get();
+	$token = $_REQUEST['t'] ?? '';
+	if (!is_string($token)) $token = '';
+	$app->token = $token;
+	$gteam = $token != '' ? team_magic_verify($token, $app->team_id, $app->db, $app->project) : null;
 
-if (!$gteam) {
-	$hint = "Enter the team coordinator's email address and we'll email you a link. No password needed.";
-	if (isset($_POST['login_email'])) {
-		team_magic_send(trim($_POST['login_email']), $tm);
-		render_login_form("If that is the coordinator's address for this team, a login link is on its way. Check your email.", false, $hint);
+	if (!$gteam) {
+		$hint = "Enter the team coordinator's email address and we'll email you a link. No password needed.";
+		if (isset($_POST['login_email']) && is_string($_POST['login_email'])) {
+			team_magic_send(trim($_POST['login_email']), $app->team_id, $app->db, $app->project);
+			render_login_form("If that is the coordinator's address for this team, a login link is on its way. Check your email.", false, $hint);
+		}
+		render_login_form($token != '' ? "That login link is invalid or has expired. Enter the coordinator's email for a new one." : '', true, $hint);
 	}
-	render_login_form($token != '' ? "That login link is invalid or has expired. Enter the coordinator's email for a new one." : '', true, $hint);
-}
 
-// Logged in. Keep the token out of Referer headers and caches.
-header("Referrer-Policy: no-referrer");
-header("Cache-Control: private, no-store");
-?>
+	// Logged in. Keep the token out of Referer headers and caches.
+	header("Referrer-Policy: no-referrer");
+	header("Cache-Control: private, no-store");
+	return $gteam;
+}
