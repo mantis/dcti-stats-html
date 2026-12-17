@@ -14,16 +14,7 @@
   $id = $gpart->get_id();
 
   if ($app->readonly_pedit != 0 || $app->readonly_tmedit != 0) {
-    print "<html>
-<head>
-<title>Cannot join team: site is read-only</title>
-</head>
-<body>";
-    include "../templates/readonly.php";
-    print "<a href=\"/\">Oh well, I guess I'll go somewhere else then</a>
-</body>
-</html>";
-    exit;
+    $app->abort('Cannot join team: site is read-only', 'The site is currently read-only while we do some work on the server, so changes to teams and participants are blocked. Check back soon, and thanks for your patience. <a href="/">Go somewhere else</a>.');
   } // if ($app->readonly_pedit != 0 || $app->readonly_tmedit != 0)
    
 

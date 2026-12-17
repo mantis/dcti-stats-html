@@ -35,11 +35,7 @@ try {
         throw new Exception('No participant exists!');
     }
 } catch (Exception $e) {
-    $app->title = "Participant Summary - Error occured ";
-    include "../templates/header.php";
-    include "../templates/error.php";
-    include "../templates/footer.php";
-    exit();
+    $app->abort('Participant Summary - Error', 'No such participant, or the server is offline for the daily update. Please try again later.', 404);
 }
 
 // Is this person retired?

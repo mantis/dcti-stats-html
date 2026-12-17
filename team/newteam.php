@@ -18,11 +18,7 @@ $app->title = $step === 4 ? "Adding Team data to stats..." : "New Team Creation 
 $app->lastupdate = $app->last_update('t');
 
 if ($app->readonly_tmedit != 0) {
-    $app->title = "Team Creation Disabled";
-    include "../templates/header.php";
-    include "../templates/readonly.php";
-    include "../templates/footer.php";
-    exit;
+    $app->abort('Team Creation Disabled', 'The site is currently read-only while we do some work on the server, so changes to teams and participants are blocked. Check back soon, and thanks for your patience.');
 }
 
 $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";

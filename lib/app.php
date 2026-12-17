@@ -214,4 +214,23 @@ final class App
             $this->last_update($type);
         }
     }
+
+    /**
+     * Render a complete page containing just a message, then end the request.
+     *
+     * @param string $title   page heading
+     * @param string $message HTML (links allowed); never pass user input unescaped
+     * @param int    $status  HTTP status code
+     */
+    public function abort(string $title, string $message, int $status = 200): never
+    {
+        http_response_code($status);
+        $this->title = $title;
+        include __DIR__ . '/../templates/header.php';
+        echo '<div class="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 text-center shadow-sm">'
+           . '<p class="phead mb-3">' . safe_display($title) . '</p>'
+           . '<p class="text-sm text-slate-600">' . $message . '</p></div>';
+        include __DIR__ . '/../templates/footer.php';
+        exit;
+    }
 }

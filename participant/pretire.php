@@ -24,7 +24,7 @@ $app->display_last_update('t');
     <p class="mb-6 text-center text-sm text-slate-600"><?=$old_email?></p>
 <?php
 if ($app->readonly_pretire == 1) {
-    include "../templates/readonly.php";
+    echo '<p class="mb-4 text-center text-sm text-slate-600">The site is currently read-only, so retiring is blocked. Check back soon.</p>';
     ?>
     <p class="text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/">I'll go find something else to do then</a></p>
   </div>

@@ -80,14 +80,5 @@ if ($app->readonly_secure == 0) {
  </body>
 </html>
 <?php } else {
- print "
-<html>
-<head>
-<title>Cannot update ".$gpart->get_email().": site is read-only</title>
-</head>
-<body>
-";
-include("../templates/readonly.php");
-print "</body>
-</html>";
+ $app->abort('Cannot update participant: site is read-only', 'The site is currently read-only while we do some work on the server, so changes to teams and participants are blocked. Check back soon, and thanks for your patience.');
 }
