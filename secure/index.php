@@ -5,19 +5,17 @@ $gdb = $app->db;
 $app->title = "Home";
 
 
-// Latest stats run per project (same source as the public "data reflects..." banner).
 $lastruns = array();
-$res = $gdb->query("SELECT project_id, TO_CHAR(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate, CURRENT_DATE - MAX(last_date) AS age FROM Email_Rank_Last_Update GROUP BY project_id");
-for ($i = 0, $n = $gdb->num_rows($res); $i < $n; $i++) {
-  $gdb->data_seek($i, $res);
-  $row = $gdb->fetch_object($res);
-  $lastruns[(int) $row->project_id] = $row;
+$res = $gdb->query("SELECT project_id, TO_CHAR(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate, CURRENT_DATE -
+  MAX(last_date) AS age FROM Email_Rank_Last_Update GROUP BY project_id");
+while ($row = $gdb->fetch_object($res)) {
+    $lastruns[(int)$row->project_id] = $row;
 }
 
 // Split into [heading => project ids]; only active projects get the stale flag.
 $groups = array('Active projects' => array(), 'Completed projects' => array());
 foreach (App::project_options() as $pid => $label) {
-  $groups[App::is_completed($pid) ? 'Completed projects' : 'Active projects'][$pid] = $label;
+    $groups[App::is_completed($pid) ? 'Completed projects' : 'Active projects'][$pid] = $label;
 }
 
 include "etc/header.inc";
@@ -53,4 +51,3 @@ include "etc/header.inc";
 </div>
 <?php
 include "etc/footer.inc";
-?>

@@ -7,11 +7,11 @@
  */
 class ParticipantStats {
     /** @var int the participant ID (-1 if none) */
-    var $_id;
+    var int $_id;
     /** @var DB database connection */
-    var $_db;
+    var DB $_db;
     /** @var Project the project these stats belong to */
-    var $_project;
+    var Project $_project;
     /** @var string|null unused */
     var $statsdate;
     /** @var \stdClass|false row from email_rank, or false if not loaded */
@@ -27,9 +27,8 @@ class ParticipantStats {
      * @param DB $dbPtr  the database connection to use.
      * @param Project $project  the project to read stats for.
      * @param int $id  the participant ID, or -1 to create an empty object (see explode()).
-     * @param int $date  ignored: only current stats can be loaded.
      */
-    function __construct(&$dbPtr, &$project, $id = -1, $date = -1)
+    function __construct(DB &$dbPtr, Project &$project, int $id = -1)
     {
         $this -> _db =& $dbPtr;
         $this -> _project =& $project;
@@ -37,7 +36,7 @@ class ParticipantStats {
         $this -> _state = false;
 
         if ($id != -1) {
-            $this -> load($id, $project, $date);
+            $this -> load($id, $project);
         }
     }
 
@@ -46,10 +45,9 @@ class ParticipantStats {
      *
      * @param int $id  the participant ID.
      * @param Project $project  the project to load for.
-     * @param int $date  ignored: dated stats are not implemented.
      * @return bool true if a row was found.
      */
-    function load($id, &$project, $date)
+    function load(int $id, Project &$project): bool
     {
         $qs  = "SELECT last_date + 1 - first_date as Days_Working,";
         $qs .= "                day_rank, overall_rank,";
@@ -60,26 +58,9 @@ class ParticipantStats {
         $qs .= "        FROM email_rank ";
         $qs .= "        WHERE id = " . $this->_db->prepare_int($id);
         $qs .= "            AND project_id = " . $this->_db->prepare_int($project->get_id());
-        if ($date != -1) {
-            // do..
-        }
 
         $this -> _state = $this -> _db -> query_first ($qs);
         return $this -> are_stats_loaded();
-    }
-
-    /**
-     * Would load historical stats.
-     *
-     * @todo not implemented: does nothing. Use get_stats_history() instead.
-     * @param int $id  the participant ID.
-     * @param Project $project  the project to load for.
-     * @param string $start  the date to start from.
-     * @param int $days_back  how many days back to retrieve.
-     * @return void
-     */
-    function loadHistorical($id, $project, $start, $days_back)
-    {
     }
 
     /**
@@ -90,7 +71,7 @@ class ParticipantStats {
      * @param int $lastdays  the maximum number of days to return; -1 for all.
      * @return object[] rows with stats_date (dd-Mon-yyyy) and work_units (unscaled).
      */
-    function get_stats_history($lastdays = -1)
+    function get_stats_history(int $lastdays = -1): ?array
     {
         $qs  = "SELECT to_char(date, 'dd-Mon-yyyy') as stats_date,";
         $qs .= "              SUM(work_units) as work_units";
@@ -113,7 +94,8 @@ class ParticipantStats {
      *
      * @return bool false if no stats row was loaded.
      */
-    function are_stats_loaded() {
+    function are_stats_loaded(): bool
+    {
         return !($this -> _state === false);
     }
 
@@ -127,7 +109,7 @@ class ParticipantStats {
      * @param string $name  the column name.
      * @return mixed the value (null if the name is not in the loaded row).
      */
-    function get_stats_item($name)
+    function get_stats_item(string $name)
     {
         return $this -> _state -> {$name};
     }
@@ -140,10 +122,8 @@ class ParticipantStats {
      * @param \stdClass $obj  a row with the stats columns (see get_stats_item()).
      * @return void
      */
-    function explode(&$obj)
+    function explode(stdClass &$obj): void
     {
         $this->_state =& $obj;
     }
 }
-
-?>

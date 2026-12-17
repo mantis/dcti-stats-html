@@ -10,29 +10,28 @@
  */
 class Participant {
     /** @var DB database connection */
-    var $_db;
+    var DB $_db;
     /** @var Project the current project */
-    var $_project;
+    var Project $_project;
     /** @var ParticipantRow row from stats_participant (empty if none was loaded) */
-    var $_state;
+    var ParticipantRow $_state;
     /** @var Participant[]|string[]|null friends: objects once loaded, ids after set_friends() */
-    var $_friends;
+    var ?array $_friends = null;
     /** @var bool true once the participant has logged in (see check_password(), authorize()) */
-    var $_authed = false;
+    var bool $_authed = false;
     /** @var Participant[]|null participants ranked just around this one, loaded on demand */
-    var $_neighbors;
+    var ?array $_neighbors = null;
     /** @var ParticipantStats|null current stats, loaded on demand */
-    var $_stats;
+    var ?ParticipantStats $_stats = null;
 
     /**
      * Returns the team this participant is currently on.
      *
      * @return int the team ID, or 0 if not on a team.
      */
-    function get_team_id()
+    function get_team_id(): int
     {
-        $qs  = 'SELECT team_id, last_date FROM team_joins' .
-          ' WHERE id = $1 ORDER BY join_date DESC LIMIT 1;';
+        $qs  = 'SELECT team_id, last_date FROM team_joins WHERE id = $1 ORDER BY join_date DESC LIMIT 1;';
         $res = $this->_db->query_bound_first_as($qs, array($this->_state->id), TeamJoinRow::class);
         if($res !== false && $res->last_date === null)
             return $res->team_id;
@@ -45,7 +44,7 @@ class Participant {
      * @param int $team_id  the team to join.
      * @return bool true on success, or if already on that team; false if not authorized, invalid, or the query failed.
      */
-    function join_team($team_id)
+    function join_team(int $team_id): bool
     {
         $team_id = (int) $team_id;
         // Only call team join if they are not already on this team
@@ -65,7 +64,7 @@ class Participant {
     /**
      * @return int the participant ID.
      */
-    function get_id()
+    function get_id(): int
     {
         return $this -> _state -> id;
     }
@@ -75,7 +74,7 @@ class Participant {
      *
      * @return string
      */
-    function get_email()
+    function get_email(): string
     {
         return $this -> _state -> email;
     }
@@ -85,7 +84,7 @@ class Participant {
      * @param string $value  the new email address.
      * @return void
      */
-    function set_email(string $value)
+    function set_email(string $value): void
     {
         $this -> _state -> email = stripslashes($value);
     }
@@ -106,7 +105,7 @@ class Participant {
      * @param string $value  the new password.
      * @return void
      */
-    function set_password($value): void
+    function set_password(string $value): void
     {
         $this -> _state -> password = stripslashes($value);
     }
@@ -119,7 +118,7 @@ class Participant {
      * @param string $pass  the password to check (truncated to MAX_PASS_LEN).
      * @return bool true if the password is correct and login is allowed.
      */
-    function check_password($pass): bool
+    function check_password(string $pass): bool
     {
         $pass = substr($pass,0,MAX_PASS_LEN);
 
@@ -146,7 +145,7 @@ class Participant {
     /**
      * @return bool true if this participant has logged in.
      */
-    function is_authed()
+    function is_authed(): bool
     {
         return $this->_authed;
     }
@@ -156,7 +155,7 @@ class Participant {
      *
      * @return void
      */
-    function authorize()
+    function authorize(): void
     {
         $this->_authed = true;
     }
@@ -177,9 +176,9 @@ class Participant {
      * @param int $value  the new list mode.
      * @return void
      */
-    function set_list_mode($value): void
+    function set_list_mode(int $value): void
     {
-        $this -> _state -> listmode = $this->_db->prepare_int($value);
+        $this -> _state -> listmode = $value;
     }
 
     /**
@@ -187,7 +186,7 @@ class Participant {
      *
      * @return int
      */
-    function get_non_profit()
+    function get_non_profit(): int
     {
         return $this -> _state -> nonprofit;
     }
@@ -197,9 +196,9 @@ class Participant {
      * @param int $value  the non-profit ID.
      * @return void
      */
-    function set_non_profit($value): void
+    function set_non_profit(int $value): void
     {
-        $this -> _state -> nonprofit = $this->_db->prepare_int($value);
+        $this -> _state -> nonprofit = $value;
     }
 
 
@@ -208,7 +207,7 @@ class Participant {
      *
      * @return int
      */
-    function get_retire_to()
+    function get_retire_to(): int
     {
         return $this -> _state -> retire_to ?? 0;
     }
@@ -245,7 +244,7 @@ class Participant {
      * @return Participant[]|string[]|Participant|string|null all friends, one friend, or null if $index is out of range;
      *         IDs (strings) instead of objects after set_friends().
      */
-    function get_friends($index = -1)
+    function get_friends(int $index = -1)
     {
         if($this->_friends == null)
             $this->_friends =& $this->load_friend_data();
@@ -415,7 +414,7 @@ class Participant {
      *
      * @return int
      */
-    function get_dem_yob()
+    function get_dem_yob(): int
     {
         return $this -> _state -> dem_yob;
     }
@@ -426,9 +425,9 @@ class Participant {
      * @param int $value  the new value.
      * @return void
      */
-    function set_dem_yob($value)
+    function set_dem_yob(int $value)
     {
-        $this -> _state -> dem_yob = $this->_db->prepare_int($value);
+        $this -> _state -> dem_yob = $value;
     }
 
     /**
@@ -436,7 +435,7 @@ class Participant {
      *
      * @return int
      */
-    function get_dem_heard()
+    function get_dem_heard(): int
     {
         return $this -> _state -> dem_heard;
     }
@@ -447,9 +446,9 @@ class Participant {
      * @param int $value  the new value.
      * @return void
      */
-    function set_dem_heard($value)
+    function set_dem_heard(int $value): void
     {
-        $this -> _state -> dem_heard = $this->_db->prepare_int($value);
+        $this -> _state -> dem_heard = $value;
     }
 
     /**
@@ -457,7 +456,7 @@ class Participant {
      *
      * @return string
      */
-    function get_dem_gender()
+    function get_dem_gender(): string
     {
         return $this -> _state -> dem_gender ?? '';
     }
@@ -478,7 +477,7 @@ class Participant {
      *
      * @return int
      */
-    function get_dem_motivation()
+    function get_dem_motivation(): int
     {
         return $this -> _state -> dem_motivation;
     }
@@ -489,9 +488,9 @@ class Participant {
      * @param int $value  the new value.
      * @return void
      */
-    function set_dem_motivation($value)
+    function set_dem_motivation(int $value): void
     {
-        $this -> _state -> dem_motivation = $this->_db->prepare_int($value);
+        $this -> _state -> dem_motivation = $value;
     }
 
     /**
@@ -499,7 +498,7 @@ class Participant {
      *
      * @return string
      */
-    function get_dem_country()
+    function get_dem_country(): string
     {
         return $this -> _state -> dem_country ?? '';
     }
@@ -509,7 +508,7 @@ class Participant {
      * @param string $value  the new value.
      * @return void
      */
-    function set_dem_country($value)
+    function set_dem_country(string $value): void
     {
         $this -> _state -> dem_country = stripslashes($value);
     }
@@ -519,7 +518,7 @@ class Participant {
      *
      * @return string
      */
-    function get_contact_name()
+    function get_contact_name(): string
     {
         return $this -> _state -> contact_name;
     }
@@ -530,7 +529,7 @@ class Participant {
      * @param string $value  the new value.
      * @return void
      */
-    function set_contact_name($value)
+    function set_contact_name(string $value): void
     {
         $this -> _state -> contact_name = stripslashes($value);
     }
@@ -578,46 +577,28 @@ class Participant {
     }
 
     /**
-     * Returns the name to show publicly for this participant, based on their list mode.
-     *
-     * Use safe_display() before outputting the value in HTML.
-     *
-     * @return string
-     */
-    function get_display_name()
-    {
-        return self::get_display_name_internal($this -> get_id(),
-                                                  $this -> get_email(),
-                                                  $this -> get_contact_name(),
-                                                  $this -> _state -> listmode);
-    }
-	
-    /**
      * Returns the name to show publicly for a participant, based on their list mode.
+     * *
+     * * Emails are never shown. Modes 0, 1, 8 and 9 show "Participant #id"; mode 2 shows the
+     * * contact name (or "Participant #id" if blank); anything else is reported as a record error.
+     * * Use safe_display() before outputting the value in HTML.
      *
-     * Emails are never shown. Modes 0, 1, 8 and 9 show "Participant #id"; mode 2 shows the
-     * contact name (or "Participant #id" if blank); anything else is reported as a record error.
-     * Use safe_display() before outputting the value in HTML.
-     *
-     * @param int $id  the participant ID.
-     * @param string $email  the participant's email (unused).
-     * @param string $contact_name  the participant's contact name.
-     * @param int $listmode  the participant's list mode.
      * @return string
      */
-    public static function &get_display_name_internal($id, $email, $contact_name, $listmode) {
+    function get_display_name(): string
+    {
         // Emails are never shown publicly; modes 0, 8 and 9 fall back to the anonymous label.
-        if ($listmode == 0 || $listmode == 1 || $listmode == 8 || $listmode == 9) {
-            $listas = "Participant #" . number_style_convert($id);
-        } else if ($listmode == 2) {
-            if (trim($contact_name) == "")
-                $listas = "Participant #" . number_style_convert($id);
-            else
-                $listas = $contact_name;
-        } else {
-            $listas = "Record error for #" . number_style_convert($id) . "!";
+        if (in_array($this -> _state -> listmode, [0, 1, 8, 9], true)) {
+            return 'Participant #' . number_style_convert($this -> get_id());
         }
-        return $listas;
+
+        if ($this -> _state -> listmode === 2) {
+            return trim($this -> get_contact_name()) === ''
+                ? 'XXParticipant #' . number_style_convert($this -> get_id())
+                : $this -> get_contact_name();
+        }
+
+        return 'Record error for #' . number_style_convert($this -> get_id()) . '!';
     }
 
     /**
@@ -628,7 +609,7 @@ class Participant {
      * @param int|string $id  a participant ID, an email address, or -1 for an empty object (see explode()).
      * @param bool $include_banned  also load participants with listmode >= 10.
      */
-    function __construct($dbPtr, $prjPtr, $id = -1, $include_banned = false )
+    function __construct(DB $dbPtr, Project $prjPtr, $id = -1, $include_banned = false )
     {
         $this -> _db = $dbPtr;
         $this -> _project = $prjPtr;
@@ -659,7 +640,7 @@ class Participant {
      * @param bool $include_banned  also load participants with listmode >= 10.
      * @return void
      */
-    function load($id, $include_banned = false)
+    function load(int $id, bool $include_banned = false): void
     {
         if ($include_banned)
             $qs = 'SELECT * FROM stats_participant WHERE id = $1';
@@ -675,7 +656,7 @@ class Participant {
      * @param bool $include_banned  also load participants with listmode >= 10.
      * @return void
      */
-    function load_by_email($email, $include_banned = false)
+    function load_by_email(string $email, bool $include_banned = false): void
     {
         if ($include_banned)
             $qs = 'SELECT * FROM stats_participant WHERE lower(email) = lower($1)';
@@ -691,7 +672,7 @@ class Participant {
      *
      * @return string|false "" on success, otherwise the error message(s); false if not authorized.
      */
-    function save()
+    function save(): false|string
     {
         if(!$this->_authed) {
             trigger_error('You must be authorized to save participant data.');
@@ -765,7 +746,7 @@ class Participant {
      *
      * @return string "" if valid, otherwise one message per problem, each ending in a newline.
      */
-    function is_valid()
+    function is_valid(): string
     {
         // @todo - Expand this to verify the validity of all fields
         $strResult = "";
@@ -849,7 +830,6 @@ class Participant {
                                                   (int)($start + $limit),
                                                   (int)$project->get_id()
                                                   ));
-        $total = $db->num_rows($queryData);
         $result =& $db->fetch_paged_result($queryData, 0, $limit);
         $cnt = count($result);
 
@@ -896,7 +876,6 @@ class Participant {
 
         // Actually run the query...
         $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$project->get_id(), (int)$limit ));
-        $total = $db->num_rows($queryData);
         $result =& $db->fetch_paged_result($queryData, 1, $limit);
         $cnt = count($result);
 
@@ -924,7 +903,7 @@ class Participant {
      * @param DB $db  the database to read from.
      * @return ParticipantRow[] rows with id, email (lower-cased), listmode, contact_name and display_name.
      */
-    public static function &get_search_list_no_stats($sstr, $limit, &$db)
+    public static function &get_search_list_no_stats($sstr, int $limit, DB &$db)
     {
         $sstr = strtolower($sstr);
 
@@ -936,16 +915,10 @@ class Participant {
                 LIMIT $2';
 
         // Actually run the query...
-        $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$limit ));
-	$retVal = [];
-        while($obj = $db->fetch_object($queryData))
-        {
-            $row = ParticipantRow::fromObject($obj);
-            $row -> display_name = self::get_display_name_internal($row -> id,
-                                                                   $row -> email,
-                                                                   $row -> contact_name,
-                                                                   $row -> listmode);
-            $retVal[] = $row;
+        $queryData = $db->query_bound($qs, array("%$sstr%", (int)$limit));
+        $retVal = [];
+        while ($obj = $db->fetch_object($queryData, 'ParticipantRow')) {
+            $retVal[] = $obj;
         }
 
         return $retVal;
@@ -970,10 +943,10 @@ class Participant {
                 LIMIT $2';
         // Actually run the query...
         $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$limit ));
-	$retVal = [];
+	    $retVal = [];
         while($obj = $db->fetch_object($queryData))
         {
-            $retVal[] = ParticipantRow::fromObject($obj);
+            $retVal[] = $obj;
         }
 
         return $retVal;
@@ -1010,7 +983,7 @@ class Participant {
         // variable substitions and cannot be passed via query_bound.
         $qs  = "SELECT p.*, tm.work_total, tm.work_today, to_char(tm.first_date, 'dd-Mon-YYYY') AS first_date,";
         $qs .= "                 to_char(tm.last_date, 'dd-Mon-YYYY') AS last_date,";
-        $qs .= "                 er.$rank_field as rank, (er.${rank_field}_previous - er.$rank_field) as rank_change";
+        $qs .= "                 er.$rank_field as rank, (er.{$rank_field}_previous - er.$rank_field) as rank_change";
         $qs .= "        FROM team_members tm, stats_participant p, email_rank er";
         $qs .= "        WHERE tm.project_id = $1 ";
         $qs .= "            AND tm.team_id = $2 ";
@@ -1021,7 +994,6 @@ class Participant {
         $qs .= "        ORDER BY tm.$field DESC, tm.$other_field DESC;";
 
         $queryData = $db->query_bound($qs, array( (int)$project->get_id(), (int)$teamid ));
-        $total = $db->num_rows($queryData);
         $result =& $db->fetch_paged_result($queryData, $start, $limit);
         $cnt = count($result);
 	$retVal = [];
@@ -1055,4 +1027,3 @@ class Participant {
     }
 }
 
-?>

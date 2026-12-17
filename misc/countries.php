@@ -18,4 +18,3 @@
     }
 
     include '../templates/footer.php';
-?>

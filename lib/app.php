@@ -77,8 +77,9 @@ final class App
      * Starts output buffering, reads the request and opens the database. Call it once at the top of a page;
      * a second call returns the same object.
      *
-     * @param int|null $default_project  the project when ?project_id= is absent (8 if null).
+     * @param int|null $default_project the project when ?project_id= is absent (8 if null).
      * @return App
+     * @throws Exception
      */
     public static function boot(?int $default_project = null): self
     {
@@ -105,11 +106,11 @@ final class App
         $app->pass = self::request_string('pass');
         $app->team_id = isset($_REQUEST['team']) ? (int)(is_scalar($_REQUEST['team']) ? $_REQUEST['team'] : 0) : 1;
 
-        $app->debug = (bool)$debug;
-        $app->readonly_pedit = (int)$readonly_pedit;
-        $app->readonly_pretire = (int)$readonly_pretire;
-        $app->readonly_tmedit = (int)$readonly_tmedit;
-        $app->readonly_secure = (int)$readonly_secure;
+        $app->debug = $debug;
+        $app->readonly_pedit = $readonly_pedit;
+        $app->readonly_pretire = $readonly_pretire;
+        $app->readonly_tmedit = $readonly_tmedit;
+        $app->readonly_secure = $readonly_secure;
         $app->paging = Paging::fromRequest();
         $app->db = new DB($conn_string);
         $app->project = new Project($app->db, $app->project_id);
@@ -122,11 +123,12 @@ final class App
      * The context created by boot().
      *
      * @return App
+     * @throws Exception
      */
     public static function get(): self
     {
         if (self::$instance === null) {
-            trigger_error('App::get() called before App::boot()', E_USER_ERROR);
+            throw new Exception('App::get() called before App::boot()' );
         }
         return self::$instance;
     }

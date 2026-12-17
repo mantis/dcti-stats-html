@@ -89,4 +89,3 @@ function send_mail($to_address, $from_address, $subject, $message)
     return true;
 }
 
-?>

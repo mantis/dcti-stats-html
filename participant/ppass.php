@@ -116,4 +116,3 @@ Thanks.";
   fputs($fh,"$ts password for id $id (" . $par->get_email() . ") requested by " . gethostbyaddr($_SERVER['REMOTE_ADDR']) . " [" . $_SERVER['REMOTE_ADDR'] . "]\n");
   fclose($fh);
 
-?>

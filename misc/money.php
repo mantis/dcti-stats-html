@@ -17,5 +17,3 @@
     }
 
     include '../templates/footer.php';
-
-?>

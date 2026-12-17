@@ -34,7 +34,7 @@ function magic_send($email)
 	if ($part->get_retire_to() > 0 || $part->get_list_mode() > 7) return;
 
 	$expiry = time() + MAGIC_TTL;
-	magic_mail($part->get_email(), (int)$part->get_id() . '.' . $expiry . '.' . magic_sign($part->get_id(), $expiry, $part->get_email()));
+	magic_mail($part->get_email(), $part->get_id() . '.' . $expiry . '.' . magic_sign($part->get_id(), $expiry, $part->get_email()));
 }
 
 /**

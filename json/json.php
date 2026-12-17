@@ -88,11 +88,11 @@ function json_team_stats($stats, $proj, $full = false)
  * @param Team $team
  * @return string "private", "password" or "public".
  */
-function json_membership($team)
+function json_membership(Team $team): string
 {
-  switch ($team->get_show_members()) {
-    case "NO":  return "private";
-    case "PAS": return "password";
-    default:    return "public";
-  }
+    return match ($team->get_show_members()) {
+        "NO" => "private",
+        "PAS" => "password",
+        default => "public",
+    };
 }

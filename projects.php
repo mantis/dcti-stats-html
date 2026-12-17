@@ -25,4 +25,4 @@ if ($fh) {
 }
 
 include "templates/footer.php";
-?>
+

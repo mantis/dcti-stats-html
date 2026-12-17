@@ -106,8 +106,6 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
          . ($ord ? ' order by ' . implode(', ', $ord) : '');
  $result = $gdb->query($QSlist);
 
- $rows = $gdb->num_rows();
-
  // --- CPU / OS share breakdown, built from the (cpu,os) rows already
  // fetched above - no extra query needed. Uses whichever value column the
  // requested $view produced (lifetime total takes priority over yesterday).
@@ -115,15 +113,13 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
  $cpu_breakdown = array();
  $os_breakdown = array();
  if ($chart_value_field !== null) {
-   for ($i = 0; $i < $rows; $i++) {
-     $gdb->data_seek($i);
-     $par = $gdb->fetch_object();
+   while ($par = $gdb->fetch_object($result)) {
      $value = (float) $par->$chart_value_field;
-     if (strpos($view, 'c') !== false) {
+     if (str_contains($view, 'c')) {
        $cpuname = trim($par->cpuname);
        $cpu_breakdown[$cpuname] = (isset($cpu_breakdown[$cpuname]) ? $cpu_breakdown[$cpuname] : 0) + $value;
      }
-     if (strpos($view, 'o') !== false) {
+     if (str_contains($view, 'o')) {
        $osname = trim($par->osname);
        $os_breakdown[$osname] = (isset($os_breakdown[$osname]) ? $os_breakdown[$osname] : 0) + $value;
      }
@@ -242,12 +238,11 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
  print '</tr></thead><tbody>';
  $total_yesterday = 0;
  $total_overall = 0;
- for ($i = 0; $i<$rows; $i++) {
+ $gdb->data_seek( $result, 0);
+ while ($par = $gdb->fetch_object($result)) {
 ?>
 <tr>
 <?php
- $gdb->data_seek($i);
- $par = $gdb->fetch_object();
 
  $decimal_places=0;
  $firstd = $par->first;

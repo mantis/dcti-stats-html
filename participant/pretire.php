@@ -128,4 +128,4 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
   </div>
 <?php
 include "../templates/footer.php";
-?>
+

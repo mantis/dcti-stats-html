@@ -73,7 +73,7 @@ class Project {
     }
 
     /** @return string */
-    function get_type()
+    function get_type(): string
     {
         return $this -> _type;
     }
@@ -82,11 +82,11 @@ class Project {
      * Instantiates a new project object, and loads it with the specified project's information.
      *
      * @access public
-     * @return void
      * @param DB $dbPtr  the database connection to use.
      * @param int $id  the ID of the project to load.
+     *@return void
      */
-    function __construct($dbPtr, $id)
+    function __construct(DB $dbPtr, int $id)
     {
         $this -> _db = $dbPtr;
         $this -> _id = $id;
@@ -98,10 +98,10 @@ class Project {
      * Loads the requested participant object using the current database connection
      *
      * @access public
-     * @return bool true if the project was found.
      * @param int $id  the ID of the project to load.
+     *@return bool true if the project was found.
      */
-    function load($id)
+    function load(int $id): bool
     {
         $qs = "SELECT * FROM projects WHERE project_id = " . $this->_db->prepare_int($id);
         $prj_info = $this -> _db -> query_first_as($qs, ProjectRow::class);
@@ -119,7 +119,7 @@ class Project {
     }
 
     /** @return ProjectStats */
-    function get_current_stats()
+    function get_current_stats(): ProjectStats
     {
         if($this -> _stats == null) {
             $this -> _stats = new ProjectStats($this -> _db, $this -> _id);
@@ -128,4 +128,3 @@ class Project {
     }
 }
 
-?>

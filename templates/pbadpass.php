@@ -19,4 +19,4 @@
 	   help@distributed.net if you have any further questions
 	   regarding this change.</p>
 	</td></tr></table></div>";
-?>
+

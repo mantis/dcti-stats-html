@@ -25,5 +25,25 @@ final class ParticipantRow
     public string $motto = '';
     public ?string $dem_country = null;
     /** set by the list queries that show a public name */
-    public string $display_name = '';
+    //public string $display_name = '';
+
+    public string $display_name {
+        get => $this->get_display_name();
+    }
+
+    private function get_display_name(): string
+    {
+        // Emails are never shown publicly; modes 0, 8 and 9 fall back to the anonymous label.
+        if (in_array($this->listmode, [0, 1, 8, 9], true)) {
+            return 'XXParticipant #' . number_style_convert($this->id);
+        }
+
+        if ($this->listmode === 2) {
+            return trim($this->contact_name) === ''
+                ? 'XXParticipant #' . number_style_convert($this->id)
+                : $this->contact_name;
+        }
+
+        return 'Record error for #' . number_style_convert($this->id) . '!';
+    }
 }

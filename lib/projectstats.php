@@ -24,7 +24,7 @@ class ProjectStats {
      *
      * @return int
      */
-    function get_total_emails()
+    function get_total_emails(): int
     {
         $qs = "select count(*) from Email_Rank where PROJECT_ID=" . $this->_db->prepare_int($this->_id);
         return (int)$this -> _db -> query_value ($qs);
@@ -35,7 +35,7 @@ class ProjectStats {
      *
      * @return int
      */
-    function get_total_teams()
+    function get_total_teams(): int
     {
         $qs = "select count(*) from Team_Rank where PROJECT_ID=" . $this->_db->prepare_int($this->_id);
         return (int)$this -> _db -> query_value ($qs);
@@ -46,7 +46,7 @@ class ProjectStats {
      *
      * @return void
      */
-    private function load_totals()
+    private function load_totals(): void
     {
         if ($this->_tot_units !== null) return;
         $qs  = "SELECT SUM(work_units) AS tot_units, MAX(date)+1-MIN(date) AS time_working";
@@ -81,23 +81,11 @@ class ProjectStats {
      * @param DB $dbPtr  the database connection to use.
      * @param int $project  the project ID.
      */
-    function __construct($dbPtr,$project)
+    function __construct(DB $dbPtr, int $project)
     {
         $this->_db = $dbPtr;
         $this->_id = $project;
         $this->LoadCurrent($project);
-    }
-
-    /**
-     * Would load stats for a given date.
-     *
-     * @todo not implemented: does nothing.
-     * @param int $id  the project ID.
-     * @param string $date  the date to load.
-     * @return void
-     */
-    function load($id, $date)
-    {
     }
 
     /**
@@ -106,7 +94,7 @@ class ProjectStats {
      * @param int $id  ignored: the project ID given to the constructor is used.
      * @return void
      */
-    function loadCurrent($id)
+    function loadCurrent(int $id): void
     {
         // Get the latest record from Daily_Summary, store in $yest_totals
         $qs = "SELECT *
@@ -114,21 +102,7 @@ class ProjectStats {
                 WHERE project_id = " . $this->_db->prepare_int($this->_id) . "
                 ORDER BY date desc
                 LIMIT 1";
-        $this -> _state = $this -> _db -> query_first ($qs) ?: null;
-
-    }
-
-    /**
-     * Would load historical stats.
-     *
-     * @todo not implemented: does nothing.
-     * @param int $id  the project ID.
-     * @param string $start  the date to start from.
-     * @param int $days_back  how many days back to retrieve.
-     * @return void
-     */
-    function loadHistorical($id, $start, $days_back)
-    {
+        $this->_state = $this->_db->query_first($qs) ?: null;
     }
 
     /**
@@ -154,4 +128,3 @@ class ProjectStats {
     }
 }
 
-?>

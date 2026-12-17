@@ -5,7 +5,14 @@
  */
 final class ProjectRow
 {
+    /**
+     * @var string
+     */
     public string $status;
+
+    /**
+     * @var int
+     */
     public int $project_id;
     public ?string $start_date;
     public ?string $end_date;

@@ -80,4 +80,3 @@ function private_markup_walker(string $element): string {
   return htmlspecialchars($element, ENT_NOQUOTES);
 }
 
-?>

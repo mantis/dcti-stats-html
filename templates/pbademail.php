@@ -9,4 +9,4 @@
 		We can\"t find the email address that you entered, \"$tid\".
 	</p>
 	</td></tr></table></div>";
-?>
+

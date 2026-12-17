@@ -2,7 +2,6 @@
 # $Id: pc_money.php,v 1.7 2004/07/16 20:45:27 decibel Exp $
 # vi: ts=2 sw=2 tw=120 syntax=php
 
-
 include "../etc/global.php";
 
 $app = App::boot();
@@ -44,7 +43,7 @@ if( $np_winner <> 1 ) {
  $np_runnerup = 1;
  $nm_runnerup = "distributed.net";
 } else {
- $gdb->data_seek(1);
+ $gdb->data_seek($result, 1);
  $par = $gdb->fetch_object($result);
  $np_runnerup = $par->nonprofit;
  $nm_runnerup = $par->name;
@@ -96,7 +95,7 @@ print "
           <th class=\"thead text-right\">Supporters</th>
         </tr></thead>";
  for( $i=0; $i<$rows; $i++) {
-   $gdb->data_seek($i);
+   $gdb->data_seek($result, $i);
    $par = $gdb->fetch_object();
    $votes = number_style_convert($par->votes);
    $people = number_style_convert($par->people);
@@ -115,7 +114,7 @@ print "
       <div class=\"phead2 bg-slate-100 py-2 text-center\">Non-Profit Information and Links</div>
       <div class=\"divide-y divide-slate-100\">";
  for( $i=$rows-1; $i>=0; $i--) {
-   $gdb->data_seek($i);
+   $gdb->data_seek($result, $i);
    $par = $gdb->fetch_object($result);
    print "
         <div class=\"p-3\">

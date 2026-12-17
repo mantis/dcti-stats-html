@@ -3,6 +3,7 @@
         "phpstan/phpstan": "^2.4"
     },
   "require": {
-    "ext-pgsql": "*"
+    "ext-pgsql": "*",
+    "ext-gd": "*"
   }
 }

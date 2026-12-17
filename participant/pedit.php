@@ -50,37 +50,21 @@ if( $team > 0 ) {
         $teamptr = null;
 }
 
-$qs = "select * from STATS_nonprofit order by nonprofit";
-$npresult =  $gdb->query($qs);
-$nonprofits = $gdb->num_rows($npresult);
-
-$npoptions = "<option value=\"0\">None Selected</option>";
-for( $i = 0; $i < $nonprofits; $i++) {
-	$gdb->data_seek($i,$npresult);
-	$npdata = $gdb->fetch_object($npresult);
-	$npbuf = 0+$npdata->nonprofit;
-	if( $npbuf == $nonprofit) {
-		$selstring = "selected";
-	} else {
-		$selstring = "";
-	}
-	$npoptions .= "<option value=\"$npbuf\" $selstring>".safe_display($npdata->name)."</option>";
+$npresult = $gdb->query("select * from STATS_nonprofit order by nonprofit");
+$npoptions = '<option value="0">None Selected</option>';
+while ($npdata = $gdb->fetch_object($npresult)) {
+    $npbuf = (int) $npdata->nonprofit;
+    $sel = ($npbuf == $nonprofit) ? ' selected' : '';
+    $npoptions .= "<option value=\"$npbuf\"$sel>" . safe_display($npdata->name) . "</option>";
 }
 
-$qs = "select * from STATS_country order by country";
-$countryresult = $gdb->query($qs);
-$countries = $gdb->num_rows($countryresult);
+$countryresult = $gdb->query("select * from STATS_country order by country");
+$mycountry = $gpart->get_dem_country();
 
-$countryoptions = "<option value=\"\">None Selected</option>";
-for( $i = 0; $i < $countries; $i++) {
-	$gdb->data_seek($i,$countryresult);
-	$country = $gdb->fetch_object($countryresult);
-	if( $country->code == $gpart->get_dem_country() ) {
-		$selstring = "selected";
-	} else {
-		$selstring = "";
-	}
-	$countryoptions .= "<option value=\"$country->code\" $selstring>".safe_display($country->country)."</option>";
+$countryoptions = '<option value="">None Selected</option>';
+while ($country = $gdb->fetch_object($countryresult)) {
+    $sel = ($country->code == $mycountry) ? ' selected' : '';
+    $countryoptions .= "<option value=\"$country->code\"$sel>" . safe_display($country->country) . "</option>";
 }
 
 // Shared field styling, used inline below and in $lmlist's <select>.
@@ -301,7 +285,7 @@ $app->display_last_update();
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?=$label_cls?>" for="dem_yob">Year you were born</label>
-            <input id="dem_yob" name="dem_yob" value="<?=safe_display($gpart->get_dem_yob())?>" size="4" class="<?=$field_cls?>">
+            <input id="dem_yob" name="dem_yob" value="<?=$gpart->get_dem_yob()?>" size="4" class="<?=$field_cls?>">
           </div>
           <div>
             <label class="<?=$label_cls?>" for="dem_gender">Gender</label>

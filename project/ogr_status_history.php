@@ -108,11 +108,6 @@ $query = $gdb->query_bound($qs, array(
 				  strftime('%d-%b-%Y', $start_date),
 				  strftime('%d-%b-%Y', $end_date)
 				));
-if(!$query)
-{
-  print_usage_message("Database Query Failed.  Please review your URL reference.", true);
-  exit(1);
-}
 
 $results = $gdb->fetch_paged_result($query);
 $cnt = count($results);
@@ -187,5 +182,3 @@ else
   print_usage_message("Invalid Output Format Specified", true);
   exit(1);
 }
-
-?>

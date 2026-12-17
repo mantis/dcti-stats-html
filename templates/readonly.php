@@ -14,4 +14,4 @@
 	<p>
 	 Thanks for your patience.
 	</p></td></tr></table>";
-?>
+

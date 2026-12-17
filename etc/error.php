@@ -8,7 +8,7 @@
  */
 class ErrorHandler {
     /** @var array<string, string> */
-    var $error_types = array(
+    var array $error_types = array(
         'WARNING' => 'STATS WARNING',
         'NOTICE' => 'STATS NOTICE',
         'ERROR' => 'STATS ERROR',
@@ -16,11 +16,11 @@ class ErrorHandler {
     );
 
     /** @var bool */
-    var $verbose = false;
+    var bool $verbose = false;
     /** @var string|null */
-    var $proceed_url = null;
+    var ?string $proceed_url = null;
     /** @var bool */
-    var $_previous_errors = false;
+    var bool $_previous_errors = false;
 
     /**
      * Construct a new error handler.
@@ -28,7 +28,7 @@ class ErrorHandler {
      * @param bool $verbose  show file, line and stack trace on errors.
      * @param string|null $proceed_url  URL for the "Proceed" link, or null for none.
      */
-    function __construct($verbose = false, $proceed_url = null) {
+    function __construct(bool $verbose = false, ?string $proceed_url = null) {
         $this->verbose = $verbose;
         $this->proceed_url = $proceed_url;
     }
@@ -43,7 +43,7 @@ class ErrorHandler {
      * @param array<string, mixed>|null $errcontext - the context in which the error occurred (array).
      * @return bool false for suppressed errors (falls through to PHP's handler), true otherwise.
      */
-    function error_handler($errno, $errstr, $errfile, $errline, $errcontext = null) {
+    function error_handler(int $errno, string $errstr, string $errfile, int $errline, ?array $errcontext = null) {
         # Check if error reporting is turned off.
         # (PHP 8: @ no longer sets error_reporting() to 0, so test the bitmask.)
         if (!(error_reporting() & $errno)) {
@@ -51,6 +51,7 @@ class ErrorHandler {
         }
 
         switch ($errno) {
+            case E_USER_WARNING:
             case E_WARNING:
                 $this->inline_error($this->error_types['WARNING'], $errstr, $errfile, $errline, $errcontext);
                 break;
@@ -59,9 +60,6 @@ class ErrorHandler {
                 break;
             case E_USER_ERROR:
                 $this->halt_error($this->error_types['ERROR'], $errstr, $errfile, $errline, $errcontext);
-            case E_USER_WARNING:
-                $this->inline_error($this->error_types['WARNING'], $errstr, $errfile, $errline, $errcontext);
-                break;
             case E_USER_NOTICE:
                 # Used for debugging.
                 $this->inline_error($this->error_types['DEBUG'], $errstr, $errfile, $errline, $errcontext);
@@ -87,11 +85,12 @@ class ErrorHandler {
      * @param array<string, mixed>|null $errcontext - the context in which the error occurred (array).
      * @return void
      */
-    function inline_error($errtype, $errstr, $errfile, $errline, $errcontext = null) {
+    function inline_error(string $errtype, string $errstr, string $errfile, int $errline, ?array $errcontext = null): void
+    {
         global $debug;
 
         echo '<p style="color: red;">' . $errtype . ': ' . nl2br(htmlentities($errstr)) . '</p>';
-        if ($this->verbose == true || (isset($debug) && $debug == true)) { # verbose output
+        if ($this->verbose || (isset($debug) && $debug)) { # verbose output
             echo '<p style="color: red;">In file <b>' . htmlentities($errfile) . '</b> at line <b>' . $errline . '</b></p>';
         }
     }
@@ -118,7 +117,7 @@ class ErrorHandler {
         // yet - detect that and provide a minimal styled document of our
         // own in that case.
         $output_buffer = ob_get_length() ? ob_get_contents() : '';
-        $has_layout = (strpos($output_buffer, '<body') !== false);
+        $has_layout = (str_contains($output_buffer, '<body'));
 
         if (ob_get_length()) {
             ob_end_flush();
@@ -147,7 +146,7 @@ class ErrorHandler {
             <?php } else { ?>
             <p class="mt-4"><a class="text-sm font-medium text-indigo-600 hover:text-indigo-500" href="<?php echo htmlentities($this->proceed_url); ?>">Proceed</a></p>
             <?php } ?>
-            <?php if ($this->verbose == true || (isset($debug) && $debug == true)) { # verbose output ?>
+            <?php if ($this->verbose || (isset($debug) && $debug)) { # verbose output ?>
             <div class="mt-4 border-t border-red-200 pt-4 text-left text-xs text-slate-600">
                 <p>Full path: <?php echo htmlentities($errfile); ?></p>
                 <p>Line: <?php echo $errline; ?></p>
@@ -206,7 +205,8 @@ class ErrorHandler {
      * @param int $unshift - the amount of frames to unshift from the stack trace.
      * @return void
      */
-    function print_stack_trace($unshift = 1) {
+    function print_stack_trace(int $unshift = 1): void
+    {
         $stack = debug_backtrace();
 
         while ($unshift-- > 0) {

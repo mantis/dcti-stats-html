@@ -41,7 +41,7 @@ $nonprofits = $gdb->num_rows($npresult);
   
 $npoptions = "<option value=\"0\">None Selected</option>";
 for( $i = 0; $i < $nonprofits; $i++) {
-	$gdb->data_seek($i,$npresult);
+	$gdb->data_seek($npresult, $i);
 	$npdata = $gdb->fetch_object($npresult);
 	$npbuf = 0+$npdata->nonprofit;
 	if( $npbuf == $nonprofit) {
@@ -59,7 +59,7 @@ $countries = $gdb->num_rows($countryresult);
 
 $countryoptions = "<option value=\"\">None Selected</option>";
 for( $i = 0; $i < $countries; $i++) {
-	$gdb->data_seek($i,$countryresult);
+	$gdb->data_seek($countryresult, $i);
 	$country = $gdb->fetch_object($countryresult);
 	if( $country->code == $gpart->get_dem_country() ) {
 		$selstring = "selected";

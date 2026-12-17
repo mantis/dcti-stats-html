@@ -9,4 +9,4 @@
 	 That's not the correct password for this team.
 	</p>
 	</td></tr></table></div>";
-?>
+

@@ -146,7 +146,7 @@ if ($step === 1) {
     <div class="mx-auto grid max-w-md gap-4">
       <div class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
         <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Team number</p>
-        <p class="mt-1 text-2xl font-bold tabular-nums text-red-700"><?=(int) $teamnum?></p>
+        <p class="mt-1 text-2xl font-bold tabular-nums text-red-700"><?=$teamnum?></p>
       </div>
     </div>
 
@@ -157,11 +157,11 @@ if ($step === 1) {
     <div class="mx-auto mt-6 max-w-md space-y-4 text-left text-sm">
       <div>
         <p class="text-slate-700">To edit your team information, use this page and enter the coordinator's email. We'll email you a login link:</p>
-        <a class="break-all text-indigo-600 hover:text-indigo-800 hover:underline" href="tmedit.php?team=<?=(int) $teamnum?>">https://stats.distributed.net/team/tmedit.php?team=<?=(int) $teamnum?></a>
+        <a class="break-all text-indigo-600 hover:text-indigo-800 hover:underline" href="tmedit.php?team=<?=$teamnum?>">https://stats.distributed.net/team/tmedit.php?team=<?=$teamnum?></a>
       </div>
       <div>
         <p class="text-slate-700">You should also join your team by using this link. This will require you to know your email address and your participant password.</p>
-        <a class="break-all text-indigo-600 hover:text-indigo-800 hover:underline" href="/participant/pjointeam.php?team=<?=(int) $teamnum?>">https://stats.distributed.net/participant/pjointeam.php?team=<?=(int) $teamnum?></a>
+        <a class="break-all text-indigo-600 hover:text-indigo-800 hover:underline" href="/participant/pjointeam.php?team=<?=$teamnum?>">https://stats.distributed.net/participant/pjointeam.php?team=<?=$teamnum?></a>
       </div>
     </div>
   </div>

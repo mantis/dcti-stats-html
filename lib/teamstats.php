@@ -74,7 +74,7 @@ class TeamStats
      * @param \stdClass $obj  a team_rank row, possibly joined with stats_team.
      * @return void
      */
-    function explode(&$obj)
+    function explode(&$obj): void
     {
         $this->_state =& $obj;
     }

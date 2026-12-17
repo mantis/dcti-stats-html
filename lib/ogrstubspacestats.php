@@ -8,46 +8,46 @@
  */
 class OGRStubspaceStats {
     /** @var DB database connection */
-    var $_db;
+    var DB $_db;
     /** @var Project the current project */
-    var $_project;
+    var Project $_project;
     /** @var int|null unused */
-    var $_stubspace_id;
+    var ?int $_stubspace_id;
     /** @var OGRStubspaceStatsRow row from ogr_stubspace_stats (empty if none was loaded) */
-    var $_state;
+    var OGRStubspaceStatsRow $_state;
 
     /** @return int the project ID. */
-    function get_project_id()
+    function get_project_id(): int
     {
       return $this->_state->project_id;
     }
 
     /** @return int the stubspace ID. */
-    function get_stubspace_id()
+    function get_stubspace_id(): int
     {
       return $this->_state->stubspace_id;
     }
 
     /** @return string the date these stats are for. */
-    function get_stats_date()
+    function get_stats_date(): string
     {
       return $this->_state->stats_date;
     }
 
     /** @return int stubs completed. */
-    function get_stubs_done()
+    function get_stubs_done(): int
     {
       return (int)$this->_state->stubs_done;
     }
 
     /** @return int stubs verified. */
-    function get_stubs_verified()
+    function get_stubs_verified(): int
     {
       return (int)$this->_state->stubs_verified;
     }
 
     /** @return int change in stubs done since the previous day. */
-    function get_stub_delta()
+    function get_stub_delta(): int
     {
       return (int)$this->_state->stub_delta;
     }
@@ -195,7 +195,7 @@ class OGRStubspaceStats {
      * @param \stdClass $stats  an ogr_stubspace_stats row.
      * @return void
      */
-    function explode($stats)
+    function explode(stdClass $stats): void
     {
       $this->_state = OGRStubspaceStatsRow::fromObject($stats);
     }

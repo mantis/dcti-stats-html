@@ -29,7 +29,7 @@ class OGRStubspace
      * @param Project $prjPtr  the current project.
      * @param int $id  the ID of the stubspace to load; omit to create an empty object (see explode()).
      */
-    function __construct($dbPtr, $prjPtr, $id = -1)
+    function __construct(DB $dbPtr, Project $prjPtr, int $id = -1)
     {
         $this -> _db = $dbPtr;
         $this -> _project = $prjPtr;
@@ -45,7 +45,7 @@ class OGRStubspace
     /**
      * @return int the project ID.
      */
-    function get_project_id()
+    function get_project_id(): int
     {
         return $this -> _state -> project_id;
     }
@@ -53,7 +53,7 @@ class OGRStubspace
     /**
      * @return int the stubspace ID.
      */
-    function get_stubspace_id()
+    function get_stubspace_id(): int
     {
         return $this -> _state -> stubspace_id;
     }
@@ -61,15 +61,15 @@ class OGRStubspace
     /**
      * @return string the stubspace name.
      */
-    function get_name()
+    function get_name(): string
     {
         return $this -> _state -> name;
     }
 
     /**
-     * @return int|string the total number of stubs in this stubspace (as returned by the database).
+     * @return int the total number of stubs in this stubspace (as returned by the database).
      */
-    function get_total_stubs()
+    function get_total_stubs(): int
     {
         return $this -> _state -> total_stubs;
     }
@@ -80,7 +80,7 @@ class OGRStubspace
      * @param int $id  the ID of the stubspace to load.
      * @return void
      */
-    function load($id)
+    function load(int $id): void
     {
         $qs = 'SELECT project_id, stubspace_id, name, total_stubs FROM ogr_stubspace WHERE project_id = $1 AND stubspace_id = $2';
         $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $this->_project->get_id(), $id ), OGRStubspaceRow::class) ?: new OGRStubspaceRow();
@@ -93,7 +93,7 @@ class OGRStubspace
      *
      * @return OGRStubspaceStats
      */
-    function &get_current_stats()
+    function &get_current_stats(): ?OGRStubspaceStats
     {
         if($this->_stats == null)
         {
@@ -109,7 +109,7 @@ class OGRStubspace
      * @param DB $dbPtr  the database to read from.
      * @return OGRStubspace[]
      */
-    public static function &get_stubspace_list($prjPtr, $dbPtr)
+    public static function &get_stubspace_list(Project $prjPtr, DB $dbPtr): array
     {
       $qs = "SELECT project_id, stubspace_id, name, total_stubs FROM ogr_stubspace WHERE project_id = $1 ORDER BY stubspace_id ASC";
       $result = array();
@@ -134,7 +134,7 @@ class OGRStubspace
      * @param OGRStubspaceStats|null $stats  optional pre-loaded current stats.
      * @return void
      */
-    function explode($obj, $stats = null)
+    function explode(stdClass $obj, OGRStubspaceStats $stats = null): void
     {
         $this->_state = OGRStubspaceRow::fromObject($obj);
         $this->_stats =& $stats;

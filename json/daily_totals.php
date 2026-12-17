@@ -25,4 +25,4 @@ while ($row = $gdb->fetch_object($result)) {
   );
 }
 
-json_out(array('project-id' => (int) $project_id, 'days' => $days));
+json_out(array('project-id' => $project_id, 'days' => $days));

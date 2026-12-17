@@ -28,20 +28,17 @@
 
  // Fetch every row once into a plain array, used for both the bar chart
  // and the table below (avoids querying/seeking twice).
- $country = $gdb->query($qs);
- $countries = $gdb->num_rows();
  $country_rows = array();
- for ($i = 0; $i < $countries; $i++) {
-   $gdb->data_seek($i);
-   $par = $gdb->fetch_object($country);
-   $country_rows[] = array(
-     'code'    => $par->code,
-     'country' => $par->country,
-     'recs'    => (int) $par->recs,
-     'total'   => (float) $par->units_total,
-     'today'   => (float) $par->units_today,
-   );
- }
+ $result = $gdb->query($qs);
+ while ($par = $gdb->fetch_object($result)) {
+     $country_rows[] = array(
+            'code'    => $par->code,
+            'country' => $par->country,
+            'recs'    => (int) $par->recs,
+            'total'   => (float) $par->units_total,
+            'today'   => (float) $par->units_today,
+     );
+  }
 
  // Top 10 countries by the metric this view is sorted on, plus an "Other"
  // bucket for the remainder - a bar chart doesn't read well much past that.

@@ -29,11 +29,15 @@ function par_list($par, $stats, $proj_scale, $highlight = false)
 $gprojstats = $gproj->get_current_stats();
 
 // Get the participant's record from STATS_Participant and store it in $person
-$gpart = new Participant($gdb, $gproj, $id);
-if($gpart->get_id() == 0) {
+try {
+    $gpart = new Participant($gdb, $gproj, $id);
+    if($gpart->get_id() == 0) {
+        throw new Exception('No participant exists!');
+    }
+} catch (Exception $e) {
     $app->title = "Participant Summary - Error occured ";
     include "../templates/header.php";
-    include "../templates/error.inc";
+    include "../templates/error.php";
     include "../templates/footer.php";
     exit();
 }
@@ -75,6 +79,8 @@ $best_rate = number_format((($best_day_units*$constant_keys_in_one_block)/(86400
 ?>
   <div class="text-center">
     <h1 class="phead mb-4"><?=safe_display($gpart->get_display_name())?>'s stats</h1>
+
+    <p class="mb-4 text-sm"><a href="pall.php?id=<?=$id?>">See all projects</a></p>
 
     <?php if($gpart -> get_motto() <> '') { ?>
       <p class="italic text-slate-600 mb-4"><?=markup_to_html($gpart->get_motto())?></p>
