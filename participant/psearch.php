@@ -36,7 +36,7 @@ if (is_numeric($st)) {
   }
 
   // Execute the procedure to get the results
-  $result = Participant::get_search_list($st, 50, $gdb, $gproj);
+  $result = $app->participantStats->search($st, 50);
 }
 $rows = count($result);
 

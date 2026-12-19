@@ -124,7 +124,7 @@ if ($source == 'y') {
 }
 $app->title = $app->title . "$lo - $hi";
 
-$teamMembers =& Participant::get_team_list($team->get_id(), $source, $lo, $limit, $rows, $gdb, $gproj);
+$teamMembers = $app->participantStats->getTeamList($team->get_id(), $source, $lo, $limit, $rows);
 
 // Sanity check $low and $limit
 if ($low > $rows) {

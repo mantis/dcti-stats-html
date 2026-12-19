@@ -57,7 +57,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
 } elseif (isset($_REQUEST['ems']) && $_REQUEST['ems'] <> "") {
     // Step 2: pick the destination address from the matches.
     $ems = $_REQUEST['ems'];
-    $result = Participant::get_search_list_no_stats($ems, 50, $gdb);
+    $result = $app->participants->searchByEmail($ems, 50);
     $matches = array();
     foreach ($result as $row) {
         if ($row->id != $id) $matches[] = $row;

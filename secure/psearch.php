@@ -37,7 +37,7 @@ if (is_numeric($st)) {
   }
 
   // Execute the procedure to get the results
-  $result = Participant::get_search_list_no_stats_all($st, 50, $gdb);
+  $result = $app->participants->searchAllByEmail($st, 50);
 }
 $rows = count($result);
 

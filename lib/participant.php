@@ -31,11 +31,7 @@ class Participant {
      */
     function get_team_id(): int
     {
-        $qs  = 'SELECT team_id, last_date FROM team_joins WHERE id = $1 ORDER BY join_date DESC LIMIT 1;';
-        $res = $this->_db->query_bound_first_as($qs, array($this->_state->id), TeamJoinRow::class);
-        if($res !== false && $res->last_date === null)
-            return $res->team_id;
-        return 0;
+        return (new ParticipantRepository($this->_db))->getTeamId($this->get_id());
     }
 
     /**
@@ -55,8 +51,7 @@ class Participant {
         if($team_id < 0)
             return false;
 
-        $qs = 'SELECT p_teamjoin($1, $2);';
-        $this->_db->query_bound($qs, array( $this->get_id(), $team_id ) );
+        (new ParticipantRepository($this->_db))->joinTeam($this->get_id(), $team_id);
         return true;
     }
 
@@ -245,7 +240,7 @@ class Participant {
      */
     function get_friends(int $index = -1)
     {
-        if($this->_friends == null)
+        if ($this->_friends === null)
             $this->_friends =& $this->load_friend_data();
 
         if($index == -1)
@@ -272,32 +267,16 @@ class Participant {
     /**
      * Writes the friends list set by set_friends() to the database. Called by save().
      *
-     * @return string|bool "" if there was nothing to save, true on success, false on a query failure.
+     * @return string|bool "" if there was nothing to save, true after saving.
      */
     function save_friends()
     {
-        // If friends is not yet set, then don't try to save it
-        if($this->_friends == null)
+        if (!is_string($this->_friends[0] ?? null)) {
             return "";
-
-        // If the first item in the friends array is an object, don't save
-        // since this means that set_friends was never called, so no change could be made
-        if(is_object($this->_friends[0]))
-            return "";
-
-        // This routine saves current friend data to the database
-        $qs = 'DELETE FROM stats_participant_friend WHERE id = $1;';
-        $this->_db->query_bound($qs, array( $this->_state->id ));
-
-        foreach($this->_friends as $friend)
-        {
-            $friend = is_string($friend) ? (int) $friend : 0;
-            if($friend > 0)
-            {
-                $qs  = 'INSERT INTO stats_participant_friend (id, friend) VALUES ($1, $2)';
-                $this->_db->query_bound($qs, array( $this->_state->id, $friend ));
-           }
         }
+
+        $ids = array_map('intval', $this->_friends);
+        (new ParticipantRepository($this->_db))->replaceFriends($this->get_id(), $ids);
         return true;
     }
 
@@ -308,32 +287,9 @@ class Participant {
      */
     function &load_friend_data(): array
     {
-
-        $qs  = 'SELECT p.*, r.*, r.last_date - r.first_date + 1 AS days_working,';
-        $qs .= '                r.overall_rank_previous - r.overall_rank as overall_change,';
-        $qs .= '                r.day_rank_previous - r.day_rank as day_change';
-        $qs .= '            FROM stats_participant_friend pf, email_rank r, stats_participant p';
-        $qs .= '        WHERE pf.id = $1' ;
-        $qs .= '          AND p.listmode < 10 AND r.project_id = $2';
-        $qs .= '          AND pf.friend = r.id';
-        $qs .= '          AND pf.friend = p.id';
-        $qs .= '        ORDER BY r.overall_rank ASC, r.work_total ASC';
-
-        $queryData = $this->_db->query_bound($qs, array( $this->get_id(), $this->_project->get_id() ));
-        $result =& $this->_db->fetch_paged_result($queryData);
-        $cnt = count($result);
-	    $retVal = [];
-        for($i = 0; $i < $cnt; $i++) {
-            $partTmp = new Participant($this->_db, $this->_project);
-            $statsTmp = new ParticipantStats($this->_db, $this->_project);
-            $statsTmp->explode($result[$i]);
-            $partTmp->explode($result[$i], $statsTmp);
-            $retVal[] = $partTmp;
-            unset($partTmp);
-            unset($statsTmp);
-        }
-
-        return $retVal;
+        $repository = new ParticipantStatsRepository($this->_db, $this->_project);
+        $friends = $repository->getFriends($this->get_id());
+        return $friends;
     }
 
     /**
@@ -346,7 +302,7 @@ class Participant {
      */
     function get_neighbors($index = -1)
     {
-        if($this->_neighbors == null)
+        if ($this->_neighbors === null)
             $this->_neighbors =& $this->load_neighbor_data();
 
         if($index == -1)
@@ -360,50 +316,12 @@ class Participant {
      *
      * @return Participant[]
      */
-    function &load_neighbor_data()
+    function &load_neighbor_data(): array
     {
-        $mystats = $this->get_current_stats();
-        $baserank = $mystats->get_stats_item("overall_rank");
-        $qs  = 'SELECT *, last_date - first_date + 1 AS days_working,';
-        $qs .= '              overall_rank_previous - overall_rank as overall_change,';
-        $qs .= '              day_rank_previous - day_rank as day_change';
-        $qs .= '         FROM (';
-        $qs .= '                SELECT *';
-        $qs .= '                    FROM (SELECT *';
-        $qs .= '                                FROM email_rank r, stats_participant p';
-        $qs .= '                                WHERE r.overall_rank >= ($1 -3)';
-        $qs .= '                                    AND r.overall_rank <= ($1 +3)';
-        $qs .= '                                    AND p.listmode < 10 AND r.project_id = $2';
-        $qs .= '                                    AND r.id = p.id';
-        $qs .= '                                LIMIT 7';
-        $qs .= '                            ) a';
-        $qs .= '                UNION';
-        $qs .= '                SELECT *';
-        $qs .= '                    FROM email_rank r, stats_participant p';
-        $qs .= '                    WHERE p.id = $3';
-        $qs .= '                        AND p.listmode < 10 AND r.project_id = $2';
-        $qs .= '                        AND r.id = p.id';
-        $qs .= '              ) a';
-        $qs .= '        ORDER BY overall_rank ASC, work_total ASC';
-
-        $queryData = $this->_db->query_bound($qs, array( is_numeric($baserank) ? (int)$baserank : 0, 
-                                                         $this->_project->get_id(),
-                                                         $this->_state->id
-                                                     ));
-        $result =& $this->_db->fetch_paged_result($queryData);
-        $cnt = count($result);
-        $retVal = [];
-        for($i = 0; $i < $cnt; $i++) {
-            $partTmp = new Participant($this->_db, $this->_project);
-            $statsTmp = new ParticipantStats($this->_db, $this->_project);
-            $statsTmp->explode($result[$i]);
-            $partTmp->explode($result[$i], $statsTmp);
-            $retVal[] = $partTmp;
-            unset($partTmp);
-            unset($statsTmp);
-        }
-
-        return $retVal;
+        $rank = $this->get_current_stats()->get_stats_item('overall_rank');
+        $repository = new ParticipantStatsRepository($this->_db, $this->_project);
+        $neighbors = $repository->getNeighbors($this->get_id(), is_numeric($rank) ? (int)$rank : 0);
+        return $neighbors;
     }
 
     /**
@@ -628,11 +546,8 @@ class Participant {
      */
     function load(int $id, bool $include_banned = false): void
     {
-        if ($include_banned)
-            $qs = 'SELECT * FROM stats_participant WHERE id = $1';
-        else
-            $qs = 'SELECT * FROM stats_participant WHERE id = $1 AND listmode < 10';
-        $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $id ), ParticipantRow::class) ?: new ParticipantRow();
+        $repository = new ParticipantRepository($this->_db);
+        $this->_state = $repository->find($id, $include_banned) ?? new ParticipantRow();
     }
 
     /**
@@ -644,11 +559,8 @@ class Participant {
      */
     function load_by_email(string $email, bool $include_banned = false): void
     {
-        if ($include_banned)
-            $qs = 'SELECT * FROM stats_participant WHERE lower(email) = lower($1)';
-        else
-            $qs = 'SELECT * FROM stats_participant WHERE lower(email) = lower($1) AND listmode < 10';
-        $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $email ), ParticipantRow::class) ?: new ParticipantRow();
+        $repository = new ParticipantRepository($this->_db);
+        $this->_state = $repository->findByEmail($email, $include_banned) ?? new ParticipantRow();
     }
 
     /**
@@ -708,13 +620,8 @@ class Participant {
         else
         $this->_state = $res;
 
-        // If the _friends var is not an array, we can't save it
-        if(is_array($this->_friends))
-        {
-            if(!$this->save_friends())
-                $chkResult = "Error Saving Friend Information.\n";
-            else
-                $this->_friends = null; // reset the friends array, current is invalid
+        if ($chkResult === "" && $this->save_friends() === true) {
+            $this->_friends = null;
         }
 
         if($chkResult != "")
@@ -772,228 +679,6 @@ class Participant {
             $this->_stats = new ParticipantStats($this->_db, $this->_project, $this->get_id());
         }
         return $this->_stats;
-    }
-
-    /**
-     * Returns a page of participants ranked by overall or yesterday's work.
-     *
-     * "Yesterday" lists skip participants who did no work yesterday.
-     *
-     * @param string $source  'y' for yesterday's rank, anything else for overall rank.
-     * @param int $start  the first rank to return.
-     * @param int $limit  the number of participants to return.
-     * @param DB $db  the database to read from.
-     * @param Project $project  the project to rank within.
-     * @return Participant[] each with its stats loaded.
-     */
-    public static function &get_ranked_list($source, $start, $limit, &$db, &$project)
-    {
-        // First, we need to determine which query to run...
-        if ($source == 'y') {
-            $rank_field = 'day_rank';
-            $work_field = 'work_today';
-        } else {
-            $rank_field = 'overall_rank';
-            $work_field = 'work_total';
-        }
-
-        // Careful, the following query has some column names that
-        // variable substitions and cannot be passed via query_bound.
-        $qs  = "SELECT r.id, to_char(r.first_date, 'dd-Mon-YYYY') as first_date, to_char(r.last_date, 'dd-Mon-YYYY') as last_date,";
-        $qs .= "                r.$work_field as blocks, last_date - first_date + 1 AS days_working,";
-        $qs .= "                r.$rank_field as rank, r." . $rank_field . "_previous - r.$rank_field as change,";
-        $qs .= "                p.email, p.listmode, p.contact_name";
-        $qs .= "        FROM email_rank r, stats_participant p";
-        $qs .= "        WHERE r.$rank_field BETWEEN $1 AND $2";
-        $qs .= "            AND r.project_id = $3";
-        $qs .= "            AND p.listmode < 10";
-        $qs .= "            AND r.id = p.id";
-        // Everyone idle yesterday shares one tied day rank; they do not belong in a "yesterday" list.
-        if ($source == 'y') $qs .= "            AND r.work_today > 0";
-        $qs .= "        ORDER BY r.$rank_field, r.$work_field DESC LIMIT 100";
-        $queryData = $db->query_bound($qs, array( (int)$start,
-                                                  ($start + $limit),
-                                                  $project->get_id()
-                                                  ));
-        $result =& $db->fetch_paged_result($queryData, 0, $limit);
-        $cnt = count($result);
-
-	$retVal = [];
-
-        for($i = 0; $i < $cnt; $i++) {
-            $partTmp = new Participant($db, $project);
-            $statsTmp = new ParticipantStats($db, $project);
-            $statsTmp->explode($result[$i]);
-            $partTmp->explode($result[$i], $statsTmp);
-            $retVal[] = $partTmp;
-            unset($partTmp);
-            unset($statsTmp);
-        }
-        return $retVal;
-    }
-
-    /**
-     * Searches participants by email address (substring match).
-     *
-     * @param string $sstr  the search text.
-     * @param int $limit  the maximum number of results.
-     * @param DB $db  the database to read from.
-     * @param Project $project  the project whose stats to load.
-     * @return Participant[] best overall rank first, each with its stats loaded.
-     */
-    public static function &get_search_list($sstr, $limit, &$db, &$project)
-    {
-        $sstr = strtolower( trim( $sstr ) );
-
-        // The query to run...
-        $qs  = "SELECT p.*,r.*, to_char(first_date, 'dd-Mon-YYYY') as first_date,";
-        $qs .= "                 to_char(last_date, 'dd-Mon-YYYY') as last_date,";
-        $qs .= '                 work_total, work_today,';
-        $qs .= '                 last_date - first_date +1 AS days_working,';
-        $qs .= '                 overall_rank_previous - overall_rank AS rank_change';
-        $qs .= '        FROM email_rank r,stats_participant p';
-        $qs .= '        WHERE p.id = r.id';
-        $qs .= '            AND lower(email) like $1';
-        $qs .= '            AND listmode <= 10';
-        $qs .= '            AND project_id = $2';
-        $qs .= '        ORDER BY overall_rank ASC';
-        $qs .= '         LIMIT $3';
-
-        // Actually run the query...
-        $queryData = $db->query_bound($qs, array( "%$sstr%", $project->get_id(), (int)$limit ));
-        $result =& $db->fetch_paged_result($queryData, 1, $limit);
-        $cnt = count($result);
-
-	$retVal = [];
-
-        for($i = 0; $i < $cnt; $i++)
-        {
-            $partTmp = new Participant($db, $project);
-            $statsTmp = new ParticipantStats($db, $project);
-            $statsTmp->explode($result[$i]);
-            $partTmp->explode($result[$i], $statsTmp);
-            $retVal[] = $partTmp;
-            unset($partTmp);
-            unset($statsTmp);
-        }
-
-        return $retVal;
-    }
-
-    /**
-     * Searches participants by email address, returning bare rows without stats.
-     *
-     * @param string $sstr  the search text.
-     * @param int $limit  the maximum number of results.
-     * @param DB $db  the database to read from.
-     * @return ParticipantRow[] rows with id, email (lower-cased), listmode, contact_name and display_name.
-     */
-    public static function &get_search_list_no_stats($sstr, int $limit, DB &$db)
-    {
-        $sstr = strtolower($sstr);
-
-        // The query to run...
-        $qs = 'SELECT id, lower(email) AS email, listmode, contact_name
-                FROM stats_participant
-                WHERE lower(email) like $1
-                    AND listmode <= 10
-                LIMIT $2';
-
-        // Actually run the query...
-        $queryData = $db->query_bound($qs, array("%$sstr%", $limit));
-        $retVal = [];
-        while ($obj = $db->fetch_object($queryData, 'ParticipantRow')) {
-            $retVal[] = $obj;
-        }
-
-        return $retVal;
-    }
-
-    /**
-     * Like get_search_list_no_stats(), but ignores list mode, so it also finds hidden and banned participants.
-     *
-     * @param string $sstr  the search text.
-     * @param int $limit  the maximum number of results.
-     * @param DB $db  the database to read from.
-     * @return ParticipantRow[] rows with id and email (lower-cased).
-     */
-    public static function &get_search_list_no_stats_all($sstr, $limit, &$db)
-    {
-        $sstr = strtolower($sstr);
-
-        // The query to run...
-        $qs = 'SELECT id, lower(email) AS email
-                FROM stats_participant
-                WHERE lower(email) like $1
-                LIMIT $2';
-        // Actually run the query...
-        $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$limit ));
-	    $retVal = [];
-        while($obj = $db->fetch_object($queryData))
-        {
-            $retVal[] = $obj;
-        }
-
-        return $retVal;
-    }
-
-    /**
-     * Returns a page of a team's members, ordered by their work for the team.
-     *
-     * Only members with work in the chosen period are included.
-     *
-     * @param int $teamid  the team ID.
-     * @param string $source  'y' for yesterday's work, anything else for overall.
-     * @param int $start  the first row to return.
-     * @param int $limit  the number of members to return.
-     * @param int $total  [output] the number of members the query matched.
-     * @param DB $db  the database to read from.
-     * @param Project $project  the project to read stats for.
-     * @return Participant[] each with its stats loaded.
-     */
-    public static function &get_team_list($teamid, $source, $start, $limit, &$total, &$db, &$project)
-    {
-        // First, we need to determine which query to run...
-        if($source == 'y') {
-            $rank_field = 'day_rank';
-            $field = 'work_today';
-            $other_field = 'work_total';
-        } else {
-            $rank_field = 'overall_rank';
-            $field = 'work_total';
-            $other_field = 'work_today';
-        }
-
-        // Careful, the following query has some column names that
-        // variable substitions and cannot be passed via query_bound.
-        $qs  = "SELECT p.*, tm.work_total, tm.work_today, to_char(tm.first_date, 'dd-Mon-YYYY') AS first_date,";
-        $qs .= "                 to_char(tm.last_date, 'dd-Mon-YYYY') AS last_date,";
-        $qs .= "                 er.$rank_field as rank, (er.{$rank_field}_previous - er.$rank_field) as rank_change";
-        $qs .= "        FROM team_members tm, stats_participant p, email_rank er";
-        $qs .= "        WHERE tm.project_id = $1 ";
-        $qs .= "            AND tm.team_id = $2 ";
-        $qs .= "            AND tm.$field > 0";
-        $qs .= "            AND p.id = tm.id";
-        $qs .= "            AND tm.id = er.id";
-        $qs .= "            AND tm.project_id = er.project_id";
-        $qs .= "        ORDER BY tm.$field DESC, tm.$other_field DESC;";
-
-        $queryData = $db->query_bound($qs, array( $project->get_id(), (int)$teamid ));
-        $result =& $db->fetch_paged_result($queryData, $start, $limit);
-        $cnt = count($result);
-	$retVal = [];
-        for($i = 0; $i < $cnt; $i++)
-        {
-            $parTmp = new Participant($db, $project);
-            $statsTmp = new ParticipantStats($db, $project);
-            $statsTmp->explode($result[$i]);
-            $parTmp->explode($result[$i], $statsTmp);
-            $retVal[] = $parTmp;
-            unset($parTmp);
-            unset($statsTmp);
-        }
-
-        return $retVal;
     }
 
     /**

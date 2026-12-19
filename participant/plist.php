@@ -8,7 +8,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $source = $app->source;
@@ -41,7 +40,7 @@ include "../templates/header.php";
       </tr></thead>
 <?php
 
-$plist = Participant::get_ranked_list($source, $lo, $limit, $gdb, $gproj);
+$plist = $app->participantStats->getRankedList($source, $lo, $limit);
 $totalblocks = (float) 0;
 $i = 0;
 if ($plist) {

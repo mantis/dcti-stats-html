@@ -28,6 +28,15 @@ final class App
 
     public DB $db;
     public Project $project;
+
+    public private(set) ParticipantRepository $participants {
+        get => $this->participants ??= new ParticipantRepository($this->db);
+    }
+
+    public private(set) ParticipantStatsRepository $participantStats {
+        get => $this->participantStats ??= new ParticipantStatsRepository($this->db, $this->project);
+    }
+
     /** @var Paging ?low= and ?limit= */
     public Paging $paging;
 

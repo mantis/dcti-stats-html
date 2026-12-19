@@ -32,7 +32,7 @@ if ($show == "PAS" && $pass != $team->get_show_password()) {
 }
 
 $source = (($_GET['source'] ?? '') == 'y') ? 'y' : 'o';
-$members = Participant::get_team_list($tm, $source, $low, $limit, $rows, $gdb, $gproj);
+$members = $app->participantStats->getTeamList($tm, $source, $low, $limit, $rows);
 
 $list = array();
 foreach ($members as $i => $m) {

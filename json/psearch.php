@@ -23,7 +23,7 @@ if (is_numeric($st)) {
   }
 } else {
   if (strlen($st) < 3) json_error("Search text must be at least 3 characters", 400, 1);
-  $rows = Participant::get_search_list_no_stats($st, $limit, $gdb);
+  $rows = $app->participants->searchByEmail($st, $limit);
 }
 
 $results = array();

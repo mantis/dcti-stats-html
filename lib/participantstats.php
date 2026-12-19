@@ -49,17 +49,8 @@ class ParticipantStats {
      */
     function load(int $id, Project &$project): bool
     {
-        $qs  = "SELECT last_date + 1 - first_date as Days_Working,";
-        $qs .= "                day_rank, overall_rank,";
-        $qs .= "                work_today, work_total,";
-        $qs .= "                overall_rank_previous-overall_rank as overall_change,";
-        $qs .= "                day_rank_previous-day_rank as day_change, ";
-	$qs .= "		first_date, last_date ";
-        $qs .= "        FROM email_rank ";
-        $qs .= "        WHERE id = " . $this->_db->prepare_int($id);
-        $qs .= "            AND project_id = " . $this->_db->prepare_int($project->get_id());
-
-        $this -> _state = $this -> _db -> query_first ($qs);
+        $repository = new ParticipantStatsRepository($this->_db, $project);
+        $this->_state = $repository->find($id) ?? false;
         return $this -> are_stats_loaded();
     }
 
@@ -73,19 +64,8 @@ class ParticipantStats {
      */
     function get_stats_history(int $lastdays = -1): ?array
     {
-        $qs  = "SELECT to_char(date, 'dd-Mon-yyyy') as stats_date,";
-        $qs .= "              SUM(work_units) as work_units";
-        $qs .= "       FROM email_contrib ec, stats_participant sp";
-        $qs .= "       WHERE ec.project_id=" . $this->_db->prepare_int($this->_project->get_id());
-        $qs .= "         AND (sp.id=".$this->_id." or sp.retire_to=" . $this->_db->prepare_int($this->_id).")";
-        $qs .= "         AND ec.id=sp.id";
-        $qs .= "       GROUP BY date";
-        $qs .= "       ORDER BY date DESC";
-        if ($lastdays > 0) {
-            $qs .= " LIMIT " . $this->_db->prepare_int($lastdays);
-        }
-        $dbstatshist = $this->_db->query($qs);
-        $this->_history = $this->_db->fetch_paged_result($dbstatshist);
+        $repository = new ParticipantStatsRepository($this->_db, $this->_project);
+        $this->_history = $repository->history($this->_id, $lastdays);
         return $this->_history;
     }
 
