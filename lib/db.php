@@ -76,18 +76,13 @@ class DB
     /**
      * Makes $query_id the current result (if one is given) and returns it.
      *
-     * @param Result|null $query_id a result
+     * @param Result $query_id a result
      * @return Result
      * @throws Exception
      */
-    function _result(Result $query_id = null)
+    function _result(Result $query_id)
     {
-        if ($query_id instanceof Result) {
-            $this->_query_id = $query_id;
-        }
-        if ($this->_query_id === null) {
-            throw new Exception("Invalid Query ID");
-        }
+        $this->_query_id = $query_id;
         return $this->_query_id;
     }
 
@@ -191,7 +186,7 @@ class DB
      * @param Result $query_id the result to read.
      * @param int $start 1-based first row to return, or -1 for the start.
      * @param int $limit most rows to return, or -1 for all.
-     * @return \stdClass[]
+     * @return stdClass[]
      * @throws Exception
      */
     function &fetch_paged_result(Result $query_id, int $start = -1, int $limit = -1): array
@@ -228,7 +223,7 @@ class DB
      * don't have to loop
      *
      * @param string $query_string the SQL to run.
-     * @return \stdClass|false the first row, or false if there is none.
+     * @return stdClass|false the first row, or false if there is none.
      * @throws Exception
      */
     function query_first(string $query_string)
@@ -248,7 +243,7 @@ class DB
      * @return string|null the value as Postgres sends it, or null for SQL NULL or no row.
      * @throws Exception
      */
-    function query_value(string $query_string)
+    function query_value(string $query_string): ?string
     {
         $query_id = $this->query($query_string);
         $value = pg_fetch_result($query_id, 0, 0);
@@ -262,6 +257,7 @@ class DB
      * @param string $query_string the SQL to run.
      * @param list<mixed> $arr_parms the placeholder values.
      * @return string|null the first column of the first row, or null for SQL NULL or no row.
+     * @throws Exception
      */
     function query_bound_value(string $query_string, array $arr_parms)
     {
@@ -279,6 +275,7 @@ class DB
      * @param string $query_string the SQL to run.
      * @param class-string<T> $class the row class, eg. ProjectRow::class.
      * @return T|false the first row, or false if there is none.
+     * @throws Exception
      */
     function query_first_as($query_string, $class)
     {
@@ -296,6 +293,7 @@ class DB
      * @param list<mixed> $arr_parms the placeholder values.
      * @param class-string<T> $class the row class.
      * @return T|false the first row, or false if there is none.
+     * @throws Exception
      */
     function query_bound_first_as(string $query_string, array $arr_parms, $class)
     {
@@ -312,7 +310,8 @@ class DB
      *
      * @param string $query_string the SQL to run, with $1, $2... placeholders.
      * @param list<mixed> $arr_parms the placeholder values.
-     * @return \stdClass|false the first row, or false if there is none.
+     * @return stdClass|false the first row, or false if there is none.
+     * @throws Exception
      */
     function query_bound_first(string $query_string, array $arr_parms)
     {

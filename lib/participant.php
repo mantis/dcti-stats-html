@@ -46,7 +46,6 @@ class Participant {
      */
     function join_team(int $team_id): bool
     {
-        $team_id = (int) $team_id;
         // Only call team join if they are not already on this team
         if($team_id == $this->get_team_id()) return true;
 
@@ -57,7 +56,7 @@ class Participant {
             return false;
 
         $qs = 'SELECT p_teamjoin($1, $2);';
-        $this->_db->query_bound($qs, array( (int)$this->get_id(), (int)$team_id ) );
+        $this->_db->query_bound($qs, array( $this->get_id(), $team_id ) );
         return true;
     }
 
@@ -307,8 +306,9 @@ class Participant {
      *
      * @return Participant[]
      */
-    function &load_friend_data()
+    function &load_friend_data(): array
     {
+
         $qs  = 'SELECT p.*, r.*, r.last_date - r.first_date + 1 AS days_working,';
         $qs .= '                r.overall_rank_previous - r.overall_rank as overall_change,';
         $qs .= '                r.day_rank_previous - r.day_rank as day_change';
@@ -319,12 +319,10 @@ class Participant {
         $qs .= '          AND pf.friend = p.id';
         $qs .= '        ORDER BY r.overall_rank ASC, r.work_total ASC';
 
-        $queryData = $this->_db->query_bound($qs, array( (int)$this->get_id(),
-                                                         (int)$this->_project->get_id() ));
-        $total = $this->_db->num_rows($queryData);
+        $queryData = $this->_db->query_bound($qs, array( $this->get_id(), $this->_project->get_id() ));
         $result =& $this->_db->fetch_paged_result($queryData);
         $cnt = count($result);
-	$retVal = [];
+	    $retVal = [];
         for($i = 0; $i < $cnt; $i++) {
             $partTmp = new Participant($this->_db, $this->_project);
             $statsTmp = new ParticipantStats($this->_db, $this->_project);
@@ -389,10 +387,9 @@ class Participant {
         $qs .= '        ORDER BY overall_rank ASC, work_total ASC';
 
         $queryData = $this->_db->query_bound($qs, array( is_numeric($baserank) ? (int)$baserank : 0, 
-                                                         (int)$this->_project->get_id(),
+                                                         $this->_project->get_id(),
                                                          $this->_state->id
                                                      ));
-        $total = $this->_db->num_rows($queryData);
         $result =& $this->_db->fetch_paged_result($queryData);
         $cnt = count($result);
         $retVal = [];
@@ -796,12 +793,11 @@ class Participant {
      * @param string $source  'y' for yesterday's rank, anything else for overall rank.
      * @param int $start  the first rank to return.
      * @param int $limit  the number of participants to return.
-     * @param int $total  [output] the number of rows the query matched.
      * @param DB $db  the database to read from.
      * @param Project $project  the project to rank within.
      * @return Participant[] each with its stats loaded.
      */
-    public static function &get_ranked_list($source, $start, $limit, &$total, &$db, &$project)
+    public static function &get_ranked_list($source, $start, $limit, &$db, &$project)
     {
         // First, we need to determine which query to run...
         if ($source == 'y') {
@@ -827,8 +823,8 @@ class Participant {
         if ($source == 'y') $qs .= "            AND r.work_today > 0";
         $qs .= "        ORDER BY r.$rank_field, r.$work_field DESC LIMIT 100";
         $queryData = $db->query_bound($qs, array( (int)$start,
-                                                  (int)($start + $limit),
-                                                  (int)$project->get_id()
+                                                  ($start + $limit),
+                                                  $project->get_id()
                                                   ));
         $result =& $db->fetch_paged_result($queryData, 0, $limit);
         $cnt = count($result);
@@ -875,7 +871,7 @@ class Participant {
         $qs .= '         LIMIT $3';
 
         // Actually run the query...
-        $queryData = $db->query_bound($qs, array( "%$sstr%", (int)$project->get_id(), (int)$limit ));
+        $queryData = $db->query_bound($qs, array( "%$sstr%", $project->get_id(), (int)$limit ));
         $result =& $db->fetch_paged_result($queryData, 1, $limit);
         $cnt = count($result);
 
@@ -915,7 +911,7 @@ class Participant {
                 LIMIT $2';
 
         // Actually run the query...
-        $queryData = $db->query_bound($qs, array("%$sstr%", (int)$limit));
+        $queryData = $db->query_bound($qs, array("%$sstr%", $limit));
         $retVal = [];
         while ($obj = $db->fetch_object($queryData, 'ParticipantRow')) {
             $retVal[] = $obj;
@@ -993,7 +989,7 @@ class Participant {
         $qs .= "            AND tm.project_id = er.project_id";
         $qs .= "        ORDER BY tm.$field DESC, tm.$other_field DESC;";
 
-        $queryData = $db->query_bound($qs, array( (int)$project->get_id(), (int)$teamid ));
+        $queryData = $db->query_bound($qs, array( $project->get_id(), (int)$teamid ));
         $result =& $db->fetch_paged_result($queryData, $start, $limit);
         $cnt = count($result);
 	$retVal = [];

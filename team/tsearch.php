@@ -27,7 +27,7 @@ $rows = count($result);
 if($rows == 1) {
   # Only one hit, let's jump straight to tmsummary
   $team = $result[0];
-  $id = (int) $team->get_id();
+  $id = $team->get_id();
   header("Location: tmsummary.php?project_id=$project_id&team=$id");
   exit;
 }

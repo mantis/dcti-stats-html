@@ -16,8 +16,8 @@ if (is_int($_REQUEST['id']))
         $id = $_REQUEST['id'];
 
 $gpart = new Participant($gdb, $gproj, $id, true);
-if (!$gpart) {
-        trigger_error('No participant found with that ID!');
+if ($gpart->get_id() == 0) {
+        $app->abort('Not Found', 'No participant found with that ID!');
 }
   $gpart->_authed = true; // UGLY HACK: We shouldn't be setting it like this!
   $dem_yob = (int) $_POST['dem_yob'];
@@ -71,11 +71,11 @@ if ($app->readonly_secure == 0) {
 <html>
  <head>
   <title>Updating <?=$gpart->get_email()?> data</title>
- <?php if($debug <= 0){?><meta http-equiv="refresh" content="1; URL=pedit.php?id=<?=(int) $gpart->get_id()?>"><?php }?>
+ <?php if($debug <= 0){?><meta http-equiv="refresh" content="1; URL=pedit.php?id=<?=$gpart->get_id()?>"><?php }?>
  </head>
  <body>
   <div style="text-align: center">
-   <h2>Saved. <a href="pedit.php?id=<?=(int) $gpart->get_id()?>">Back to participant</a></h2>
+   <h2>Saved. <a href="pedit.php?id=<?=$gpart->get_id()?>">Back to participant</a></h2>
   </div>
  </body>
 </html>

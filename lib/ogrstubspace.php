@@ -35,7 +35,6 @@ class OGRStubspace
         $this -> _project = $prjPtr;
         $this -> _state = new OGRStubspaceRow();
 
-        $id = (int)$id;
         if($id > 0)
         {
 			$this -> load($id);
@@ -134,7 +133,7 @@ class OGRStubspace
      * @param OGRStubspaceStats|null $stats  optional pre-loaded current stats.
      * @return void
      */
-    function explode(stdClass $obj, OGRStubspaceStats $stats = null): void
+    function explode(stdClass $obj, ?OGRStubspaceStats $stats = null): void
     {
         $this->_state = OGRStubspaceRow::fromObject($obj);
         $this->_stats =& $stats;

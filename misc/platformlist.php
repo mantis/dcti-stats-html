@@ -117,11 +117,11 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
      $value = (float) $par->$chart_value_field;
      if (str_contains($view, 'c')) {
        $cpuname = trim($par->cpuname);
-       $cpu_breakdown[$cpuname] = (isset($cpu_breakdown[$cpuname]) ? $cpu_breakdown[$cpuname] : 0) + $value;
+       $cpu_breakdown[$cpuname] = ($cpu_breakdown[$cpuname] ?? 0) + $value;
      }
      if (str_contains($view, 'o')) {
        $osname = trim($par->osname);
-       $os_breakdown[$osname] = (isset($os_breakdown[$osname]) ? $os_breakdown[$osname] : 0) + $value;
+       $os_breakdown[$osname] = ($os_breakdown[$osname] ?? 0) + $value;
      }
    }
  }
@@ -273,7 +273,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
  if($show_yesterday or $show_total) {
 
-   $padding = (int) $cols - 1;
+   $padding = $cols - 1;
    print "
    <tr>
 	<td class=\"tfoot text-right\" colspan=\"$padding\">Total</td>";

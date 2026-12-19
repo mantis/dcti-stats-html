@@ -15,7 +15,7 @@ if (is_int($_REQUEST['id']))
 	$id = $_REQUEST['id'];
 
 $gpart = new Participant($gdb, $gproj, $id, true);
-if (!$gpart) {
+if ($gpart->get_id() == 0) {
 	trigger_error('No participant found with that ID!');
 }
 

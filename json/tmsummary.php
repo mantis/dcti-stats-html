@@ -20,7 +20,7 @@ $nearby = array();
 foreach ($team->get_neighbors_full() as $t) {
   $s = $t->get_current_stats();
   $nearby[] = array(
-    'id' => (int) $t->get_id(),
+    'id' => $t->get_id(),
     'name' => $t->get_name(),
     'membership' => json_membership($t),
     'stats' => array('date' => $s->get_stats_item("last_date")) + json_team_stats($s, $gproj),
@@ -28,9 +28,9 @@ foreach ($team->get_neighbors_full() as $t) {
 }
 
 json_out(array(
-  'id' => (int) $team->get_id(),
+  'id' => $team->get_id(),
   'project' => $gproj->get_name(),
-  'project-id' => (int) $gproj->get_id(),
+  'project-id' => $gproj->get_id(),
   'date' => $app->last_update('t'),
   'name' => $team->get_name(),
   'logo' => $team->get_logo(),

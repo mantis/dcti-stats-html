@@ -220,7 +220,7 @@ class ErrorHandler {
                 <?php
                 foreach ($stack as $frame) {
                     echo '<tr>';
-                    echo '<td>' . htmlentities(isset($frame['file']) ? $frame['file'] : '<php core>') . '</td><td>' . (isset($frame['line']) ? $frame['line'] : '') . '</td><td>' . $frame['function'] . '</td>';
+                    echo '<td>' . htmlentities($frame['file'] ?? '<php core>') . '</td><td>' . ($frame['line'] ?? '') . '</td><td>' . $frame['function'] . '</td>';
                     $args = array();
                     if (isset($frame['args'])) {
                         foreach($frame['args'] as $value) {

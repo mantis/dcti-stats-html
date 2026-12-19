@@ -33,7 +33,7 @@ class Project {
     var $_stats;
 
     /** @return int */
-    function get_id()
+    function get_id(): int
     {
       return $this->_id;
     }

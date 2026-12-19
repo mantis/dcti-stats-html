@@ -66,7 +66,7 @@ function magic_mail($to, $token)
  * @param string $hint  help text under the form.
  * @return never
  */
-function render_login_form($message = '', $is_error = true, $hint = "We'll email you a link that logs you in. No password needed.")
+function render_login_form($message = '', $is_error = true, $hint = "We'll email you a link that logs you in. No password needed."): never
 {
 	App::get()->title = 'Log In Required';
 

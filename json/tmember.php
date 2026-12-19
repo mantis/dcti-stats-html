@@ -38,7 +38,7 @@ $list = array();
 foreach ($members as $i => $m) {
   $s = $m->get_current_stats();
   $list[] = array(
-    'id' => (int) $m->get_id(),
+    'id' => $m->get_id(),
     'name' => $m->get_display_name(),
     'rank-overall' => $low + $i,
     'stats' => array(
@@ -52,9 +52,9 @@ foreach ($members as $i => $m) {
 }
 
 json_out(array(
-  'id' => (int) $tm,
+  'id' => $tm,
   'project' => $gproj->get_name(),
-  'project-id' => (int) $gproj->get_id(),
+  'project-id' => $gproj->get_id(),
   'date' => $app->last_update('m'),
   'members' => array('start' => $low, 'limit' => $limit, 'total' => $rows, 'list' => $list),
 ));

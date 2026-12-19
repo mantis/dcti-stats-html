@@ -7,7 +7,7 @@
  * @param int $status  the HTTP status code.
  * @return never
  */
-function json_out($data, $status = 200)
+function json_out($data, $status = 200): never
 {
   while (ob_get_level()) ob_end_clean();
   http_response_code($status);
@@ -23,7 +23,7 @@ function json_out($data, $status = 200)
  * @param int|null $code  an optional application error code.
  * @return never
  */
-function json_error($message, $status = 400, $code = null)
+function json_error($message, $status = 400, $code = null): never
 {
   json_out(array('error' => array_filter(array('code' => $code, 'message' => $message))), $status);
 }

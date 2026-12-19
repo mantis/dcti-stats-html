@@ -2,3 +2,6 @@ countries.html
 countries-y.html
 index.html
 node_modules/
+static/
+vendor/
+composer.lock

@@ -163,7 +163,7 @@
   if ($gproj->get_id() == 24) {
     $ogrp2_pct_searched = 100;
     $ogrp2_bar_width = number_format(3*$ogrp2_pct_searched, 0);
-    $ogrp2_pct_link = "http://n0cgi.distributed.net/statistics/ogr/ogr24p2-percent.png";
+    $ogrp2_pct_link = " http://n0cgi.distributed.net/statistics/ogr/ogr24p2-percent.png";
   } elseif ($gproj->get_id() == 25) {
 
     // load up the list of OGR Stubspaces

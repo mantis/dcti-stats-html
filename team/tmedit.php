@@ -72,7 +72,7 @@ $app->display_last_update('t');
 ?>
   <div class="mx-auto max-w-2xl">
     <h1 class="phead mb-1">Team Configuration</h1>
-    <p class="mb-6 text-center text-sm text-slate-600">Team #<?=(int) $tm?></p>
+    <p class="mb-6 text-center text-sm text-slate-600">Team #<?=$tm?></p>
 
 <?php if ($locked) { ?>
     <div class="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
@@ -86,7 +86,7 @@ $app->display_last_update('t');
 <?php if ($saved) { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved. Name changes take full effect after the next stats run.
-      <a class="font-medium underline" href="tmsummary.php?team=<?=(int) $gteam->get_id()?>">Return to the team summary</a>
+      <a class="font-medium underline" href="tmsummary.php?team=<?=$gteam->get_id()?>">Return to the team summary</a>
     </div>
 <?php } elseif ($errors != "") { ?>
     <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
@@ -94,7 +94,7 @@ $app->display_last_update('t');
     </div>
 <?php } ?>
     <form action="tmedit.php" method="post" class="space-y-6">
-      <input name="team" type="hidden" value="<?=(int) $gteam->get_id()?>">
+      <input name="team" type="hidden" value="<?=$gteam->get_id()?>">
       <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="save" type="hidden" value="1">
       <input name="old_contactemail" type="hidden" value="<?=safe_display($gteam->get_contact_email())?>">

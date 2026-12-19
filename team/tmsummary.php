@@ -198,7 +198,7 @@ if (private_markupurl_safety($team->get_logo()) != "") {
       <div class="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Team Coordinator</div>
 
       <p class="mb-2 text-sm text-slate-600">Edit this team's information. We'll email a login link to the coordinator.</p>
-      <a class="inline-block rounded bg-slate-800 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700" href="tmedit.php?team=<?=(int) $team->get_id()?>">Edit this team</a>
+      <a class="inline-block rounded bg-slate-800 px-3 py-1 text-sm font-medium text-white hover:bg-slate-700" href="tmedit.php?team=<?=$team->get_id()?>">Edit this team</a>
     </div>
   </div>
 

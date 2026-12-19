@@ -41,8 +41,7 @@ include "../templates/header.php";
       </tr></thead>
 <?php
 
-$totalrows = 0;
-$plist = Participant::get_ranked_list($source, $lo, $limit, $totalrows, $gdb, $gproj);
+$plist = Participant::get_ranked_list($source, $lo, $limit, $gdb, $gproj);
 $totalblocks = (float) 0;
 $i = 0;
 if ($plist) {

@@ -54,7 +54,7 @@ function team_magic_send($email, $tm, $gdb, $gproj)
 	if ($team->get_id() != $tm || strtolower($team->get_contact_email()) != strtolower($email)) return;
 
 	$expiry = time() + MAGIC_TTL;
-	magic_mail($team->get_contact_email(), (int)$team->get_id() . '.' . $expiry . '.' . team_magic_sign($team, $expiry));
+	magic_mail($team->get_contact_email(), $team->get_id() . '.' . $expiry . '.' . team_magic_sign($team, $expiry));
 }
 
 /**

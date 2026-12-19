@@ -649,9 +649,7 @@ class Team
                    LIMIT $limit";
 
         // Actually run the query...
-        $queryData = $db->query_bound($qs, array((int)$project->get_id(),
-            "%$sstr%"));
-        $total = $db->num_rows($queryData);
+        $queryData = $db->query_bound($qs, array((int)$project->get_id(), "%$sstr%"));
         $result =& $db->fetch_paged_result($queryData, 1, $limit);
         $cnt = count($result);
         $retVal = [];
@@ -675,7 +673,7 @@ class Team
      * @param TeamStats|null $stats optional pre-loaded stats for this team.
      * @return void
      */
-    function explode(stdClass $obj, TeamStats $stats = null): void
+    function explode(stdClass $obj, ?TeamStats $stats = null): void
     {
         $this->_state = new TeamRow();
         foreach (get_object_vars($obj) as $col => $value) {

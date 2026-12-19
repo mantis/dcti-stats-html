@@ -194,7 +194,7 @@ print "
           $blocks = number_style_convert($n_blocks);
           $first = $statsTmp->get_stats_item("first_date");
           $last = $statsTmp->get_stats_item("last_date");
-          $linkid = (int) $teamMembers[$i]->get_id();
+          $linkid = $teamMembers[$i]->get_id();
           $fmtid = number_style_convert($linkid);
 
           $listas = safe_display($teamMembers[$i]->get_display_name());

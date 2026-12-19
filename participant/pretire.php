@@ -43,7 +43,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
       <h2 class="mb-2 font-semibold">Retire procedure successful</h2>
       <p class="mb-2">You have retired <strong><?=$old_email?></strong>. This takes effect during the next stats run.</p>
       <p class="mb-2">All past blocks, and any future blocks submitted from <?=$old_email?>, will be allocated to the stats for <strong><?=safe_display($destpart->get_email())?></strong> instead.</p>
-      <p>Future blocks from this address will be attributed to team <?=(int) $destpart->get_team_id()?>, which is your current team. If you change teams later, it will affect all retired emails as you'd expect.</p>
+      <p>Future blocks from this address will be attributed to team <?=$destpart->get_team_id()?>, which is your current team. If you change teams later, it will affect all retired emails as you'd expect.</p>
     </div>
     <p class="mt-6 text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/">Great, take me home</a></p>
 <?php
@@ -60,7 +60,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
     $result = Participant::get_search_list_no_stats($ems, 50, $gdb);
     $matches = array();
     foreach ($result as $row) {
-        if ((int) $row->id != $id) $matches[] = $row;
+        if ($row->id != $id) $matches[] = $row;
     }
     if (count($matches) == 0) {
         ?>
@@ -85,12 +85,12 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
         <tbody>
 <?php foreach ($matches as $row) { ?>
           <tr class="border-t border-slate-100">
-            <td class="px-4 py-2 text-right"><?=(int) $row->id?></td>
+            <td class="px-4 py-2 text-right"><?=$row->id?></td>
             <td class="px-4 py-2"><?=safe_display($row->email)?></td>
             <td class="px-4 py-2 text-right">
               <form method="post" action="pretire.php" onsubmit="return confirm('Permanently retire <?=addslashes($old_email)?> into this address?')">
                 <input type="hidden" name="t" value="<?=safe_display($app->token)?>">
-                <input type="hidden" name="destid" value="<?=(int) $row->id?>">
+                <input type="hidden" name="destid" value="<?=$row->id?>">
                 <input type="submit" value="Retire into this address" class="<?=$danger_cls?>">
               </form>
             </td>
