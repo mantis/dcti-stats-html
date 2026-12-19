@@ -14,9 +14,9 @@ $id = $app->id;
 if (is_int($_REQUEST['id']))
 	$id = $_REQUEST['id'];
 
-$gpart = new Participant($gdb, $gproj, $id, true);
-if ($gpart->get_id() == 0) {
-	trigger_error('No participant found with that ID!');
+$gpart = $app->participants->find($id, true);
+if ($gpart === null) {
+	$app->abort('Not Found', 'No participant found with that ID!', 404);
 }
 
 $app->title = 'Participant Edit';  
@@ -263,10 +263,11 @@ $email = safe_display($gpart->get_email());
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
-<?php for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
+<?php $friends = $app->participantStats->getFriends($gpart->get_id());
+for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
           <div>
             <label class="<?php echo $label_cls; ?>" for="friend_<?php echo $letter; ?>">Friend #<?php echo $f + 1; ?></label>
-            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo safe_display(get_friend_id($gpart, $f)); ?>" class="<?php echo $field_cls; ?>">
+            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo safe_display(isset($friends[$f]) ? $friends[$f]->get_id() : ''); ?>" class="<?php echo $field_cls; ?>">
           </div>
 <?php } ?>
         </div>
@@ -343,13 +344,4 @@ $email = safe_display($gpart->get_email());
   </div>
 <?php
 include('etc/footer.inc');
-
-function get_friend_id(&$par, $index)
-{
-  $friend =$par->get_friends($index);
-  if($friend == null)
-    return "";
-  else
-    return $friend->get_id();
-}
 ?>

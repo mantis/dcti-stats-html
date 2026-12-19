@@ -45,7 +45,7 @@ $totalblocks = (float) 0;
 $i = 0;
 if ($plist) {
 	foreach ($plist as $par) {
-		$statspar =& $par->get_current_stats();
+		$statspar = $par->stats;
 	    $totalblocks = $totalblocks + (float) $statspar -> get_stats_item('blocks') * $gproj->get_scale();
 	    ?>
 		<tr>

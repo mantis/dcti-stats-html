@@ -7,8 +7,6 @@
   include "../etc/global.php";
   
   $app = App::boot();
-  $gdb = $app->db;
-  $gproj = $app->project;
   $pass = $app->pass;
   $id = $app->id;
   $myname = $app->myname;
@@ -33,7 +31,12 @@
   }
 
   // Create the new participant object
-  $par = new Participant($gdb, $gproj, $id);
+  $par = $app->participants->find($id);
+  if ($par === null) {
+    echo '<h1>No participant found with that ID.</h1>';
+    include "../templates/footer.php";
+    exit;
+  }
 
   // If we don't have a password assigned yet, then generate one
   if (trim($par->get_password()) == "") {

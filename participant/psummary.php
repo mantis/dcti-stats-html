@@ -5,7 +5,6 @@
 
 include '../etc/global.php';
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $id = $app->id;
@@ -30,8 +29,8 @@ $gprojstats = $gproj->get_current_stats();
 
 // Get the participant's record from STATS_Participant and store it in $person
 try {
-    $gpart = new Participant($gdb, $gproj, $id);
-    if($gpart->get_id() == 0) {
+    $gpart = $app->participants->find($id);
+    if($gpart === null) {
         throw new Exception('No participant exists!');
     }
 } catch (Exception $e) {
@@ -44,7 +43,7 @@ if($gpart -> get_retire_to() > 0) {
     exit();
 }
 
-$gpartstats = $gpart->get_current_stats();  // shared with get_neighbors(), so email_rank is read once
+$gpartstats = $app->participantStats->getStats($gpart->get_id());
 
 $app->title = "Participant Summary for " . safe_display($gpart -> get_display_name());
 
@@ -192,13 +191,12 @@ were completed at a rate of <?=$best_rate?> Kkeys/sec.
 ?>
     <?php ob_start(); ?>
 <?php
-$numfriends = count($gpart->get_friends());
-if($numfriends >= 1) {
+$friends = $app->participantStats->getFriends($gpart->get_id());
+if ($friends) {
     // Friends plus this participant, best first.
     $cards = array(array($gpart, $gpartstats, true));
-    for ($i = 0; $i < $numfriends; $i++) {
-        $par = $gpart->get_friends($i);
-        $cards[] = array($par, $par->get_current_stats(), false);
+    foreach ($friends as $par) {
+        $cards[] = array($par, $par->stats, false);
     }
     usort($cards, function ($x, $y) { return $y[1]->get_stats_item('work_total') <=> $x[1]->get_stats_item('work_total'); });
     $unit = $gproj->get_scaled_unit_name();
@@ -239,8 +237,8 @@ if($numfriends >= 1) {
         </tr></thead>
         <tbody>
         <?php
-        foreach ($gpart->get_neighbors() as $nb) {
-            par_list($nb, $nb->get_current_stats(), $gproj->get_scale(), $nb->get_id() == $gpart->get_id());
+        foreach ($app->participantStats->getNeighbors($gpart->get_id(), (int)$gpartstats->get_stats_item('overall_rank')) as $nb) {
+            par_list($nb, $nb->stats, $gproj->get_scale(), $nb->get_id() == $gpart->get_id());
         }
         ?>
         </tbody>

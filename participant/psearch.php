@@ -6,7 +6,6 @@
 
  include "../etc/global.php";
  $app = App::boot();
- $gdb = $app->db;
  $gproj = $app->project;
  $id = $app->id;
  $st = $app->st;
@@ -16,12 +15,8 @@
  $app->lastupdate = $app->last_update('e');
 
 if (is_numeric($st)) {
-  $onepp = new Participant($gdb, $gproj, (int)$st);
-  if ($onepp->get_id() != (int)$st) {
-    $result = array();
-  } else {
-    $result = array($onepp);
-  }
+  $onepp = $app->participants->find((int)$st);
+  $result = $onepp === null ? [] : [$onepp];
 } else {
   if (strlen($st) < 3) {
     include "../templates/header.php";
@@ -70,7 +65,7 @@ $rows = count($result);
  }
  for ($i = 0; $i<$rows; $i++) {
    $ROWparticipant = $result[$i];
-   $ROWstats = $ROWparticipant->get_current_stats();
+   $ROWstats = $ROWparticipant->stats;
    $id = $ROWparticipant->get_id();
    $totalblocks += (float) $ROWstats->get_stats_item("work_total") * $gproj->get_scale();
 

@@ -4,24 +4,26 @@ final class ParticipantRepository
 {
     public function __construct(private readonly DB $db) {}
 
-    public function find(int $id, bool $include_banned = false): ?ParticipantRow
+    public function find(int $id, bool $include_banned = false): ?Participant
     {
+        if ($id <= 0) return null;
         return $this->findOne('id = $1', $id, $include_banned);
     }
 
-    public function findByEmail(string $email, bool $include_banned = false): ?ParticipantRow
+    public function findByEmail(string $email, bool $include_banned = false): ?Participant
     {
         return $this->findOne('lower(email) = lower($1)', $email, $include_banned);
     }
 
-    private function findOne(string $condition, int|string $value, bool $include_banned): ?ParticipantRow
+    private function findOne(string $condition, int|string $value, bool $include_banned): ?Participant
     {
         $sql = 'SELECT * FROM stats_participant WHERE ' . $condition;
         if (!$include_banned) {
             $sql .= ' AND listmode < 10';
         }
 
-        return $this->db->query_bound_first_as($sql, [$value], ParticipantRow::class) ?: null;
+        $row = $this->db->query_bound_first_as($sql, [$value], ParticipantRow::class);
+        return $row === false ? null : new Participant($row, $this);
     }
 
     /** @return ParticipantRow[] */
@@ -78,7 +80,7 @@ final class ParticipantRepository
      * Called within the participant save transaction.
      * @param int[] $friendIds
      */
-    public function replaceFriends(int $id, array $friendIds): void
+    private function replaceFriends(int $id, array $friendIds): void
     {
         $this->db->query_bound('DELETE FROM stats_participant_friend WHERE id = $1', [$id]);
         foreach ($friendIds as $friendId) {

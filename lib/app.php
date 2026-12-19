@@ -34,7 +34,9 @@ final class App
     }
 
     public private(set) ParticipantStatsRepository $participantStats {
-        get => $this->participantStats ??= new ParticipantStatsRepository($this->db, $this->project);
+        get => $this->participantStats ??= new ParticipantStatsRepository(
+            $this->db, $this->project, $this->participants
+        );
     }
 
     /** @var Paging ?low= and ?limit= */

@@ -2,8 +2,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
-$gproj = $app->project;
 $id = $app->id;
 require_once __DIR__ . "/../etc/psecure.php";
 $gpart = participant_login();
@@ -36,8 +34,8 @@ if ($app->readonly_pretire == 1) {
 if (isset($_POST['destid']) && $_POST['destid'] <> '') {
     // Step 3: the actual (permanent) retire. POST only, so a stray link click can't trigger it.
     $destid = (int) $_POST['destid'];
-    if ($destid > 0 && $destid != $id && $gpart->retire($destid)) {
-        $destpart = new Participant($gdb, $gproj, $destid);
+    $destpart = $app->participants->find($destid);
+    if ($destpart !== null && $destid != $id && $gpart->retire($destid)) {
         ?>
     <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">
       <h2 class="mb-2 font-semibold">Retire procedure successful</h2>

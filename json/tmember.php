@@ -36,7 +36,7 @@ $members = $app->participantStats->getTeamList($tm, $source, $low, $limit, $rows
 
 $list = array();
 foreach ($members as $i => $m) {
-  $s = $m->get_current_stats();
+  $s = $m->stats;
   $list[] = array(
     'id' => $m->get_id(),
     'name' => $m->get_display_name(),

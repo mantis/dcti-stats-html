@@ -9,20 +9,16 @@
  * methods, as internals can change at any time.
  */
 class Participant {
-    /** @var DB database connection */
-    var DB $_db;
-    /** @var Project the current project */
-    var Project $_project;
-    /** @var ParticipantRow row from stats_participant (empty if none was loaded) */
-    var ParticipantRow $_state;
-    /** @var Participant[]|string[]|null friends: objects once loaded, ids after set_friends() */
-    var ?array $_friends = null;
+    public function __construct(
+        private ParticipantRow $_state,
+        private readonly ParticipantRepository $participants,
+        public readonly ?ParticipantStats $stats = null
+    ) {}
+
+    /** @var int[]|null Pending replacements, or null for an unchanged list. */
+    private ?array $friendIds = null;
     /** @var bool true once the participant has logged in (see check_password(), authorize()) */
-    var bool $_authed = false;
-    /** @var Participant[]|null participants ranked just around this one, loaded on demand */
-    var ?array $_neighbors = null;
-    /** @var ParticipantStats|null current stats, loaded on demand */
-    var ?ParticipantStats $_stats = null;
+    private bool $_authed = false;
 
     /**
      * Returns the team this participant is currently on.
@@ -31,7 +27,7 @@ class Participant {
      */
     function get_team_id(): int
     {
-        return (new ParticipantRepository($this->_db))->getTeamId($this->get_id());
+        return $this->participants->getTeamId($this->get_id());
     }
 
     /**
@@ -51,7 +47,7 @@ class Participant {
         if($team_id < 0)
             return false;
 
-        (new ParticipantRepository($this->_db))->joinTeam($this->get_id(), $team_id);
+        $this->participants->joinTeam($this->get_id(), $team_id);
         return true;
     }
 
@@ -218,105 +214,14 @@ class Participant {
             return false;
         }
 
-        (new ParticipantRepository($this->_db))->retire($this->get_id(), (int)$value);
+        $this->participants->retire($this->get_id(), (int)$value);
         return true;
     }
 
-    /**
-     * The friends of this participant (up to 6).
-     *
-     * Loaded on demand, then cached.
-     *
-     * @param int $index  which friend to return, or -1 for all.
-     * @return Participant[]|string[]|Participant|string|null all friends, one friend, or null if $index is out of range;
-     *         IDs (strings) instead of objects after set_friends().
-     */
-    function get_friends(int $index = -1)
+    /** Replace the friends on the next successful save. */
+    public function set_friends(string $value): void
     {
-        if ($this->_friends === null)
-            $this->_friends =& $this->load_friend_data();
-
-        if($index == -1)
-            return $this->_friends;
-        else if($index >= 0 && $index < count($this->_friends))
-            return $this->_friends[$index];
-        else
-            return null;
-    }
-
-    /**
-     * Replaces the friends with a list of IDs (saved by save()).
-     *
-     * Note: this replaces the friend objects with an array of ID strings.
-     *
-     * @param string $value  comma-separated participant IDs.
-     * @return void
-     */
-    function set_friends($value)
-    {
-      $this->_friends = explode(",", $value);
-    }
-
-    /** @return int[]|null IDs supplied by set_friends(), or null for an unchanged list. */
-    private function pendingFriendIds(): ?array
-    {
-        return is_string($this->_friends[0] ?? null) ? array_map('intval', $this->_friends) : null;
-    }
-
-    /** @return string|bool "" if there was nothing to save, true after saving. */
-    function save_friends()
-    {
-        $ids = $this->pendingFriendIds();
-        if ($ids === null) {
-            return "";
-        }
-
-        (new ParticipantRepository($this->_db))->replaceFriends($this->get_id(), $ids);
-        return true;
-    }
-
-    /**
-     * Loads this participant's friends with their stats, best overall rank first.
-     *
-     * @return Participant[]
-     */
-    function &load_friend_data(): array
-    {
-        $repository = new ParticipantStatsRepository($this->_db, $this->_project);
-        $friends = $repository->getFriends($this->get_id());
-        return $friends;
-    }
-
-    /**
-     * The participants ranked just above and below this one (up to 3 each side), including this one.
-     *
-     * Loaded on demand, then cached.
-     *
-     * @param int $index  which neighbor to return, or -1 for all.
-     * @return Participant[]|Participant
-     */
-    function get_neighbors($index = -1)
-    {
-        if ($this->_neighbors === null)
-            $this->_neighbors =& $this->load_neighbor_data();
-
-        if($index == -1)
-            return $this->_neighbors;
-        else
-            return $this -> _neighbors[$index];
-    }
-
-    /**
-     * Loads the neighbors with their stats, ordered by overall rank.
-     *
-     * @return Participant[]
-     */
-    function &load_neighbor_data(): array
-    {
-        $rank = $this->get_current_stats()->get_stats_item('overall_rank');
-        $repository = new ParticipantStatsRepository($this->_db, $this->_project);
-        $neighbors = $repository->getNeighbors($this->get_id(), is_numeric($rank) ? (int)$rank : 0);
-        return $neighbors;
+        $this->friendIds = array_map('intval', explode(',', $value));
     }
 
     /**
@@ -501,64 +406,6 @@ class Participant {
     }
 
     /**
-     * Creates a participant object, loading it from the database if $id is given.
-     *
-     * @param DB $dbPtr  the database connection to use.
-     * @param Project $prjPtr  the current project.
-     * @param int|string $id  a participant ID, an email address, or -1 for an empty object (see explode()).
-     * @param bool $include_banned  also load participants with listmode >= 10.
-     */
-    function __construct(DB $dbPtr, Project $prjPtr, $id = -1, $include_banned = false )
-    {
-        $this -> _db = $dbPtr;
-        $this -> _project = $prjPtr;
-        $this -> _state = new ParticipantRow();
-
-        if(is_numeric($id))
-        {
-            $id = (int)$id;
-            if($id > 0)
-            {
-                $this -> load($id, $include_banned);
-            } else {
-                // Load default values
-            }
-        }
-        else
-        {
-            // Try to load by email
-            $this->load_by_email(stripslashes($id), $include_banned);
-        }
-    }
-
-
-    /**
-     * Loads a participant by ID into this object.
-     *
-     * @param int $id  the participant ID.
-     * @param bool $include_banned  also load participants with listmode >= 10.
-     * @return void
-     */
-    function load(int $id, bool $include_banned = false): void
-    {
-        $repository = new ParticipantRepository($this->_db);
-        $this->_state = $repository->find($id, $include_banned) ?? new ParticipantRow();
-    }
-
-    /**
-     * Loads a participant by email address (case-insensitive) into this object.
-     *
-     * @param string $email  the email address.
-     * @param bool $include_banned  also load participants with listmode >= 10.
-     * @return void
-     */
-    function load_by_email(string $email, bool $include_banned = false): void
-    {
-        $repository = new ParticipantRepository($this->_db);
-        $this->_state = $repository->findByEmail($email, $include_banned) ?? new ParticipantRow();
-    }
-
-    /**
      * Saves this participant (and any friends set by set_friends()) in one transaction.
      *
      * Requires authorization. Afterwards the internal data is refreshed from the database.
@@ -576,17 +423,13 @@ class Participant {
         if($chkResult != '')
             return $chkResult;
 
-        $repository = new ParticipantRepository($this->_db);
-        $friendIds = $this->pendingFriendIds();
-        $updated = $repository->save($this->_state, $friendIds);
+        $updated = $this->participants->save($this->_state, $this->friendIds);
         if ($updated === null) {
             return "Error retrieving updated participant record.\n";
         }
 
         $this->_state = $updated;
-        if ($friendIds !== null) {
-            $this->_friends = null;
-        }
+        $this->friendIds = null;
         return "";
     }
 
@@ -620,36 +463,4 @@ class Participant {
 
         return $strResult;
     }
-
-    /**
-     * Returns the latest stats for this participant.
-     *
-     * Loaded on demand: queried on first call, then cached.
-     *
-     * @return ParticipantStats
-     */
-    function &get_current_stats()
-    {
-        if($this->_stats == null)
-        {
-            $this->_stats = new ParticipantStats($this->_db, $this->_project, $this->get_id());
-        }
-        return $this->_stats;
-    }
-
-    /**
-     * Fills this object from a database row you already have, avoiding another query.
-     *
-     * Used when loading lists, friends and neighbors.
-     *
-     * @param stdClass $obj  a stats_participant row, possibly joined with rank data.
-     * @param ParticipantStats|null $stats  optional pre-loaded stats for this participant.
-     * @return void
-     */
-    function explode($obj, $stats = null)
-    {
-        $this->_state = ParticipantRow::fromObject($obj);
-        $this->_stats =& $stats;
-    }
 }
-

@@ -7,8 +7,6 @@
  include "../etc/global.php";
  
  $app = App::boot();
- $gdb = $app->db;
- $gproj = $app->project;
  $id = $app->id;
  $st = $app->st;
 
@@ -17,12 +15,8 @@
  $app->lastupdate = $app->last_update('e');
 
 if (is_numeric($st)) {
-  $onepp = new Participant($gdb, $gproj, (int)$st);
-  if ($onepp->get_id() != (int)$st) {
-    $result = array();
-  } else {
-    $result = array($onepp);
-  }
+  $onepp = $app->participants->find((int)$st);
+  $result = $onepp === null ? [] : [$onepp];
 } else {
   if (strlen($st) < 3) {
     include "etc/header.inc";
@@ -43,7 +37,7 @@ $rows = count($result);
 
  if($rows == 1) {
 	# Only one hit, let's jump straight to psummary
-	$id = (int) $result[0]->id;
+	$id = $result[0] instanceof Participant ? $result[0]->get_id() : (int) $result[0]->id;
 	header("Location: pedit.php?id=$id");
 	exit;
  }

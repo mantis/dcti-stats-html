@@ -6,67 +6,21 @@
  * methods, as internals can change at any time.
  */
 class ParticipantStats {
-    /** @var int the participant ID (-1 if none) */
-    var int $_id;
-    /** @var DB database connection */
-    var DB $_db;
-    /** @var Project the project these stats belong to */
-    var Project $_project;
-    /** @var string|null unused */
-    var $statsdate;
-    /** @var stdClass|false row from email_rank, or false if not loaded */
-    var $_state;
-    /** @var stdClass[]|null daily work rows cached by get_stats_history() */
-    var $_history;
-    /** @var mixed|null unused */
-    var $rs_rank;
-
-    /**
-     * Creates a stats object, loading the participant's current stats if $id is given.
-     *
-     * @param DB $dbPtr  the database connection to use.
-     * @param Project $project  the project to read stats for.
-     * @param int $id  the participant ID, or -1 to create an empty object (see explode()).
-     */
-    function __construct(DB &$dbPtr, Project &$project, int $id = -1)
-    {
-        $this -> _db =& $dbPtr;
-        $this -> _project =& $project;
-        $this -> _id = $id;
-        $this -> _state = false;
-
-        if ($id != -1) {
-            $this -> load($id, $project);
-        }
-    }
-
-    /**
-     * Loads a participant's current ranks and work totals from email_rank.
-     *
-     * @param int $id  the participant ID.
-     * @param Project $project  the project to load for.
-     * @return bool true if a row was found.
-     */
-    function load(int $id, Project &$project): bool
-    {
-        $repository = new ParticipantStatsRepository($this->_db, $project);
-        $this->_state = $repository->find($id) ?? false;
-        return $this -> are_stats_loaded();
-    }
+    public function __construct(
+        private readonly ParticipantStatsRepository $repository,
+        private readonly int $id,
+        private readonly ?stdClass $row
+    ) {}
 
     /**
      * Returns this participant's daily work, newest first, including any records retired into it.
-     *
-     * The result is also cached in $_history.
      *
      * @param int $lastdays  the maximum number of days to return; -1 for all.
      * @return object[] rows with stats_date (dd-Mon-yyyy) and work_units (unscaled).
      */
     function get_stats_history(int $lastdays = -1): ?array
     {
-        $repository = new ParticipantStatsRepository($this->_db, $this->_project);
-        $this->_history = $repository->history($this->_id, $lastdays);
-        return $this->_history;
+        return $this->repository->history($this->id, $lastdays);
     }
 
     /**
@@ -76,13 +30,13 @@ class ParticipantStats {
      */
     function are_stats_loaded(): bool
     {
-        return !($this -> _state === false);
+        return $this->row !== null;
     }
 
     /**
      * Returns one stats column by name.
      *
-     * Available names depend on how the object was loaded. After load():
+     * Available names depend on how the object was loaded. For current stats:
      * days_working, day_rank, overall_rank, work_today, work_total, overall_change,
      * day_change, first_date, last_date.
      *
@@ -91,19 +45,6 @@ class ParticipantStats {
      */
     function get_stats_item(string $name)
     {
-        return $this -> _state -> {$name};
-    }
-
-    /**
-     * Fills this object from a database row you already have, avoiding another query.
-     *
-     * Used when loading lists, friends and neighbors.
-     *
-     * @param stdClass $obj  a row with the stats columns (see get_stats_item()).
-     * @return void
-     */
-    function explode(stdClass &$obj): void
-    {
-        $this->_state =& $obj;
+        return $this->row->{$name} ?? null;
     }
 }

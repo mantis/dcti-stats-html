@@ -184,7 +184,7 @@ print "
         // Generate the listing here.
         $cnt = count($teamMembers);
         for ($i = 0; $i < $cnt; $i++) {
-          $statsTmp =& $teamMembers[$i]->get_current_stats();
+          $statsTmp = $teamMembers[$i]->stats;
           $rnk = number_style_convert($lo + $i);
           $prnk = $statsTmp->get_stats_item("rank");
           $prnkchg = $statsTmp->get_stats_item("rank_change");

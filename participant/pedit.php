@@ -257,10 +257,11 @@ $app->display_last_update();
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
-<?php for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
+<?php $friends = $app->participantStats->getFriends($gpart->get_id());
+for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
           <div>
             <label class="<?=$label_cls?>" for="friend_<?=$letter?>">Friend #<?=$f + 1?></label>
-            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=safe_display(get_friend_id($gpart, $f))?>" class="<?=$field_cls?>">
+            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=safe_display(isset($friends[$f]) ? $friends[$f]->get_id() : '')?>" class="<?=$field_cls?>">
           </div>
 <?php } ?>
         </div>
@@ -350,13 +351,4 @@ $app->display_last_update();
   </div>
 <?php
 include "../templates/footer.php";
-
-function get_friend_id(&$par, $index)
-{
-  $friend = $par->get_friends($index);
-  if($friend == null)
-    return "";
-  else
-    return $friend->get_id();
-}
 ?>

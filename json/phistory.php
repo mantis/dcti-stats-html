@@ -6,14 +6,13 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $id = $app->id;
 include "json.php";
 
-$gpart = new Participant($gdb, $gproj, $id);
-if ($gpart->get_id() == 0) json_error("Participant not found", 404);
+$gpart = $app->participants->find($id);
+if ($gpart === null) json_error("Participant not found", 404);
 
 // Retired participants redirect to the participant they were merged into.
 if ($gpart->get_retire_to() > 0) {
@@ -21,7 +20,7 @@ if ($gpart->get_retire_to() > 0) {
   exit;
 }
 
-$gpartstats = new ParticipantStats($gdb, $gproj, $id, null);
+$gpartstats = $app->participantStats->getStats($gpart->get_id());
 $history = array();
 foreach ($gpartstats->get_stats_history() as $row) {
   $history[] = array(

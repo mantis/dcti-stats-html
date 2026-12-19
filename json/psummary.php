@@ -7,14 +7,13 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $id = $app->id;
 include "json.php";
 
-$gpart = new Participant($gdb, $gproj, $id);
-if ($gpart->get_id() == 0) json_error("Participant not found", 404);
+$gpart = $app->participants->find($id);
+if ($gpart === null) json_error("Participant not found", 404);
 
 // Retired participants redirect to the participant they were merged into.
 if ($gpart->get_retire_to() > 0) {
@@ -24,7 +23,7 @@ if ($gpart->get_retire_to() > 0) {
   exit;
 }
 
-$gpartstats = new ParticipantStats($gdb, $gproj, $id, null);
+$gpartstats = $app->participantStats->getStats($gpart->get_id());
 if (!$gpartstats->are_stats_loaded()) json_error("No stats for the user", 404);
 
 function participant_list($list, $proj)
@@ -34,7 +33,7 @@ function participant_list($list, $proj)
     $out[] = array(
       'id' => (int) $p->get_id(),
       'name' => $p->get_display_name(),
-      'stats' => json_participant_stats($p->get_current_stats(), $proj),
+      'stats' => json_participant_stats($p->stats, $proj),
     );
   }
   return $out;
@@ -49,7 +48,7 @@ $out = array(
   'motto' => $gpart->get_motto(),
   'stats' => json_participant_stats($gpartstats, $gproj),
 );
-if (isset($_GET['show_friends']))   $out['friends']   = participant_list($gpart->get_friends(), $gproj);
-if (isset($_GET['show_neighbors'])) $out['neighbors'] = participant_list($gpart->get_neighbors(), $gproj);
+if (isset($_GET['show_friends']))   $out['friends']   = participant_list($app->participantStats->getFriends($gpart->get_id()), $gproj);
+if (isset($_GET['show_neighbors'])) $out['neighbors'] = participant_list($app->participantStats->getNeighbors($gpart->get_id(), (int)$gpartstats->get_stats_item('overall_rank')), $gproj);
 
 json_out($out);

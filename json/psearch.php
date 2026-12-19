@@ -7,8 +7,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
-$gproj = $app->project;
 $st = $app->st;
 $limit = $app->paging->limit;
 include "json.php";
@@ -16,9 +14,9 @@ include "json.php";
 $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 50;
 
 if (is_numeric($st)) {
-  $one = new Participant($gdb, $gproj, (int) $st);
+  $one = $app->participants->find((int) $st);
   $rows = array();
-  if ($one->get_id() == (int) $st) {
+  if ($one !== null) {
     $rows[] = (object) array('id' => $one->get_id(), 'display_name' => $one->get_display_name());
   }
 } else {

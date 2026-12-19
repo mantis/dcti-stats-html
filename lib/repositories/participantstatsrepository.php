@@ -4,10 +4,11 @@ final class ParticipantStatsRepository
 {
     public function __construct(
         private readonly DB $db,
-        private readonly Project $project
+        private readonly Project $project,
+        private readonly ParticipantRepository $participants
     ) {}
 
-    public function find(int $id): ?stdClass
+    public function getStats(int $id): ParticipantStats
     {
         $sql = 'SELECT last_date + 1 - first_date AS days_working,
                        day_rank, overall_rank, work_today, work_total,
@@ -17,7 +18,8 @@ final class ParticipantStatsRepository
                 FROM email_rank
                 WHERE id = $1 AND project_id = $2';
 
-        return $this->db->query_bound_first($sql, [$id, $this->project->get_id()]) ?: null;
+        $row = $this->db->query_bound_first($sql, [$id, $this->project->get_id()]);
+        return new ParticipantStats($this, $id, $row ?: null);
     }
 
     /** @return stdClass[] Daily totals including participants retired into this ID. */
@@ -198,16 +200,11 @@ final class ParticipantStatsRepository
      */
     private function participantsFromRows(array $rows): array
     {
-        // ParticipantStats takes its constructor arguments by reference.
-        $db = $this->db;
-        $project = $this->project;
         $participants = [];
-        foreach ($rows as $index => $row) {
-            $stats = new ParticipantStats($db, $project);
-            $stats->explode($rows[$index]);
-            $participant = new Participant($db, $project);
-            $participant->explode($row, $stats);
-            $participants[] = $participant;
+        foreach ($rows as $row) {
+            $state = ParticipantRow::fromObject($row);
+            $stats = new ParticipantStats($this, $state->id, $row);
+            $participants[] = new Participant($state, $this->participants, $stats);
         }
         return $participants;
     }

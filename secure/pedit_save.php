@@ -7,19 +7,17 @@
 
   include "../etc/global.php";
   $app = App::boot();
-  $gdb = $app->db;
-  $gproj = $app->project;
   $pass = $app->pass;
   $id = $app->id;
 
 if (is_int($_REQUEST['id']))
         $id = $_REQUEST['id'];
 
-$gpart = new Participant($gdb, $gproj, $id, true);
-if ($gpart->get_id() == 0) {
+$gpart = $app->participants->find($id, true);
+if ($gpart === null) {
         $app->abort('Not Found', 'No participant found with that ID!');
 }
-  $gpart->_authed = true; // UGLY HACK: We shouldn't be setting it like this!
+  $gpart->authorize();
   $dem_yob = (int) $_POST['dem_yob'];
   $dem_heard = (int) $_POST['dem_heard'];
   $dem_motivation = (int) $_POST['dem_motivation'];

@@ -8,13 +8,12 @@ include_once "magic.php";
 // Returns the authorised Participant for a token, or null if it is bad, expired or the account is ineligible.
 function magic_verify($token)
 {
-	$gdb = App::get()->db;
-	$gproj = App::get()->project;
+	$app = App::get();
 	$bits = magic_parse($token);
 	if (!$bits) return null;
 
-	$part = new Participant($gdb, $gproj, (int)$bits[0]);
-	if ($part->get_id() != (int)$bits[0] || $part->get_email() == "") return null;
+	$part = $app->participants->find((int)$bits[0]);
+	if ($part === null || $part->get_id() != (int)$bits[0] || $part->get_email() == "") return null;
 	if (!hash_equals(magic_sign($bits[0], $bits[1], $part->get_email()), $bits[2])) return null;
 	if ($part->get_retire_to() > 0 || $part->get_list_mode() > 7) return null;
 
@@ -25,12 +24,11 @@ function magic_verify($token)
 // Emails a login link for $email if it belongs to an eligible participant. Says nothing either way.
 function magic_send($email)
 {
-	$gdb = App::get()->db;
-	$gproj = App::get()->project;
+	$app = App::get();
 	if (!preg_match('/^[^@\s]+@[^@\s]+$/', $email)) return;
 
-	$part = new Participant($gdb, $gproj, $email);
-	if ($part->get_id() == 0 || strtolower($part->get_email()) != strtolower($email)) return;
+	$part = $app->participants->findByEmail($email);
+	if ($part === null || strtolower($part->get_email()) != strtolower($email)) return;
 	if ($part->get_retire_to() > 0 || $part->get_list_mode() > 7) return;
 
 	$expiry = time() + MAGIC_TTL;
