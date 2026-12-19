@@ -14,9 +14,9 @@ class ParticipantStats {
     var Project $_project;
     /** @var string|null unused */
     var $statsdate;
-    /** @var \stdClass|false row from email_rank, or false if not loaded */
+    /** @var stdClass|false row from email_rank, or false if not loaded */
     var $_state;
-    /** @var \stdClass[]|null daily work rows cached by get_stats_history() */
+    /** @var stdClass[]|null daily work rows cached by get_stats_history() */
     var $_history;
     /** @var mixed|null unused */
     var $rs_rank;
@@ -119,7 +119,7 @@ class ParticipantStats {
      *
      * Used when loading lists, friends and neighbors.
      *
-     * @param \stdClass $obj  a row with the stats columns (see get_stats_item()).
+     * @param stdClass $obj  a row with the stats columns (see get_stats_item()).
      * @return void
      */
     function explode(stdClass &$obj): void

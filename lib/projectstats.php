@@ -8,7 +8,7 @@
 class ProjectStats {
     /** @var int the project ID */
     var $_id;
-    /** @var \stdClass|null latest row from daily_summary */
+    /** @var stdClass|null latest row from daily_summary */
     var $_state;
     /** @var string|null days between first and last daily_summary rows, loaded on demand */
     var $_time_working;

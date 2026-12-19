@@ -22,7 +22,7 @@
    $qs .= "	order by sum(work_today)* ".$gproj->get_scale()." desc";
  } else {
    $qs .= "	order by sum(work_total)* ".$gproj->get_scale()." desc";
- };
+ }
 
  $app->display_last_update('e');
 

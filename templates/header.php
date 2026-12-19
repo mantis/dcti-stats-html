@@ -100,7 +100,7 @@ if (isset($app->project_id)) {
     <div class="flex items-center justify-between gap-4 border-b-2 border-indigo-500 bg-[#bbb] px-6 py-4">
      <?php if ($app->title !== '') { 
         $t_pname = (empty($app->no_project) && isset($app->project)) ? $app->project->get_name() : '';
-        $t_h1 = ($t_pname !== '' && strpos($app->title, $t_pname) !== 0) ? safe_display($t_pname) . ' &ndash; ' . $app->title : $app->title;
+        $t_h1 = ($t_pname !== '' && !str_starts_with($app->title, $t_pname)) ? safe_display($t_pname) . ' &ndash; ' . $app->title : $app->title;
       ?>
       <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-900"><?=$t_h1?></h1>
      <?php } ?>

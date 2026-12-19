@@ -7,10 +7,10 @@
 trait RowFromObject
 {
     /**
-     * @param \stdClass $obj  a row from DB::fetch_object().
+     * @param stdClass $obj  a row from DB::fetch_object().
      * @return static
      */
-    public static function fromObject(\stdClass $obj): static
+    public static function fromObject(stdClass $obj): static
     {
         $row = new static();
         foreach (get_object_vars($obj) as $col => $value) {

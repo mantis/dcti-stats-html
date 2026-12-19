@@ -66,7 +66,7 @@ function number_style_convert($number, $decimal_places = 0)
  * @param string $message
  * @return bool true if sendmail started and exited with status 0.
  */
-function send_mail($to_address, $from_address, $subject, $message)
+function send_mail($to_address, $from_address, $subject, $message): bool
 {
     $path_to_sendmail = "/usr/sbin/sendmail";
     $fp = popen("$path_to_sendmail -t -f " . escapeshellarg($from_address), "w");

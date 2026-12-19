@@ -42,7 +42,7 @@ $rows = count($result);
 
  if($rows == 1) {
 	# Only one hit, let's jump straight to psummary
-	$id = (int) $result[0]->get_id();
+	$id = $result[0]->get_id();
 	header("Location: psummary.php?project_id=".$gproj->get_id()."&id=$id");
 	exit;
  }
@@ -71,7 +71,7 @@ $rows = count($result);
  for ($i = 0; $i<$rows; $i++) {
    $ROWparticipant = $result[$i];
    $ROWstats = $ROWparticipant->get_current_stats();
-   $id = (int) $ROWparticipant->get_id();
+   $id = $ROWparticipant->get_id();
    $totalblocks += (float) $ROWstats->get_stats_item("work_total") * $gproj->get_scale();
 
 	?>

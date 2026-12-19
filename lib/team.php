@@ -114,7 +114,7 @@ class Team
      */
     function set_listmode(int $value): void
     {
-        $this->_state->listmode = (int)$value;
+        $this->_state->listmode = $value;
     }
 
     /**
@@ -649,7 +649,7 @@ class Team
                    LIMIT $limit";
 
         // Actually run the query...
-        $queryData = $db->query_bound($qs, array((int)$project->get_id(), "%$sstr%"));
+        $queryData = $db->query_bound($qs, array($project->get_id(), "%$sstr%"));
         $result =& $db->fetch_paged_result($queryData, 1, $limit);
         $cnt = count($result);
         $retVal = [];
@@ -669,7 +669,7 @@ class Team
      *
      * Used when loading lists and neighbors.
      *
-     * @param \stdClass $obj a stats_team row, possibly joined with team_rank.
+     * @param stdClass $obj a stats_team row, possibly joined with team_rank.
      * @param TeamStats|null $stats optional pre-loaded stats for this team.
      * @return void
      */

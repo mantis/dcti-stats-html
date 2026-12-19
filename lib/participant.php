@@ -1012,7 +1012,7 @@ class Participant {
      *
      * Used when loading lists, friends and neighbors.
      *
-     * @param \stdClass $obj  a stats_participant row, possibly joined with rank data.
+     * @param stdClass $obj  a stats_participant row, possibly joined with rank data.
      * @param ParticipantStats|null $stats  optional pre-loaded stats for this participant.
      * @return void
      */

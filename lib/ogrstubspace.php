@@ -129,7 +129,7 @@ class OGRStubspace
     /**
      * Fills this object from a database row you already have, avoiding another query.
      *
-     * @param \stdClass $obj  an ogr_stubspace row (project_id, stubspace_id, name, total_stubs).
+     * @param stdClass $obj  an ogr_stubspace row (project_id, stubspace_id, name, total_stubs).
      * @param OGRStubspaceStats|null $stats  optional pre-loaded current stats.
      * @return void
      */
