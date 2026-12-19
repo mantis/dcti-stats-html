@@ -90,4 +90,64 @@ final class ParticipantRepository
             }
         }
     }
+
+    public function retire(int $id, int $destinationId): void
+    {
+        $this->db->query_bound('select p_retire($1, $2)', [$id, $destinationId]);
+    }
+
+    /**
+     * @param int[]|null $friendIds Leave friends unchanged when null.
+     * @return ParticipantRow|null The refreshed row, or null if it could not be retrieved.
+     */
+    public function save(ParticipantRow $row, ?array $friendIds = null): ?ParticipantRow
+    {
+        $this->db->query('BEGIN;');
+        try {
+            $updated = $this->updateProfile($row);
+            if ($updated !== false && $friendIds !== null) {
+                $this->replaceFriends($row->id, $friendIds);
+            }
+            $this->db->query($updated === false ? 'ROLLBACK;' : 'COMMIT;');
+            return $updated === false ? null : $updated;
+        } catch (Throwable $error) {
+            $this->db->query('ROLLBACK;');
+            throw $error;
+        }
+    }
+
+    private function updateProfile(ParticipantRow $row): ParticipantRow|false
+    {
+        $qs  = 'UPDATE stats_participant ' .
+          '          SET password = $1, ' .
+          '              listmode = $2, ' .
+          '              dem_yob = $3, ' .
+          '              dem_heard = $4, ' .
+          '              dem_motivation = $5, '.
+          '              dem_gender = $6, ' .
+          '              dem_country = $7, ' .
+          '              contact_name = $8, ' .
+          '              contact_phone = $9, ' .
+          '              motto = $10, ' .
+          '              nonprofit = $11 ' .
+          '              WHERE id = $12;';
+
+        $params = array( $row->password,
+                         $row->listmode,
+                         $row->dem_yob,
+                         $row->dem_heard,
+                         $row->dem_motivation,
+                         (trim($row->dem_gender ?? '') == "" ? NULL : $row->dem_gender),
+                         (trim($row->dem_country ?? '') == "" ? NULL : $row->dem_country),
+                         $row->contact_name,
+                         $row->contact_phone,
+                         $row->motto,
+                         $row->nonprofit,
+                         $row->id
+                         );
+        $this->db->query_bound($qs, $params);
+
+        $qs = 'SELECT * FROM stats_participant WHERE id = $1;';
+        return $this->db->query_bound_first_as($qs, array( $row->id ), ParticipantRow::class);
+    }
 }

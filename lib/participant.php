@@ -214,19 +214,12 @@ class Participant {
      */
     function retire($value)
     {
-	if (!$this->_authed)
-            return false;
-	if (!is_numeric($value))
-	    return false;
-	if ($value <= 0)
-	    return false;
-        if ( $this ->_state->id > 0 ) {
-            $qs = 'select p_retire($1, $2)';
-	    $this->_db->query_bound($qs, array( $this->_state->id, (int)$value ));
-            return true;
-        } else {
+        if (!$this->_authed || !is_numeric($value) || $value <= 0 || $this->get_id() <= 0) {
             return false;
         }
+
+        (new ParticipantRepository($this->_db))->retire($this->get_id(), (int)$value);
+        return true;
     }
 
     /**
@@ -264,18 +257,20 @@ class Participant {
       $this->_friends = explode(",", $value);
     }
 
-    /**
-     * Writes the friends list set by set_friends() to the database. Called by save().
-     *
-     * @return string|bool "" if there was nothing to save, true after saving.
-     */
+    /** @return int[]|null IDs supplied by set_friends(), or null for an unchanged list. */
+    private function pendingFriendIds(): ?array
+    {
+        return is_string($this->_friends[0] ?? null) ? array_map('intval', $this->_friends) : null;
+    }
+
+    /** @return string|bool "" if there was nothing to save, true after saving. */
     function save_friends()
     {
-        if (!is_string($this->_friends[0] ?? null)) {
+        $ids = $this->pendingFriendIds();
+        if ($ids === null) {
             return "";
         }
 
-        $ids = array_map('intval', $this->_friends);
         (new ParticipantRepository($this->_db))->replaceFriends($this->get_id(), $ids);
         return true;
     }
@@ -581,57 +576,18 @@ class Participant {
         if($chkResult != '')
             return $chkResult;
 
-        $qs = 'BEGIN;';
-        $this->_db->query($qs);
+        $repository = new ParticipantRepository($this->_db);
+        $friendIds = $this->pendingFriendIds();
+        $updated = $repository->save($this->_state, $friendIds);
+        if ($updated === null) {
+            return "Error retrieving updated participant record.\n";
+        }
 
-        $qs  = 'UPDATE stats_participant ' .
-          '          SET password = $1, ' .
-          '              listmode = $2, ' .
-          '              dem_yob = $3, ' .
-          '              dem_heard = $4, ' .
-          '              dem_motivation = $5, '.
-          '              dem_gender = $6, ' .
-          '              dem_country = $7, ' .
-          '              contact_name = $8, ' .
-          '              contact_phone = $9, ' .
-          '              motto = $10, ' .
-          '              nonprofit = $11 ' .
-          '              WHERE id = $12;';
-
-        $params = array( $this->_state->password,
-                         $this->_state->listmode,
-                         $this->_state->dem_yob,
-                         $this->_state->dem_heard,
-                         $this->_state->dem_motivation,
-                         (trim($this->_state->dem_gender ?? '') == "" ? NULL : $this->_state->dem_gender),
-                         (trim($this->_state->dem_country ?? '') == "" ? NULL : $this->_state->dem_country),
-                         $this->_state->contact_name,
-                         $this->_state->contact_phone,
-                         $this->_state->motto,
-                         $this->_state->nonprofit,
-                         $this->_state->id
-                         );
-        $this->_db->query_bound($qs, $params);
-
-        $qs = 'SELECT * FROM stats_participant WHERE id = $1;';
-        $res = $this->_db->query_bound_first_as($qs, array( $this->_state->id ), ParticipantRow::class);
-        if($res === false)
-            $chkResult = "Error retrieving updated participant record.\n";
-        else
-        $this->_state = $res;
-
-        if ($chkResult === "" && $this->save_friends() === true) {
+        $this->_state = $updated;
+        if ($friendIds !== null) {
             $this->_friends = null;
         }
-
-        if($chkResult != "")
-        {
-            $this->_db->query("ROLLBACK;");
-        } else {
-            $this->_db->query("COMMIT;");
-        }
-
-        return $chkResult;
+        return "";
     }
 
     /**
