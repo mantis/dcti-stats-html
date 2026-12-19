@@ -584,18 +584,7 @@ class Participant {
      */
     function get_display_name(): string
     {
-        // Emails are never shown publicly; modes 0, 8 and 9 fall back to the anonymous label.
-        if (in_array($this -> _state -> listmode, [0, 1, 8, 9], true)) {
-            return 'Participant #' . number_style_convert($this -> get_id());
-        }
-
-        if ($this -> _state -> listmode === 2) {
-            return trim($this -> get_contact_name()) === ''
-                ? 'XXParticipant #' . number_style_convert($this -> get_id())
-                : $this -> get_contact_name();
-        }
-
-        return 'Record error for #' . number_style_convert($this -> get_id()) . '!';
+        return $this->_state->display_name;
     }
 
     /**
