@@ -5,7 +5,6 @@
   include "../etc/global.php";
   
   $app = App::boot();
-  $gdb = $app->db;
   $gproj = $app->project;
   $tm = $app->team_id;
   $id = $app->id;
@@ -26,24 +25,24 @@
       $oldteamname = "No Team";
   else
   {
-      $pteam = new Team($gdb, $gproj, $oldteamid);
-      if($oldteamid != $pteam->get_id())
+      $pteam = $app->teams->find($oldteamid);
+      if ($pteam === null || $oldteamid != $pteam->id)
           $oldteamname = "Invalid Team";
       else
-          $oldteamname = $pteam->get_name();
+          $oldteamname = $pteam->name;
   }
 
   if( $team > 0 ) {
       //***BJG[12/16/2003]: Fix to take into account team renumbering
-      $pteam = new Team($gdb, $gproj, $team);
-      if($team != $pteam->get_id() && !$pteam->get_id_mismatch())
-          $newteamname = "Invalid team";
-      else
-          $newteamname = $pteam->get_name();
+      $pteam = $app->teams->find($team);
+      if ($pteam === null) {
+          $app->abort('Cannot join team', 'That team is not known.', 404);
+      }
+      $newteamname = $pteam->name;
 
       // reset the $team variable based on the newly loaded new team
-      $team = $pteam->get_id();
-      if( $pteam->get_listmode() > 0 ) {
+      $team = $pteam->id;
+      if( $pteam->listmode > 0 ) {
           $app->title = "This team has been revoked";
           include "../templates/header.php";
           $app->display_last_update('t');

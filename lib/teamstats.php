@@ -1,83 +1,38 @@
 <?php
-/**
- * The stats of one team in one project (ranks, member counts, work totals).
- *
- * Member variables should not be accessed directly; use the public
- * methods, as internals can change at any time.
- */
-class TeamStats
+
+/** A team rank row. Neighbour and list queries select different subsets of these fields. */
+final readonly class TeamStats
 {
-    /** @var DB database connection */
-    var $_db;
-    /** @var Project the project these stats belong to */
-    var $_project;
-    /** @var stdClass|false|null row from team_rank */
-    var $_state;
+    private bool $loaded;
+    public ?string $first_date;
+    public ?string $last_date;
+    public ?int $day_rank;
+    public ?int $day_rank_previous;
+    public ?int $overall_rank;
+    public ?int $overall_rank_previous;
+    public ?int $members_today;
+    public ?int $members_overall;
+    public ?int $members_current;
+    public int|float|null $work_today;
+    public int|float|null $work_total;
+    public ?int $days_working;
+    public ?int $rank;
+    public ?int $rank_change;
 
-    /**
-     * Creates a stats object, loading the team's stats if $team_id is given.
-     *
-     * @param DB $dbPtr  the database connection to use.
-     * @param Project $prjPtr  the project to read stats for.
-     * @param int $team_id  the team ID, or -1 to create an empty object (see explode()).
-     */
-    function __construct(&$dbPtr, &$prjPtr, $team_id = -1)
+    public function __construct(?stdClass $row)
     {
-        $this->_db =& $dbPtr;
-        $this->_project =& $prjPtr;
-
-        if($team_id != -1)
-            $this->load($team_id);
+        $this->loaded = $row !== null;
+        static $columns = array_column(
+            (new ReflectionClass(self::class))->getProperties(ReflectionProperty::IS_PUBLIC),
+            'name'
+        );
+        foreach ($columns as $column) {
+            $this->$column = $row->$column ?? null;
+        }
     }
 
-    /**
-     * Loads a team's stats from team_rank.
-     *
-     * @param int $id  the team ID.
-     * @return void
-     */
-    function load($id)
+    public function are_stats_loaded(): bool
     {
-        $qs  = 'SELECT first_date, last_date';
-        $qs .= "        , day_rank, day_rank_previous";
-        $qs .= "        , overall_rank, overall_rank_previous";
-        $qs .= "        , members_today, members_overall, members_current";
-        $qs .= "        , work_today, work_total";
-        $qs .= '        , last_date::DATE - first_date::DATE + 1 AS days_working ';
-        $qs .= '    FROM team_rank ';
-        $qs .= '    WHERE team_id = ' . $this->_db->prepare_int($id);
-        $qs .= '        AND project_id = '. $this->_db->prepare_int($this->_project->get_id());
-
-        $this->_state = $this->_db->query_first($qs);
+        return $this->loaded;
     }
-
-    /**
-     * Returns one stats column by name.
-     *
-     * Available names: first_date, last_date, day_rank, day_rank_previous, overall_rank,
-     * overall_rank_previous, members_today, members_overall, members_current, work_today,
-     * work_total, days_working. A row filled by explode() may carry other columns.
-     *
-     * @param string $name  the column name.
-     * @return mixed
-     */
-    function get_stats_item(string $name): mixed
-    {
-        return $this->_state->{$name};
-    }
-
-    /**
-     * Fills this object from a database row you already have, avoiding another query.
-     *
-     * Used when loading lists and neighbors.
-     *
-     * @param stdClass $obj  a team_rank row, possibly joined with stats_team.
-     * @return void
-     */
-    function explode(&$obj): void
-    {
-        $this->_state =& $obj;
-    }
-
 }
-

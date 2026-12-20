@@ -7,36 +7,35 @@ include "../etc/global.php";
 
 include "../etc/markup.php";
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $tm = $app->team_id;
 include "json.php";
 
-$team = new Team($gdb, $gproj, $tm);
-if ($team->get_id() == 0) json_error("That team is not known.", 404);
+$team = $app->teams->find($tm);
+if ($team === null) json_error("That team is not known.", 404);
 
-$stats = $team->get_current_stats();
+$stats = $app->teamStats->getStats($team->id);
 $nearby = array();
-foreach ($team->get_neighbors_full() as $t) {
-  $s = $t->get_current_stats();
+foreach ($app->teamStats->getNeighborsFull($stats->overall_rank ?? 0) as $t) {
+  $s = $t->stats;
   $nearby[] = array(
-    'id' => $t->get_id(),
-    'name' => $t->get_name(),
+    'id' => $t->id,
+    'name' => $t->name,
     'membership' => json_membership($t),
-    'stats' => array('date' => $s->get_stats_item("last_date")) + json_team_stats($s, $gproj),
+    'stats' => array('date' => $s->last_date) + json_team_stats($s, $gproj),
   );
 }
 
 json_out(array(
-  'id' => $team->get_id(),
+  'id' => $team->id,
   'project' => $gproj->get_name(),
   'project-id' => $gproj->get_id(),
   'date' => $app->last_update('t'),
-  'name' => $team->get_name(),
-  'logo' => $team->get_logo(),
-  'description_html' => markup_to_html($team->get_description()),
-  'contact' => $team->get_contact_email(),
+  'name' => $team->name,
+  'logo' => ($team->logo ?? ''),
+  'description_html' => markup_to_html(($team->description ?? '')),
+  'contact' => ($team->contactemail ?? ''),
   'membership' => json_membership($team),
-  'stats' => array('date' => $stats->get_stats_item("last_date")) + json_team_stats($stats, $gproj, true),
+  'stats' => array('date' => $stats->last_date) + json_team_stats($stats, $gproj, true),
   'nearby-teams' => $nearby,
 ));

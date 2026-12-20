@@ -39,6 +39,14 @@ final class App
         );
     }
 
+    public private(set) TeamRepository $teams {
+        get => $this->teams ??= new TeamRepository($this->db);
+    }
+
+    public private(set) TeamStatsRepository $teamStats {
+        get => $this->teamStats ??= new TeamStatsRepository($this->db, $this->project);
+    }
+
     /** @var Paging ?low= and ?limit= */
     public Paging $paging;
 

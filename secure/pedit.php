@@ -29,9 +29,9 @@ $team = $app->participants->getTeamId($gpart->id);
 $teamname = "Not a team member";
 if( $team > 0 ) {
 	$teamname = "Invalid team";
-        $teamptr = new Team($gdb, $gproj, $team);
-        if($teamptr->get_id() > 0)
-          $teamname = $teamptr->get_name();
+        $teamptr = $app->teams->find($team);
+        if($teamptr !== null && $teamptr->id > 0)
+          $teamname = $teamptr->name;
         $teamptr = null;
 }
 

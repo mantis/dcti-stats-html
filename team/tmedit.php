@@ -16,42 +16,42 @@ $gproj = new Project($gdb, 0);
 $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 $label_cls = "block text-sm font-medium text-slate-700 mb-1";
 
-$locked = in_array($gteam->get_listmode(), array(8, 9, 18, 19));
+$locked = in_array($gteam->listmode, array(8, 9, 18, 19));
 
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
 $saved = false;
 $errors = "";
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save']) && $app->readonly_tmedit == 0 && !$locked) {
-  if ($gteam->get_listmode() <= 2 && isset($_POST['listmode']) && (int) $_POST['listmode'] <= 2)
-    $gteam->set_listmode((int) $_POST['listmode']);
-  $gteam->set_name($_POST['name']);
-  $gteam->set_url($_POST['url']);
-  $gteam->set_contact_name($_POST['contactname']);
-  $gteam->set_contact_email($_POST['contactemail']);
-  $gteam->set_logo($_POST['logo']);
-  $gteam->set_show_members($_POST['showmembers']);
+  if ($gteam->listmode <= 2 && isset($_POST['listmode']) && (int) $_POST['listmode'] <= 2)
+    $gteam->listmode = (int) $_POST['listmode'];
+  $gteam->name = stripslashes(trim($_POST['name']));
+  $gteam->url = stripslashes(trim($_POST['url']));
+  $gteam->contactname = stripslashes(trim($_POST['contactname']));
+  $gteam->contactemail = stripslashes(trim($_POST['contactemail']));
+  $gteam->logo = stripslashes(trim($_POST['logo']));
+  $gteam->showmembers = stripslashes(trim($_POST['showmembers']));
   $gteam->set_show_password($_POST['showpassword']);
-  $gteam->set_description($_POST['description']);
+  $gteam->description = stripslashes(trim($_POST['description']));
 
-  $errors = $gteam->save();
+  $errors = $app->teams->save($gteam);
   $saved = $errors == "";
 }
 
 // A changed contact email invalidates the link in use, so hand out a fresh one for it.
-if ($saved && strtolower($gteam->get_contact_email()) != strtolower($_POST['old_contactemail'] ?? $gteam->get_contact_email())) {
-  $app->token = $gteam->get_id() . '.' . ($exp = time() + MAGIC_TTL) . '.' . team_magic_sign($gteam, $exp);
+if ($saved && strtolower(($gteam->contactemail ?? '')) != strtolower($_POST['old_contactemail'] ?? ($gteam->contactemail ?? ''))) {
+  $app->token = $gteam->id . '.' . ($exp = time() + MAGIC_TTL) . '.' . team_magic_sign($gteam, $exp);
 }
 
 $lmlist = $lmmore = '';
-if ($gteam->get_listmode() <= 2) {
-  $lm = $gteam->get_listmode();
+if ($gteam->listmode <= 2) {
+  $lm = $gteam->listmode;
   $lmlist = "<select name=\"listmode\" class=\"$field_cls\">"
     . "<option value=\"0\"" . ($lm == 0 ? " selected" : "") . ">Anyone may join this team.</option>"
     . "<option value=\"1\"" . ($lm == 1 ? " selected" : "") . ">A password is required to join this team.</option>"
     . "<option value=\"2\"" . ($lm == 2 ? " selected" : "") . ">This team has disbanded.</option>"
     . "</select>";
 } else {
-  switch ($gteam->get_listmode()) {
+  switch ($gteam->listmode) {
     case 8:
     case 18:
       $lmlist = "This team has a known hacker as a member.";
@@ -61,7 +61,7 @@ if ($gteam->get_listmode() <= 2) {
       $lmlist = "This team has a known spammer as a member.";
       break;
   }
-  if ($gteam->get_listmode() >= 10) {
+  if ($gteam->listmode >= 10) {
     $lmmore = "This team will not be ranked or listed.";
   }
 }
@@ -86,7 +86,7 @@ $app->display_last_update('t');
 <?php if ($saved) { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved. Name changes take full effect after the next stats run.
-      <a class="font-medium underline" href="tmsummary.php?team=<?=$gteam->get_id()?>">Return to the team summary</a>
+      <a class="font-medium underline" href="tmsummary.php?team=<?=$gteam->id?>">Return to the team summary</a>
     </div>
 <?php } elseif ($errors != "") { ?>
     <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">
@@ -94,26 +94,26 @@ $app->display_last_update('t');
     </div>
 <?php } ?>
     <form action="tmedit.php" method="post" class="space-y-6">
-      <input name="team" type="hidden" value="<?=$gteam->get_id()?>">
+      <input name="team" type="hidden" value="<?=$gteam->id?>">
       <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="save" type="hidden" value="1">
-      <input name="old_contactemail" type="hidden" value="<?=safe_display($gteam->get_contact_email())?>">
+      <input name="old_contactemail" type="hidden" value="<?=safe_display(($gteam->contactemail ?? ''))?>">
 
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Team</div>
         <div class="space-y-4 p-4">
           <div>
             <label class="<?=$label_cls?>" for="name">Team Name</label>
-            <input id="name" name="name" value="<?=safe_display($gteam->get_name())?>" maxlength="64" class="<?=$field_cls?>">
+            <input id="name" name="name" value="<?=safe_display($gteam->name)?>" maxlength="64" class="<?=$field_cls?>">
             <p class="mt-1 text-xs text-slate-500">No HTML in team names. Changes take full effect after the next stats run.</p>
           </div>
           <div>
             <label class="<?=$label_cls?>" for="url">Team Web Page</label>
-            <input id="url" name="url" value="<?=safe_display($gteam->get_url())?>" maxlength="64" class="<?=$field_cls?>">
+            <input id="url" name="url" value="<?=safe_display(($gteam->url ?? ''))?>" maxlength="64" class="<?=$field_cls?>">
           </div>
           <div>
             <label class="<?=$label_cls?>" for="logo">Team Logo URL</label>
-            <input id="logo" name="logo" value="<?=safe_display($gteam->get_logo())?>" maxlength="64" class="<?=$field_cls?>">
+            <input id="logo" name="logo" value="<?=safe_display(($gteam->logo ?? ''))?>" maxlength="64" class="<?=$field_cls?>">
           </div>
           <div>
             <span class="<?=$label_cls?>">Joining</span>
@@ -128,7 +128,7 @@ $app->display_last_update('t');
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Description</div>
         <div class="space-y-2 p-4">
-          <textarea name="description" rows="5" class="<?=$field_cls?>"><?=safe_display($gteam->get_description())?></textarea>
+          <textarea name="description" rows="5" class="<?=$field_cls?>"><?=safe_display(($gteam->description ?? ''))?></textarea>
           <p class="text-xs text-slate-500">HTML is permitted in the description.</p>
         </div>
       </section>
@@ -138,11 +138,11 @@ $app->display_last_update('t');
         <div class="space-y-4 p-4">
           <div>
             <label class="<?=$label_cls?>" for="contactname">Coordinator's Name</label>
-            <input id="contactname" name="contactname" value="<?=safe_display($gteam->get_contact_name())?>" maxlength="64" class="<?=$field_cls?>">
+            <input id="contactname" name="contactname" value="<?=safe_display(($gteam->contactname ?? ''))?>" maxlength="64" class="<?=$field_cls?>">
           </div>
           <div>
             <label class="<?=$label_cls?>" for="contactemail">Coordinator's Email</label>
-            <input id="contactemail" name="contactemail" value="<?=safe_display($gteam->get_contact_email())?>" maxlength="64" class="<?=$field_cls?>">
+            <input id="contactemail" name="contactemail" value="<?=safe_display(($gteam->contactemail ?? ''))?>" maxlength="64" class="<?=$field_cls?>">
             <p class="mt-1 text-xs text-slate-500">Login links for this team are sent to this address.</p>
           </div>
         </div>
@@ -155,13 +155,13 @@ $app->display_last_update('t');
             <label class="<?=$label_cls?>" for="showmembers">Members Listing</label>
             <select id="showmembers" name="showmembers" class="<?=$field_cls?>">
 <?php foreach (array('YES' => 'Public Members Listing', 'NO' => 'No Members Listing', 'PAS' => 'Private Members Listing') as $val => $label) { ?>
-              <option value="<?=$val?>"<?=$gteam->get_show_members() == $val ? ' selected' : ''?>><?=$label?></option>
+              <option value="<?=$val?>"<?=($gteam->showmembers ?? '') == $val ? ' selected' : ''?>><?=$label?></option>
 <?php } ?>
             </select>
           </div>
           <div>
             <label class="<?=$label_cls?>" for="showpassword">Team Members' Password</label>
-            <input id="showpassword" name="showpassword" value="<?=safe_display($gteam->get_show_password())?>" maxlength="16" class="<?=$field_cls?>">
+            <input id="showpassword" name="showpassword" value="<?=safe_display($gteam->get_show_password() ?? '')?>" maxlength="16" class="<?=$field_cls?>">
             <p class="mt-1 text-xs text-slate-500">Needed to view the members listing when it is private.</p>
           </div>
         </div>

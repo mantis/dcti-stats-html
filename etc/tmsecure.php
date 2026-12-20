@@ -14,24 +14,23 @@ include_once "magic.php";
  */
 function team_magic_sign($team, $expiry)
 {
-	return magic_sign($team->get_id(), $expiry, 'team:' . $team->get_contact_email());
+	return magic_sign($team->id, $expiry, 'team:' . ($team->contactemail ?? ''));
 }
 
 // Returns the authorised Team for a token, or null if it is bad, expired or not for team $tm.
 /**
  * @param string $token
  * @param int $tm  the team ID.
- * @param DB $gdb  the database connection.
- * @param Project $gproj  the current project.
+ * @param TeamRepository $teams
  * @return Team|null
  */
-function team_magic_verify($token, $tm, $gdb, $gproj)
+function team_magic_verify($token, $tm, TeamRepository $teams)
 {
 	$bits = magic_parse($token);
 	if (!$bits || (int)$bits[0] != $tm) return null;
 
-	$team = new Team($gdb, $gproj, $tm);
-	if ($team->get_id() != $tm || $team->get_contact_email() == "") return null;
+	$team = $teams->find($tm);
+	if ($team === null || $team->id != $tm || ($team->contactemail ?? '') == "") return null;
 	if (!hash_equals(team_magic_sign($team, $bits[1]), $bits[2])) return null;
 
 	$team->authorize();
@@ -42,19 +41,18 @@ function team_magic_verify($token, $tm, $gdb, $gproj)
 /**
  * @param string $email
  * @param int $tm  the team ID.
- * @param DB $gdb  the database connection.
- * @param Project $gproj  the current project.
+ * @param TeamRepository $teams
  * @return void
  */
-function team_magic_send($email, $tm, $gdb, $gproj)
+function team_magic_send($email, $tm, TeamRepository $teams)
 {
 	if (!preg_match('/^[^@\s]+@[^@\s]+$/', $email)) return;
 
-	$team = new Team($gdb, $gproj, $tm);
-	if ($team->get_id() != $tm || strtolower($team->get_contact_email()) != strtolower($email)) return;
+	$team = $teams->find($tm);
+	if ($team === null || $team->id != $tm || strtolower(($team->contactemail ?? '')) != strtolower($email)) return;
 
 	$expiry = time() + MAGIC_TTL;
-	magic_mail($team->get_contact_email(), $team->get_id() . '.' . $expiry . '.' . team_magic_sign($team, $expiry));
+	magic_mail(($team->contactemail ?? ''), $team->id . '.' . $expiry . '.' . team_magic_sign($team, $expiry));
 }
 
 /**
@@ -69,12 +67,12 @@ function team_login()
 	$token = $_REQUEST['t'] ?? '';
 	if (!is_string($token)) $token = '';
 	$app->token = $token;
-	$gteam = $token != '' ? team_magic_verify($token, $app->team_id, $app->db, $app->project) : null;
+	$gteam = $token != '' ? team_magic_verify($token, $app->team_id, $app->teams) : null;
 
 	if (!$gteam) {
 		$hint = "Enter the team coordinator's email address and we'll email you a link. No password needed.";
 		if (isset($_POST['login_email']) && is_string($_POST['login_email'])) {
-			team_magic_send(trim($_POST['login_email']), $app->team_id, $app->db, $app->project);
+			team_magic_send(trim($_POST['login_email']), $app->team_id, $app->teams);
 			render_login_form("If that is the coordinator's address for this team, a login link is on its way. Check your email.", false, $hint);
 		}
 		render_login_form($token != '' ? "That login link is invalid or has expired. Enter the coordinator's email for a new one." : '', true, $hint);

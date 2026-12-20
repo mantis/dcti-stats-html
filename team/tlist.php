@@ -9,7 +9,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $source = $app->source;
@@ -32,8 +31,7 @@ $app->lastupdate = $app->last_update('t');
 include "../templates/header.php";
 
 // Get the results
-#$team = new Team($gdb, $gproj);
-$result =& Team::get_ranked_list($source, $lo, $limit, $rows, $gdb, $gproj);
+$result = $app->teamStats->getRankedList($source, $lo, $limit, $rows);
 
 // Figure out what navagation buttons we should have
 if ( $lo > $rows ) {
@@ -77,25 +75,25 @@ if ( $rows >= $limit ) {
     $cnt = count($result);
     for ($i = 0; $i < $cnt; $i++) {
       $teamTmp =& $result[$i];
-      $statsTmp =& $teamTmp->get_current_stats();
+      $statsTmp = $teamTmp->stats;
 
-      $totalblocks += (float) $statsTmp->get_stats_item('work_total') * $gproj->get_scale();
-      $totalblocksy += (float) $statsTmp->get_stats_item('work_today') * $gproj->get_scale();
+      $totalblocks += (float) $statsTmp->work_total * $gproj->get_scale();
+      $totalblocksy += (float) $statsTmp->work_today * $gproj->get_scale();
       $decimal_places=0;
-      $first = $statsTmp->get_stats_item('first_date');
-      $last = $statsTmp->get_stats_item('last_date');
+      $first = $statsTmp->first_date;
+      $last = $statsTmp->last_date;
 
-      $teamid = $teamTmp->get_id();
+      $teamid = $teamTmp->id;
       ?>
       <tr>
-        <td class="whitespace-nowrap"><?=$statsTmp->get_stats_item('rank')?><?=html_rank_arrow($statsTmp->get_stats_item('rank_change'))?></td>
-        <td><a href="tmsummary.php?project_id=<?=$project_id?>&amp;team=<?=$teamid?>"><?= safe_display($teamTmp->get_name()) ?></a></td>
+        <td class="whitespace-nowrap"><?=$statsTmp->rank?><?=html_rank_arrow($statsTmp->rank_change)?></td>
+        <td><a href="tmsummary.php?project_id=<?=$project_id?>&amp;team=<?=$teamid?>"><?= safe_display($teamTmp->name) ?></a></td>
         <td class="n"><?=$first?></td>
         <td class="n"><?=$last?></td>
-        <td class="n"><?=number_format($statsTmp->get_stats_item('days_working'), 0)?></td>
-        <td class="n"><?=number_format($statsTmp->get_stats_item('members_current'), 0)?></td>
-        <td class="n"><?=number_format( (float) $statsTmp->get_stats_item('work_total') * $gproj->get_scale(), 0)?></td>
-        <td class="n"><?=number_format( (float) $statsTmp->get_stats_item('work_today') * $gproj->get_scale(), 0)?></td>
+        <td class="n"><?=number_format($statsTmp->days_working, 0)?></td>
+        <td class="n"><?=number_format($statsTmp->members_current, 0)?></td>
+        <td class="n"><?=number_format( (float) $statsTmp->work_total * $gproj->get_scale(), 0)?></td>
+        <td class="n"><?=number_format( (float) $statsTmp->work_today * $gproj->get_scale(), 0)?></td>
       </tr>
       <?php
       unset($teamTmp);

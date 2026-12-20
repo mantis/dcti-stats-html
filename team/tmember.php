@@ -10,7 +10,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $tm = $app->team_id;
@@ -40,21 +39,21 @@ $lim = $limit;
 $app->lastupdate = $app->last_update('m');
 
 // Query server for basic team information
-$team = new Team($gdb, $gproj, $tm);
-if($team->get_id() == 0)
+$team = $app->teams->find($tm);
+if($team === null)
 {
   // This blew up!!!
   print('Bah!');
   exit(1);
 }
 // Support team renumbering
-$tm = $team->get_id();
+$tm = $team->id;
 
 // Verify the team exists
 $app->title = "Team Members Listing - Team #".$tm;
 
 // Do the password checking
-if ($team->get_show_members() == "NO") {
+if (($team->showmembers ?? '') == "NO") {
 
   include "../templates/header.php";
   ?>
@@ -66,8 +65,8 @@ if ($team->get_show_members() == "NO") {
   exit;
 }
 
-if ($team->get_show_members() == "PAS") {
-  if ($pass != $team->get_show_password() ) {
+if (($team->showmembers ?? '') == "PAS") {
+  if ($pass != ($team->get_show_password() ?? '') ) {
 
     include "../templates/header.php";
     if ($pass == "") {
@@ -103,18 +102,18 @@ if ($team->get_show_members() == "PAS") {
 
 
 // See how many blocks this team did
-$teamStats =& $team->get_current_stats();
-if ($teamStats == null) {
+$teamStats = $app->teamStats->getStats($team->id);
+if (!$teamStats->are_stats_loaded()) {
   $totblocks = FALSE;
 } else {
   $totblocks = TRUE;
-  $yblocks = (float) $teamStats->get_stats_item("work_today") * $gproj->get_scale();
+  $yblocks = (float) $teamStats->work_today * $gproj->get_scale();
   if ( $yblocks == 0 ) $yblocks = 1;
-  $oblocks = (float) $teamStats->get_stats_item("work_total") * $gproj->get_scale();
+  $oblocks = (float) $teamStats->work_total * $gproj->get_scale();
 }
 
 // The source of the data...
-$app->title = safe_display($team->get_name()) . " Members ";
+$app->title = safe_display($team->name) . " Members ";
 if ($source == 'y') {
   $app->title = $app->title . "Yesterday ";
   $source = 'y';
@@ -124,7 +123,7 @@ if ($source == 'y') {
 }
 $app->title = $app->title . "$lo - $hi";
 
-$teamMembers = $app->participantStats->getTeamList($team->get_id(), $source, $lo, $limit, $rows);
+$teamMembers = $app->participantStats->getTeamList($team->id, $source, $lo, $limit, $rows);
 
 // Sanity check $low and $limit
 if ($low > $rows) {
@@ -144,9 +143,9 @@ $lo = $low + 1;
 
 include "../templates/header.php";
 
-if($team->get_id_mismatch() == true) {
+if($team->id !== $app->team_id) {
   print "<h2 class=\"phead2\" style=\"color: red\">NOTICE: This team has been renumbered, the new
-  team ID is " . $team->get_id() . ".</h2>";
+  team ID is " . $team->id . ".</h2>";
 }
 
 // Display how many members

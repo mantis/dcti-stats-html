@@ -8,7 +8,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $project_id = $app->project_id;
 $id = $app->id;
@@ -17,17 +16,17 @@ $st = $app->st;
 $app->title = "Team Search: [".safe_display($st)."]";
 
 if (is_numeric($st)) {
-  $team = new Team($gdb, $gproj, (int)$st);
-  $result = $team->get_id_mismatch() ? array() : array($team);
+  $team = $app->teams->find((int)$st);
+  $result = $team !== null && $team->id === (int)$st ? [$team] : [];
 } else {
-  $result = Team::get_search_list($st, 50, $gdb, $gproj);
+  $result = $app->teamStats->search($st, 50);
 }
 $rows = count($result);
 
 if($rows == 1) {
   # Only one hit, let's jump straight to tmsummary
   $team = $result[0];
-  $id = $team->get_id();
+  $id = $team->id;
   header("Location: tmsummary.php?project_id=$project_id&team=$id");
   exit;
 }
@@ -59,22 +58,22 @@ include "../templates/header.php";
     }
     for ($i = 0; $i < $rows; $i++) {
       $teamTmp =& $result[$i];
-      $statsTmp =& $teamTmp->get_current_stats();
-      $members = number_format($statsTmp->get_stats_item('members_current'));
-      $teamid = $teamTmp->get_id();
-      $totalblocks += (float) $statsTmp->get_stats_item('work_total') * $gproj->get_scale();
-      $totalblocksy += (float) $statsTmp->get_stats_item('work_today') * $gproj->get_scale();
+      $statsTmp = $teamTmp->stats;
+      $members = number_format($statsTmp->members_current);
+      $teamid = $teamTmp->id;
+      $totalblocks += (float) $statsTmp->work_total * $gproj->get_scale();
+      $totalblocksy += (float) $statsTmp->work_today * $gproj->get_scale();
 
     ?>
     <tr>
-      <td class="whitespace-nowrap"><?= $statsTmp->get_stats_item('overall_rank') . html_rank_arrow($statsTmp->get_stats_item('rank_change'))?></td>
-      <td><a href="tmsummary.php?project_id=<?=$project_id?>&team=<?=$teamid?>"><?=safe_display($teamTmp->get_name())?></a></td>
-      <td class="n"><?= $statsTmp->get_stats_item('first_date')?></td>
-      <td class="n"><?= $statsTmp->get_stats_item('last_date')?></td>
-      <td class="n"><?= number_format($statsTmp->get_stats_item('days_working'))?></td>
+      <td class="whitespace-nowrap"><?= $statsTmp->overall_rank . html_rank_arrow($statsTmp->rank_change)?></td>
+      <td><a href="tmsummary.php?project_id=<?=$project_id?>&team=<?=$teamid?>"><?=safe_display($teamTmp->name)?></a></td>
+      <td class="n"><?= $statsTmp->first_date?></td>
+      <td class="n"><?= $statsTmp->last_date?></td>
+      <td class="n"><?= number_format($statsTmp->days_working)?></td>
       <td class="n"><?=$members?></td>
-      <td class="n"><?=number_format( (float) $statsTmp->get_stats_item('work_total') * $gproj->get_scale())?></td>
-      <td class="n"><?=number_format( (float) $statsTmp->get_stats_item('work_today') * $gproj->get_scale())?></td>
+      <td class="n"><?=number_format( (float) $statsTmp->work_total * $gproj->get_scale())?></td>
+      <td class="n"><?=number_format( (float) $statsTmp->work_today * $gproj->get_scale())?></td>
     </tr>
     <?php
     }

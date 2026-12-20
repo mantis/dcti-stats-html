@@ -5,7 +5,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $id = $app->id;
 $st = $app->st;
@@ -30,16 +29,16 @@ if (!is_numeric($st) && strlen($st) < 3) {
 }
 
 if (is_numeric($st)) {
-  $team = new Team($gdb, $gproj, (int)$st);
-  $result = $team->get_id_mismatch() ? array() : array($team);
+  $team = $app->teams->find((int)$st);
+  $result = $team !== null && $team->id === (int)$st ? [$team] : [];
 } else {
-  $result = Team::get_search_list($st, 50, $gdb, $gproj);
+  $result = $app->teamStats->search($st, 50);
 }
 $rows = count($result);
 
 if ($rows == 1) {
   // Only one hit, jump straight to the team summary
-  $id = $result[0]->get_id();
+  $id = $result[0]->id;
   header("Location: /team/tmsummary.php?project_id=".$gproj->get_id()."&team=$id");
   exit;
 }
@@ -57,12 +56,12 @@ include "etc/header.inc";
         <tr><td colspan="2" class="px-3 py-4 text-center text-slate-500">No Matching Records Found</td></tr>
 <?php } ?>
 <?php for ($i = 0; $i < $rows; $i++) {
-  $id = $result[$i]->get_id();
+  $id = $result[$i]->id;
   $href = "/team/tmsummary.php?project_id=".$gproj->get_id()."&amp;team=$id";
 ?>
         <tr class="border-b border-slate-100 last:border-0 <?php echo $i % 2 == 0 ? 'bg-white' : 'bg-slate-50'; ?>">
           <td class="px-3 py-1.5 text-left tabular-nums"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?php echo $href; ?>"><?php echo $id; ?></a></td>
-          <td class="px-3 py-1.5 text-left"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?php echo $href; ?>"><?php echo safe_display($result[$i]->get_name()); ?></a></td>
+          <td class="px-3 py-1.5 text-left"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?php echo $href; ?>"><?php echo safe_display($result[$i]->name); ?></a></td>
         </tr>
 <?php } ?>
       </table>

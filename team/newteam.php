@@ -104,10 +104,10 @@ if ($step === 1) {
 } else {
 
   // Create the team object to save the information
-  $newteam = new Team($app->db, $app->project);
-  $newteam->set_name(get_param('name'));
-  $newteam->set_contact_name(get_param('contactname'));
-  $newteam->set_contact_email(get_param('contactemail'));
+  $newteam = new Team();
+  $newteam->name = stripslashes(trim(get_param('name')));
+  $newteam->contactname = stripslashes(trim(get_param('contactname')));
+  $newteam->contactemail = stripslashes(trim(get_param('contactemail')));
 
   // Build a random password
   $passstring = "0Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8Ii9JjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz";
@@ -118,7 +118,7 @@ if ($step === 1) {
   }
   $newteam->set_password($password);
 
-  $retVal = $newteam->save();
+  $retVal = $app->teams->save($newteam);
   if($retVal != "")
   {
     // validation error
@@ -134,7 +134,7 @@ if ($step === 1) {
   }
 
   $password = $newteam->get_password();
-  $teamnum = $newteam->get_id();
+  $teamnum = $newteam->id;
 ?>
   <div class="mx-auto max-w-xl text-center">
     <h1 class="phead mb-6">Saving your new team&hellip;</h1>

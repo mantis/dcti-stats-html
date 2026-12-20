@@ -8,7 +8,6 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $tm = $app->team_id;
 $pass = $app->pass;
@@ -21,13 +20,13 @@ $low = max(1, (int) ($_GET['low'] ?? 1));
 $limit = (int) ($_GET['limit'] ?? 100);
 if ($limit < 1) $limit = 100;
 
-$team = new Team($gdb, $gproj, $tm);
-if ($team->get_id() == 0) json_error("That team is not known.", 404);
-$tm = $team->get_id();
+$team = $app->teams->find($tm);
+if ($team === null) json_error("That team is not known.", 404);
+$tm = $team->id;
 
-$show = $team->get_show_members();
+$show = ($team->showmembers ?? '');
 if ($show == "NO") json_error("This team does not list its members.", 403);
-if ($show == "PAS" && $pass != $team->get_show_password()) {
+if ($show == "PAS" && $pass != ($team->get_show_password() ?? '')) {
   json_error($pass == "" ? "Password required" : "Invalid password", 403);
 }
 
