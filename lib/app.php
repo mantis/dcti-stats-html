@@ -37,6 +37,10 @@ final class App
         get => $this->projectStats ??= new ProjectStatsRepository($this->db);
     }
 
+    public private(set) PlatformStatsRepository $platformStats {
+        get => $this->platformStats ??= new PlatformStatsRepository($this->db, $this->project);
+    }
+
     public private(set) ParticipantRepository $participants {
         get => $this->participants ??= new ParticipantRepository($this->db);
     }
@@ -45,6 +49,14 @@ final class App
         get => $this->participantStats ??= new ParticipantStatsRepository(
             $this->db, $this->project
         );
+    }
+
+    public private(set) OGRStubspaceRepository $ogrStubspaces {
+        get => $this->ogrStubspaces ??= new OGRStubspaceRepository($this->db, $this->project);
+    }
+
+    public private(set) OGRCompletionRepository $ogrCompletion {
+        get => $this->ogrCompletion ??= new OGRCompletionRepository(new DB('dbname=ogr'));
     }
 
     public private(set) TeamRepository $teams {

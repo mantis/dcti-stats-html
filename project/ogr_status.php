@@ -6,13 +6,9 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
-$gproj = $app->project;
 include "../etc/markup.php";
 
-// load up the list of OGR Stubspaces
-$stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);
-$cnt = count($stubspaceList);
+$stubspaceList = $app->ogrStubspaces->current();
 $totalStubs = 0;
 $stubsDone = 0;
 $stubsVerified = 0;
@@ -22,26 +18,23 @@ $delta7Day = 0;
 $delta14Day = 0;
 $delta30Day = 0;
 
-for($i = 0; $i < $cnt; $i++)
-{
-  $tmpStats =& $stubspaceList[$i]->get_current_stats();
-  $totalStubs += $stubspaceList[$i]->get_total_stubs();
-  $stubsDone += $tmpStats->get_stubs_done();
-  $stubsVerified += $tmpStats->get_stubs_verified();
-  $stubDelta += $tmpStats->get_stub_delta();
-  $delta3Day += $tmpStats->get_3day_avg_delta();
-  $delta7Day += $tmpStats->get_7day_avg_delta();
-  $delta14Day += $tmpStats->get_14day_avg_delta();
-  $delta30Day += $tmpStats->get_30day_avg_delta();
-  if($i <= 0)
-  {
-    $app->lastupdate = strftime("%d-%b-%Y", strtotime($tmpStats->get_stats_date()));
+$app->lastupdate = '';
+foreach ($stubspaceList as $stubspace) {
+  if ($app->lastupdate === '' && $stubspace->stats_date !== null) {
+    $app->lastupdate = $stubspace->reportDate();
   }
-  unset($tmpStats);
+  $totalStubs += $stubspace->total_stubs;
+  $stubsDone += $stubspace->stubs_done;
+  $stubsVerified += $stubspace->stubs_verified;
+  $stubDelta += $stubspace->stub_delta;
+  $delta3Day += (float)$stubspace->delta_3day_average;
+  $delta7Day += (float)$stubspace->delta_7day_average;
+  $delta14Day += (float)$stubspace->delta_14day_average;
+  $delta30Day += (float)$stubspace->delta_30day_average;
 }
 
 $stubsLeft = 2 * $totalStubs - $stubsDone - $stubsVerified;
-$totPctComp = round(($stubsDone + $stubsVerified) / (2*$totalStubs), 4) * 100;
+$totPctComp = $totalStubs > 0 ? round(($stubsDone + $stubsVerified) / (2*$totalStubs), 4) * 100 : 0;
 if($totPctComp == 100 && $stubsLeft != 0)
 {
   $totPctComp = 99.99;
@@ -173,35 +166,27 @@ if($delta30Day > 0) {
   <th class="thead">Remaining</th>
 </tr>
 <?php
-for($i = 0; $i < $cnt; $i++)
-{
-  $statsTmp =& $stubspaceList[$i]->get_current_stats();
-  $stubspace =& $stubspaceList[$i];
-  $statsClass = ($i % 2 == 0)?"row2":"row1";
-  $pctComplete = round(
-		       ($statsTmp->get_stubs_done() + $statsTmp->get_stubs_verified()) /
-		          (2 * $stubspace->get_total_stubs()),
-		       4);
+foreach ($stubspaceList as $i => $stubspace) {
+  $statsClass = ($i % 2 == 0) ? "row2" : "row1";
+  $pctComplete = $stubspace->completionFraction();
   $barLength = round(150 * $pctComplete, 0);
-  $stubsLeft = $stubspace->get_total_stubs() * 2 - $statsTmp->get_stubs_done() - $statsTmp->get_stubs_verified();
+  $stubsLeft = $stubspace->total_stubs * 2 - $stubspace->stubs_done - $stubspace->stubs_verified;
   if($pctComplete == 1 && $stubsLeft > 0)
   {
     $pctComplete = .9999;
   }
 ?>
 <tr class="<?=$statsClass?>">
-  <td><?=$stubspace->get_name()?></td>
-  <td align="right"><?=number_style_convert($stubspace->get_total_stubs())?></td>
-  <td align="right"><?=number_style_convert($statsTmp->get_stubs_done())?></td>
-  <td align="right"><?=number_style_convert($statsTmp->get_stubs_verified())?></td>
-  <td align="right"><?=number_style_convert($statsTmp->get_stub_delta())?></td>
+  <td><?=safe_display($stubspace->name)?></td>
+  <td align="right"><?=number_style_convert($stubspace->total_stubs)?></td>
+  <td align="right"><?=number_style_convert($stubspace->stubs_done)?></td>
+  <td align="right"><?=number_style_convert($stubspace->stubs_verified)?></td>
+  <td align="right"><?=number_style_convert($stubspace->stub_delta)?></td>
   <td align="right"><?=number_style_convert($stubsLeft)?></td>
   <td align="right"><?=$pctComplete * 100?>%</td>
   <td width="152"><img src="/images/bar.jpg" height="15" width="<?=$barLength?>" alt="<?=$pctComplete?>" /></td>
 </tr>
 <?php
-  unset($stubspace);
-  unset($statsTmp);
 }
 echo "</table>\n";
 echo "<br /><br />";

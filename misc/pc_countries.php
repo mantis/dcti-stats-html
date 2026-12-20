@@ -4,70 +4,39 @@
  include "../etc/global.php";
  
  $app = App::boot();
- $gdb = $app->db;
  $gproj = $app->project;
  $project_id = $app->project_id;
- $source = $app->source;
-
- $qs = "select distinct code, country, count(country) as recs, sum(work_total)* ".$gproj->scale." as units_total,
-		sum(work_today)* ".$gproj->scale." as units_today
-	from STATS_participant, STATS_country,email_RANK
-	where retire_to IS NULL
-		and dem_country IS NOT NULL
-		and dem_country = code
-		and email_RANK.id = STATS_participant.id
-		and email_RANK.project_id = $project_id
-	group by code, country ";
- if ("$source" == "y") {
-   $qs .= "	order by sum(work_today)* ".$gproj->scale." desc";
- } else {
-   $qs .= "	order by sum(work_total)* ".$gproj->scale." desc";
- }
 
  $app->display_last_update('e');
-
- // Fetch every row once into a plain array, used for both the bar chart
- // and the table below (avoids querying/seeking twice).
- $country_rows = array();
- $result = $gdb->query($qs);
- while ($par = $gdb->fetch_object($result)) {
-     $country_rows[] = array(
-            'code'    => $par->code,
-            'country' => $par->country,
-            'recs'    => (int) $par->recs,
-            'total'   => (float) $par->units_total,
-            'today'   => (float) $par->units_today,
-     );
-  }
+ $yesterday = $app->source === 'y';
+ $country_rows = $app->projectStats->countries($gproj, $yesterday);
 
  // Top 10 countries by the metric this view is sorted on, plus an "Other"
  // bucket for the remainder - a bar chart doesn't read well much past that.
- $bar_metric = ($source == 'y') ? 'today' : 'total';
  $bar_top = array_slice($country_rows, 0, 10);
  $bar_other = 0;
- foreach (array_slice($country_rows, 10) as $r) {
-   $bar_other += $r[$bar_metric];
+ foreach (array_slice($country_rows, 10) as $row) {
+   $bar_other += ($yesterday ? $row->units_today : $row->units_total);
  }
- $bar_max = 0;
- foreach ($bar_top as $r) {
-   $bar_max = max($bar_max, $r[$bar_metric]);
- }
- $bar_max = max($bar_max, $bar_other, 1);
+ // The first row is the largest individual value in the selected order.
+ $largest = $yesterday ? ($bar_top[0]->units_today ?? 0) : ($bar_top[0]->units_total ?? 0);
+ $bar_max = max($largest, $bar_other, 1);
 
  if (count($bar_top) > 0) {
 ?>
    <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-    <div class="text-sm font-semibold text-slate-700">Top countries by <?=$gproj->scaled_unit_name?> (<?=($source == 'y') ? 'yesterday' : 'overall'?>)</div>
+    <div class="text-sm font-semibold text-slate-700">Top countries by <?=$gproj->scaled_unit_name?> (<?=$yesterday ? 'yesterday' : 'overall'?>)</div>
     <div class="bars">
 <?php
-   foreach ($bar_top as $r) {
-     $flagcls = file_exists("../images/icons/flags/{$r['code']}.gif") ? "flag-{$r['code']}" : "";
-     $pct = round(min(100, max(1, 100 * $r[$bar_metric] / $bar_max)), 1);
+   foreach ($bar_top as $row) {
+     $flagcls = file_exists("../images/icons/flags/{$row->code}.gif") ? "flag-{$row->code}" : "";
+     $value = $yesterday ? $row->units_today : $row->units_total;
+     $pct = round(min(100, max(1, 100 * $value / $bar_max)), 1);
 ?>
      <div>
-      <span><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($r['code'])?>"></span> <?=safe_display($r['country'])?></span>
+      <span><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($row->code)?>"></span> <?=safe_display($row->country)?></span>
       <span><span style="width:<?=$pct?>%"></span></span>
-      <span><?=number_style_convert($r[$bar_metric])?></span>
+      <span><?=number_style_convert($value)?></span>
      </div>
 <?php
    }
@@ -92,7 +61,7 @@
 	  <table class=\"w-full text-sm dt\">
 	   <thead><tr>
             <th class=\"thead\" colspan=2>&nbsp;</th>";
- if ($source == 'y') {
+ if ($yesterday) {
    print "
 	    <th class=\"thead text-center\" colspan=2><a class=\"text-slate-100 hover:underline\" href=\"$outname.php?project_id=$project_id&source=o\">Overall</a></th>
 	    <th class=\"thead text-center\" colspan=2>Yesterday</th>";
@@ -113,19 +82,19 @@
 	   </tr></thead>
 <?php
 
- foreach ($country_rows as $i => $par) {
+ foreach ($country_rows as $row) {
    print "<tr>";
-   $recs = $par['recs'];
-   $units_total = $par['total'];
-   $units_today = $par['today'];
+   $recs = $row->recs;
+   $units_total = $row->units_total;
+   $units_today = $row->units_today;
    $f_recs = number_style_convert($recs);
    $f_units_total = number_style_convert($units_total);
    $f_blockavg_total = number_style_convert($units_total/$recs);
    $f_units_today = number_style_convert($units_today);
    $f_blockavg_today = number_style_convert($units_today/$recs);
-   $flagcls = file_exists("../images/icons/flags/{$par['code']}.gif") ? "flag-{$par['code']}" : "";
+   $flagcls = file_exists("../images/icons/flags/{$row->code}.gif") ? "flag-{$row->code}" : "";
 ?>
-	    <td><span class="inline-flex items-center gap-1.5"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($par['code'])?>"></span> <?=safe_display($par['country'])?></span></td>
+	    <td><span class="inline-flex items-center gap-1.5"><span class="flag <?=$flagcls?>" role="img" aria-label="<?=safe_display($row->code)?>"></span> <?=safe_display($row->country)?></span></td>
 	    <td class="n"><?=$f_recs?></td>
 	    <td class="n"><?=$f_units_total?></td>
 	    <td class="n"><?=$f_blockavg_total?></td>

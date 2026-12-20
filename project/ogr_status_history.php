@@ -9,11 +9,9 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
-$gproj = $app->project;
 include "../etc/markup.php";
 
-function print_usage_message($error, $addHeader = false)
+function print_usage_message(string $error, bool $addHeader = false): void
 {
   if($addHeader)
   {
@@ -33,22 +31,11 @@ function print_usage_message($error, $addHeader = false)
      . "  ogr_status_history.php?project_id=25&output_format=xml\n\n";
 }
 
-// load up the list of OGR Stubspaces
-if(isset($_GET['stubspace_id']))
-{
-  $stubspace_id = (int)$_GET['stubspace_id'];
-  $stubspaceList = array();
-  $stubspaceList[] = new OGRStubspace($gdb, $gproj, $stubspace_id);
-}
-else
-{
-  $stubspace_id = 0;
-  $stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);
-}
+$stubspace_id = isset($_GET['stubspace_id']) ? (int)App::request_string('stubspace_id', 'get') : null;
 
 if(isset($_GET['output_format']))
 {
-  $output_format = strtolower($_GET['output_format']);
+  $output_format = strtolower(App::request_string('output_format', 'get'));
 }
 else
 {
@@ -59,7 +46,7 @@ else
 $end_date = time();
 if(isset($_GET['end_date']))
 {
-  $end_date = strtotime($_GET['end_date']);
+  $end_date = strtotime(App::request_string('end_date', 'get'));
 }
 if(!$end_date)
 {
@@ -70,7 +57,7 @@ if(!$end_date)
 $start_date = time() - 30 * 86400; // last 30 days
 if(isset($_GET['start_date']))
 {
-  $start_date = strtotime($_GET['start_date']);
+  $start_date = strtotime(App::request_string('start_date', 'get'));
 }
 if(!$start_date)
 {
@@ -78,39 +65,7 @@ if(!$start_date)
   exit(1);
 }
 
-$qs = "SELECT os.project_id, os.stubspace_id, os.total_stubs, "
-    . "       oss.stats_date, oss.stubs_done, oss.stubs_verified, "
-    . "       oss.stub_delta, oss.delta_3day_average, oss.delta_7day_average, "
-    . "       oss.delta_14day_average, oss.delta_30day_average "
-    . "  FROM ogr_stubspace os INNER JOIN ogr_stubspace_stats oss "
-    . "       ON os.project_id = oss.project_id AND os.stubspace_id = oss.stubspace_id "
-    . " WHERE os.project_id = $1 ";
-
-$cnt = count($stubspaceList); 
-if($cnt == 1)
-{
-    $qs .= " AND os.stubspace_id = $2 ";
-}
-else
-{
-    $qs .= " AND os.stubspace_id IN (0";
-    for($i = 0; $i < $cnt; $i++)
-    {
-        $qs .= "," . $stubspaceList[$i]->get_stubspace_id();
-    }
-    $qs .= ") ";
-}
-    $qs .= "   AND stats_date BETWEEN $3 AND $4 "
-    . " ORDER BY stats_date, os.stubspace_id; ";
-$query = $gdb->query_bound($qs, array(
-				  $gproj->id,
-				  $stubspace_id,
-				  strftime('%d-%b-%Y', $start_date),
-				  strftime('%d-%b-%Y', $end_date)
-				));
-
-$results = $gdb->fetch_paged_result($query);
-$cnt = count($results);
+$results = $app->ogrStubspaces->history($start_date, $end_date, $stubspace_id);
 
 if($output_format == 'csv' || $output_format == 'txt')
 {
@@ -132,19 +87,19 @@ if($output_format == 'csv' || $output_format == 'txt')
     $delimiter = "\t";
   }
 
-  for($i = 0; $i < $cnt; $i++)
+  foreach ($results as $row)
   {
-    echo strftime('%d-%b-%Y', strtotime($results[$i]->stats_date)) . $delimiter .
-	 $results[$i]->stubspace_id . $delimiter .
-	 (round(($results[$i]->stubs_done + $results[$i]->stubs_verified) / ($results[$i]->total_stubs * 2), 4) * 100) . $delimiter .
-	 $results[$i]->total_stubs . $delimiter .
-	 $results[$i]->stubs_done . $delimiter .
-	 $results[$i]->stubs_verified . $delimiter .
-	 $results[$i]->stub_delta . $delimiter .
-	 $results[$i]->delta_3day_average . $delimiter .
-	 $results[$i]->delta_7day_average . $delimiter .
-	 $results[$i]->delta_14day_average . $delimiter .
-	 $results[$i]->delta_30day_average .
+    echo $row->reportDate() . $delimiter .
+	 $row->stubspace_id . $delimiter .
+	 ($row->completionFraction() * 100) . $delimiter .
+	 $row->total_stubs . $delimiter .
+	 $row->stubs_done . $delimiter .
+	 $row->stubs_verified . $delimiter .
+	 $row->stub_delta . $delimiter .
+	 $row->delta_3day_average . $delimiter .
+	 $row->delta_7day_average . $delimiter .
+	 $row->delta_14day_average . $delimiter .
+	 $row->delta_30day_average .
 	 "\r\n";
   } 
 }
@@ -158,20 +113,20 @@ elseif ($output_format == 'xml')
   print_usage_message("API Documentation:");
   echo "  -->\n";
   echo "<stubspace-stats>\n";
-  for($i = 0; $i < $cnt; $i++)
+  foreach ($results as $row)
   {
     echo "  <stubspace-stat" .
-         " date='".strftime('%d-%b-%Y', strtotime($results[$i]->stats_date)) . "' " .
-         " stubspace-id='" . $results[$i]->stubspace_id . "' " .
-         " percent-complete='" . (round(($results[$i]->stubs_done + $results[$i]->stubs_verified) / ($results[$i]->total_stubs * 2), 4) * 100) . "' " .
-         " total-stubs='".$results[$i]->total_stubs . "' " .
-         " stubs-done='".$results[$i]->stubs_done . "' " .
-         " stubs-verified='".$results[$i]->stubs_verified . "' " .
-         " stub-delta='".$results[$i]->stub_delta . "' " .
-         " delta-3day-average='".$results[$i]->delta_3day_average . "' " .
-         " delta-7day-average='".$results[$i]->delta_7day_average . "' " .
-         " delta-14day-average='".$results[$i]->delta_14day_average . "' " .
-         " delta-30day-average='".$results[$i]->delta_30day_average . "' " .
+         " date='".$row->reportDate() . "' " .
+         " stubspace-id='" . $row->stubspace_id . "' " .
+         " percent-complete='" . ($row->completionFraction() * 100) . "' " .
+         " total-stubs='".$row->total_stubs . "' " .
+         " stubs-done='".$row->stubs_done . "' " .
+         " stubs-verified='".$row->stubs_verified . "' " .
+         " stub-delta='".$row->stub_delta . "' " .
+         " delta-3day-average='".$row->delta_3day_average . "' " .
+         " delta-7day-average='".$row->delta_7day_average . "' " .
+         " delta-14day-average='".$row->delta_14day_average . "' " .
+         " delta-30day-average='".$row->delta_30day_average . "' " .
          " />\n";
   }
 

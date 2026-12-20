@@ -5,11 +5,11 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
 $gproj = $app->project;
 $app->title = "Disposition of Prize Money";
 
-if ( $gproj->prize == 0 ) {
+$prize = DBValue::number($gproj->prize);
+if ($prize == 0) {
   print "
     <div class=\"mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm\">
       Sorry, there's no prize for this contest.
@@ -17,37 +17,17 @@ if ( $gproj->prize == 0 ) {
  exit;
 }
 
-$fmt_prize = number_style_convert($gproj->prize);
-$fmt_a = number_style_convert(($gproj->prize)*0.6);
-$fmt_b = number_style_convert(($gproj->prize)*0.1);
-$fmt_c = number_style_convert(($gproj->prize)*0.1);
-$fmt_d = number_style_convert(($gproj->prize)*0.2);
+$fmt_prize = number_style_convert($prize);
+$winner_amount = number_style_convert($prize * 0.6);
+$ten_percent = number_style_convert($prize * 0.1);
+$remaining_amount = number_style_convert($prize * 0.2);
 
-$qs = "SELECT m.nonprofit, m.people, m.votes, n.name, n.url, n.comments
-FROM (  SELECT p.nonprofit, count(*) AS people, sum(r.work_total * 1) AS votes
-	FROM stats_participant p, email_rank r
-	WHERE p.id = r.id
-	AND r.project_id = 8
-	GROUP BY p.nonprofit
-	) m, stats_nonprofit n
-WHERE m.nonprofit = n.nonprofit
-ORDER BY votes desc";
-
-$result = $gdb->query($qs);
-$rows = $gdb->num_rows();
-$par = $gdb->fetch_object();
-$np_winner = $par->nonprofit;
-$nm_winner = $par->name;
-
-if( $np_winner <> 1 ) {
- $np_runnerup = 1;
- $nm_runnerup = "distributed.net";
-} else {
- $gdb->data_seek($result, 1);
- $par = $gdb->fetch_object($result);
- $np_runnerup = $par->nonprofit;
- $nm_runnerup = $par->name;
-}
+$scoreboard = $app->projectStats->nonprofitVotes($gproj->id);
+$winner = $scoreboard[0] ?? null;
+$winner_name = safe_display($winner->name ?? 'Not yet determined');
+$remaining_recipient = $winner?->nonprofit === 1
+    ? safe_display($scoreboard[1]->name ?? 'Not yet determined')
+    : 'distributed.net';
 
 print "
   <div class=\"mx-auto max-w-2xl space-y-8\">
@@ -56,20 +36,20 @@ print "
       <div class=\"phead2 bg-slate-100 py-2 text-center\">The US\$$fmt_prize prize will be divided as follows</div>
       <table class=\"w-full text-sm\">
         <tr class=\"border-b border-slate-100\">
-          <td class=\"py-1.5 px-3\">$nm_winner</td>
-          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$fmt_a</td>
+          <td class=\"py-1.5 px-3\">$winner_name</td>
+          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$winner_amount</td>
         </tr>
         <tr class=\"border-b border-slate-100\">
           <td class=\"py-1.5 px-3\">The individual who finds the key</td>
-          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$fmt_b</td>
+          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$ten_percent</td>
         </tr>
         <tr class=\"border-b border-slate-100\">
           <td class=\"py-1.5 px-3\">The winning individual's team</td>
-          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$fmt_c</td>
+          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$ten_percent</td>
         </tr>
         <tr>
-          <td class=\"py-1.5 px-3\">$nm_runnerup</td>
-          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$fmt_d</td>
+          <td class=\"py-1.5 px-3\">$remaining_recipient</td>
+          <td class=\"py-1.5 px-3 text-right tabular-nums\">US\$$remaining_amount</td>
         </tr>
       </table>
     </div>
@@ -94,14 +74,13 @@ print "
           <th class=\"thead text-right\">Votes</th>
           <th class=\"thead text-right\">Supporters</th>
         </tr></thead>";
- for( $i=0; $i<$rows; $i++) {
-   $gdb->data_seek($result, $i);
-   $par = $gdb->fetch_object();
-   $votes = number_style_convert($par->votes);
-   $people = number_style_convert($par->people);
+ foreach ($scoreboard as $entry) {
+   $name = safe_display($entry->name);
+   $votes = number_style_convert($entry->votes);
+   $people = number_style_convert($entry->people);
    print "
         <tr>
-          <td>$par->name</td>
+          <td>$name</td>
           <td class=\"n\">$votes</td>
           <td class=\"n\">$people</td>
         </tr>";
@@ -113,13 +92,14 @@ print "
     <div class=\"overflow-hidden rounded-lg border border-slate-200 shadow-sm\">
       <div class=\"phead2 bg-slate-100 py-2 text-center\">Non-Profit Information and Links</div>
       <div class=\"divide-y divide-slate-100\">";
- for( $i=$rows-1; $i>=0; $i--) {
-   $gdb->data_seek($result, $i);
-   $par = $gdb->fetch_object($result);
+ foreach (array_reverse($scoreboard) as $entry) {
+   $name = safe_display($entry->name);
+   $url = safe_display($entry->url ?? '');
+   $comments = safe_display($entry->comments ?? '');
    print "
         <div class=\"p-3\">
-          <a class=\"font-semibold text-indigo-600 hover:text-indigo-800 hover:underline\" href=\"$par->url\">$par->name</a>
-          <p class=\"mt-1 text-sm text-slate-700\">$par->comments</p>
+          <a class=\"font-semibold text-indigo-600 hover:text-indigo-800 hover:underline\" href=\"$url\">$name</a>
+          <p class=\"mt-1 text-sm text-slate-700\">$comments</p>
         </div>";
  }
 

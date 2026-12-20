@@ -157,16 +157,17 @@
   $ogrp1_pct_link = null;
   $ogrp1_pct_searched = null;
   if ($gproj->type == 'OGRP2') {
-    $ogrdb = new DB("dbname=ogr");
-    $ogrstats = $ogrdb->query_first("SELECT * FROM recent_complete WHERE project_id = " . $gproj->id);
-    if($ogrstats) {
-      $ogr_rundate = $ogrstats->rundate;
-      $ogrp1_pct_searched = DBValue::number($ogrstats->tot_pct);
-    } else {
-      $ogrp1_pct_searched = 100;   // if failed, then just assume 100 since we know its done.
-    }
+    $ogrp1_pct_searched = $app->ogrCompletion->latestPercentage($gproj->id) ?? 100;
     $ogrp1_bar_width = number_format(3*$ogrp1_pct_searched, 0);
     $ogrp1_pct_link = "project/ogr_graph.php?project_id=" . $gproj->id;
+  }
+  $totalStubs = $stubsDone = $stubsVerified = 0;
+  if ($gproj->id == 25 || $gproj->type == 'OGRNG') {
+    foreach ($app->ogrStubspaces->current() as $stubspace) {
+      $totalStubs += $stubspace->total_stubs;
+      $stubsDone += $stubspace->stubs_done;
+      $stubsVerified += $stubspace->stubs_verified;
+    }
   }
   if ($gproj->id == 24) {
     $ogrp2_pct_searched = 100;
@@ -174,23 +175,7 @@
     $ogrp2_pct_link = " http://n0cgi.distributed.net/statistics/ogr/ogr24p2-percent.png";
   } elseif ($gproj->id == 25) {
 
-    // load up the list of OGR Stubspaces
-    $stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);
-    $cnt = count($stubspaceList);
-    $totalStubs = 0;
-    $stubsDone = 0;
-    $stubsVerified = 0;
-
-    for($i = 0; $i < $cnt; $i++)
-    {
-      $tmpStats =& $stubspaceList[$i]->get_current_stats();
-      $totalStubs += $stubspaceList[$i]->get_total_stubs();
-      $stubsDone += $tmpStats?->get_stubs_done() ?? 0;
-      $stubsVerified += $tmpStats?->get_stubs_verified() ?? 0;
-      unset($tmpStats);
-    }
-
-    if ($stubsDone > 0 && $stubsVerified > 0) {
+    if ($totalStubs > 0 && $stubsDone > 0 && $stubsVerified > 0) {
       $ogrp2_pct_searched = round(($stubsDone + $stubsVerified) / ($totalStubs * 2) * 100, 2);
     } else {
       $ogrp2_pct_searched = 0;
@@ -199,23 +184,7 @@
     $ogrp2_pct_link = "#ogrfootnote";
   } elseif ($gproj->type =='OGRNG') {
 
-    // load up the list of OGR Stubspaces
-    $stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);
-    $cnt = count($stubspaceList);
-    $totalStubs = 0;
-    $stubsDone = 0;
-    $stubsVerified = 0;
-
-    for($i = 0; $i < $cnt; $i++)
-    {
-      $tmpStats =& $stubspaceList[$i]->get_current_stats();
-      $totalStubs += $stubspaceList[$i]->get_total_stubs();
-      $stubsDone += $tmpStats?->get_stubs_done() ?? 0;
-      $stubsVerified += $tmpStats?->get_stubs_verified() ?? 0;
-      unset($tmpStats);
-    }
-
-    if ($stubsDone > 0) {
+    if ($totalStubs > 0 && $stubsDone > 0) {
       $ogrng_pct_searched = round(($stubsDone + $stubsVerified) / ($totalStubs * 2) * 100, 2);
       if($ogrng_pct_searched == 100 && ($stubsDone + $stubsVerified) < ($totalStubs * 2))
       {

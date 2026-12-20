@@ -1,10 +1,10 @@
 <?php
 // "Win32.gif" -> "Win32" (icon sprite class suffix)
-function sprite_name($f) { return preg_replace('/[^A-Za-z0-9_-]/', '', pathinfo($f, PATHINFO_FILENAME)); }
+function sprite_name(string $f): string { return preg_replace('/[^A-Za-z0-9_-]/', '', pathinfo($f, PATHINFO_FILENAME)) ?? ''; }
 
 $hour = 3;
 $now = getdate();
-if ($now['hours'] >= 0 and $now['hours'] < $hour) {
+if ($now['hours'] < $hour) {
 	$now = time();
 } else {
 	$now = time() + 86400;
@@ -14,17 +14,17 @@ Header("Cache-Control: must-revalidate");
 Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
 /// Variables passed in url
-//   source == "y" for yseterday, all other values ignored.
+//   source == "y" for yesterday, all other values ignored.
 //   view == display and sort order (t = total blocks, c = cpu, o = os, v = version)
 //           page will show those columns in view, sorted in view's order
-//   		(DEFAULT value is 'c', set in project.php
+//   		Default is 'c', set in App::boot().
 
  include "../etc/global.php";
  $app = App::boot();
- $gdb = $app->db;
  $gproj = $app->project;
  $project_id = $app->project_id;
- $view = $app->view;
+ // Keep the requested sort order, with each supported column at most once.
+ $view = implode('', array_unique(array_intersect(str_split($app->view), str_split('covty'))));
  $source = $app->source;
 
  $app->lastupdate = $app->last_update('e');
@@ -34,14 +34,18 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
  // Switchers: which platform columns to show, and overall vs yesterday.
  // The view string is the period letter (t = total, y = yesterday) followed by the column letters.
- $dims = preg_replace('/[ty]/', '', $view);
+ $dims = str_replace(['t', 'y'], '', $view);
  $period = ($source == 'y') ? 'y' : 't';
  $dim_options = array('CPU' => 'c', 'OS' => 'o', 'CPU + OS' => 'co', 'CPU + OS + version' => 'cov');
  $period_options = array('Overall' => 't', 'Yesterday' => 'y');
- function platform_url($project_id, $period, $dims) {
+ function platform_url(int $project_id, string $period, string $dims): string {
    return htmlspecialchars("platformlist.php?project_id=$project_id&view=$period$dims&source=" . ($period == 'y' ? 'y' : 'o'));
  }
- function platform_switch($label, $options, $current, $url_for) {
+ /**
+  * @param array<string, string> $options
+  * @param callable(string): string $url_for
+  */
+ function platform_switch(string $label, array $options, string $current, callable $url_for): void {
    print '<div class="inline-flex overflow-hidden rounded-md border border-slate-300 text-sm" role="group" aria-label="' . $label . '">';
    $first = true;
    foreach ($options as $text => $val) {
@@ -51,70 +55,22 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    print '</div>';
  }
  print '<div class="mx-auto mb-6 flex max-w-4xl flex-wrap items-center justify-center gap-3">';
- platform_switch('Period', $period_options, $period, function ($v) use ($project_id, $dims) { return platform_url($project_id, $v, $dims); });
- platform_switch('Columns', $dim_options, $dims, function ($v) use ($project_id, $period) { return platform_url($project_id, $period, $v); });
+ platform_switch('Period', $period_options, $period, static fn(string $v): string => platform_url($project_id, $v, $dims));
+ platform_switch('Columns', $dim_options, $dims, static fn(string $v): string => platform_url($project_id, $period, $v));
  print '</div>';
 
- // Build the query from the view letters: one column (and sort key) per letter, in view order.
- //   c = CPU, o = OS, v = version (grouped); t = total work, y = yesterday's work (summed)
- $sel = array();     // columns, then first/last date, then $names
- $names = array();   // display names/images for the grouped columns
- $joins = array();
- $gro = array();
- $ord = array();
- $show_yesterday = 0;
- $show_total = 0;
- for($i=0; $i < strlen($view); $i++) {
-   switch ($view[$i]) {
-     case 'c':
-       $sel[] = 'p.CPU'; $gro[] = 'p.CPU';
-       $names[] = "min(coalesce(c.name, 'Unknown')) AS cpuname";
-       $names[] = "min(coalesce(c.image, 'unknown.gif')) AS cpuimage";
-       $joins[] = 'LEFT JOIN STATS_cpu c ON ( c.cpu = p.cpu )';
-       $ord[] = 'cpuname';
-       break;
-     case 'o':
-       $sel[] = 'p.OS'; $gro[] = 'p.OS';
-       $names[] = "min(coalesce(o.name, 'Unknown')) AS osname";
-       $names[] = "min(coalesce(o.image, 'unknown.gif')) AS osimage";
-       $joins[] = 'LEFT JOIN STATS_os o ON ( o.os = p.os )';
-       $ord[] = 'osname';
-       break;
-     case 'v':
-       $sel[] = 'p.ver'; $gro[] = 'p.ver'; $names[] = 'p.ver';
-       $ord[] = 'p.ver';
-       break;
-     case 'y':
-       $sel[] = "sum(p.WORK_TODAY)* " . $gproj->scale . " as yesterday";
-       $ord[] = 'yesterday desc';
-       $show_yesterday = 1;
-       break;
-     case 't':
-       $sel[] = "sum(p.WORK_TOTAL)* " . $gproj->scale . " as total";
-       $ord[] = 'total desc';
-       $show_total = 1;
-       break;
-   }
- }
- $sel[] = 'min(FIRST_DATE) as first';
- $sel[] = 'max(LAST_DATE) as last';
-
- $QSlist = 'SELECT ' . implode(', ', array_merge($sel, $names))
-         . ' FROM Platform_Summary p' . ($joins ? ' ' . implode(' ', $joins) : '')
-         . " WHERE p.PROJECT_ID = $project_id" . ("$source" == "y" ? ' and WORK_TODAY > 0' : '')
-         . ($gro ? ' group by ' . implode(', ', $gro) : '')
-         . ($ord ? ' order by ' . implode(', ', $ord) : '');
- $result = $gdb->query($QSlist);
+ $rows = $app->platformStats->summary($view, $source === 'y');
+ $show_total = str_contains($view, 't');
+ $show_yesterday = str_contains($view, 'y');
 
  // --- CPU / OS share breakdown, built from the (cpu,os) rows already
  // fetched above - no extra query needed. Uses whichever value column the
  // requested $view produced (lifetime total takes priority over yesterday).
- $chart_value_field = $show_total ? 'total' : ($show_yesterday ? 'yesterday' : null);
  $cpu_breakdown = array();
  $os_breakdown = array();
- if ($chart_value_field !== null) {
-   while ($par = $gdb->fetch_object($result)) {
-     $value = (float) $par->$chart_value_field;
+ if ($show_total || $show_yesterday) {
+   foreach ($rows as $par) {
+     $value = (float) ($show_total ? $par->total : $par->yesterday);
      if (str_contains($view, 'c')) {
        $cpuname = trim($par->cpuname);
        $cpu_breakdown[$cpuname] = ($cpu_breakdown[$cpuname] ?? 0) + $value;
@@ -126,12 +82,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    }
  }
 
- // Validated categorical palette (dataviz skill default, light-mode slots
- // 1-6): fixed hue order, never cycled. A 7th+ category folds into "Other".
- $stats_share_colors = array('#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300');
- $stats_share_other_color = '#64748b';
-
- function stats_share_ink($hex) {
+ function stats_share_ink(string $hex): string {
    $hex = ltrim($hex, '#');
    $r = hexdec(substr($hex, 0, 2));
    $g = hexdec(substr($hex, 2, 2));
@@ -140,8 +91,9 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    return $luma > 150 ? '#0f172a' : '#ffffff';
  }
 
- function render_share_bar($label, $breakdown) {
-   global $stats_share_colors, $stats_share_other_color;
+ /** @param array<array-key, float> $breakdown */
+ function render_share_bar(string $label, array $breakdown): void {
+   $colors = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300'];
    if (empty($breakdown)) return;
    $total = array_sum($breakdown);
    if ($total <= 0) return;
@@ -153,11 +105,11 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    $segments = array();
    $i = 0;
    foreach ($top as $name => $value) {
-     $segments[] = array('name' => $name, 'value' => $value, 'color' => $stats_share_colors[$i]);
+     $segments[] = array('name' => (string)$name, 'value' => $value, 'color' => $colors[$i]);
      $i++;
    }
    if ($other > 0) {
-     $segments[] = array('name' => 'Other', 'value' => $other, 'color' => $stats_share_other_color);
+     $segments[] = array('name' => 'Other', 'value' => $other, 'color' => '#64748b');
    }
    $n = count($segments);
 
@@ -208,8 +160,8 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    print '</div>';
  }
 
- # Total number of columns in table, not counting yesterday or total columns. Start at 2 to account for first and last.
- $cols = 3;
+ // The footer spans the selected dimensions plus the first and last dates.
+ $padding = strlen($dims) + 2;
  print "
     <div class=\"mx-auto max-w-4xl overflow-hidden rounded-lg border border-slate-200 shadow-sm\">
      <table class=\"w-full text-sm dt\">
@@ -218,15 +170,12 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
    $ch = substr($view,$i,1);
    if($ch == 'c') {
      print "<th class=\"thead text-left\">CPU</th>";
-     $cols++;
    }
    if($ch == 'o') {
      print "<th class=\"thead text-left\">OS</th>";
-     $cols++;
    }
    if($ch == 'v') {
      print "<th class=\"thead text-left\">Version</th>";
-     $cols++;
    }
  }
 ?>
@@ -238,21 +187,19 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
  print '</tr></thead><tbody>';
  $total_yesterday = 0;
  $total_overall = 0;
- $gdb->data_seek( $result, 0);
- while ($par = $gdb->fetch_object($result)) {
+ foreach ($rows as $par) {
 ?>
 <tr>
 <?php
 
- $decimal_places=0;
- $firstd = $par->first;
- $lastd = $par->last;
+ $firstd = htmlspecialchars($par->first ?? '');
+ $lastd = htmlspecialchars($par->last ?? '');
 
  for($j=0; $j < strlen($view); $j++) {
    $ch = substr($view,$j,1);
-   if($ch == 'c') print "<td><span class=\"inline-flex items-center gap-1.5\"><span class=\"cpu cpu-".sprite_name($par->cpuimage)."\"></span> $par->cpuname</span></td>\n";
-   if($ch == 'o') print "<td><span class=\"inline-flex items-center gap-1.5\"><span class=\"os os-".sprite_name($par->osimage)."\"></span> $par->osname</span></td>\n";
-   if($ch == 'v') print "<td>$par->ver</td>\n";
+   if($ch == 'c') print "<td><span class=\"inline-flex items-center gap-1.5\"><span class=\"cpu cpu-".sprite_name($par->cpuimage)."\"></span> " . htmlspecialchars($par->cpuname) . "</span></td>\n";
+   if($ch == 'o') print "<td><span class=\"inline-flex items-center gap-1.5\"><span class=\"os os-".sprite_name($par->osimage)."\"></span> " . htmlspecialchars($par->osname) . "</span></td>\n";
+   if($ch == 'v') print "<td>" . htmlspecialchars($par->ver ?? '') . "</td>\n";
  }
 
  print "
@@ -273,7 +220,6 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
 
  if($show_yesterday or $show_total) {
 
-   $padding = $cols - 1;
    print "
    <tr>
 	<td class=\"tfoot text-right\" colspan=\"$padding\">Total</td>";

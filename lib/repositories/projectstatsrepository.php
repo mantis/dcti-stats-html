@@ -49,6 +49,51 @@ final class ProjectStatsRepository
         return (int)$this->db->query_value($qs);
     }
 
+    /** @return list<CountryStats> */
+    public function countries(Project $project, bool $yesterday): array
+    {
+        $sql = <<<'SQL'
+            SELECT c.code, c.country, count(*) AS recs,
+                   coalesce(sum(r.work_total), 0) * $2::numeric AS units_total,
+                   coalesce(sum(r.work_today), 0) * $2::numeric AS units_today
+              FROM stats_participant p
+              JOIN stats_country c ON c.code = p.dem_country
+              JOIN email_rank r ON r.id = p.id
+             WHERE p.retire_to IS NULL AND r.project_id = $1
+             GROUP BY c.code, c.country
+            SQL;
+        $sql .= $yesterday ? ' ORDER BY units_today DESC' : ' ORDER BY units_total DESC';
+        $result = $this->db->query_bound($sql, [$project->id, $project->scale]);
+        $rows = [];
+        while ($row = $this->db->fetch_object($result, CountryStats::class)) {
+            $rows[] = $row;
+        }
+        return $rows;
+    }
+
+    /** @return list<NonprofitVotes> Highest vote count first. */
+    public function nonprofitVotes(int $projectId): array
+    {
+        $sql = <<<'SQL'
+            SELECT m.nonprofit, m.people, m.votes, n.name, n.url, n.comments
+              FROM (
+                  SELECT p.nonprofit, count(*) AS people, coalesce(sum(r.work_total), 0) AS votes
+                    FROM stats_participant p
+                    JOIN email_rank r ON r.id = p.id
+                   WHERE r.project_id = $1
+                   GROUP BY p.nonprofit
+              ) m
+              JOIN stats_nonprofit n ON n.nonprofit = m.nonprofit
+             ORDER BY m.votes DESC
+            SQL;
+        $result = $this->db->query_bound($sql, [$projectId]);
+        $rows = [];
+        while ($row = $this->db->fetch_object($result, NonprofitVotes::class)) {
+            $rows[] = $row;
+        }
+        return $rows;
+    }
+
     /** Return null when the caller wants to keep the existing banner date. */
     public function lastUpdate(int $id, string $type): ?string
     {
