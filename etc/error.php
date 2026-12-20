@@ -7,6 +7,23 @@
  * @version 1.0
  */
 class ErrorHandler {
+    private static ?self $instance = null;
+
+    public static function get(): self
+    {
+        return self::$instance ??= new self();
+    }
+
+    public function handleException(Throwable $e): never
+    {
+        global $debug;
+        $msg = get_class($e) . ': ' . $e->getMessage();
+        if (!empty($debug)) {
+            $msg .= "\n" . $e->getTraceAsString();
+        }
+        $this->halt_error('STATS ERROR', $msg, $e->getFile(), $e->getLine());
+    }
+
     /** @var array<string, string> */
     var array $error_types = array(
         'WARNING' => 'STATS WARNING',
@@ -105,7 +122,7 @@ class ErrorHandler {
      * @param array<string, mixed>|null $errcontext - the context in which the error occurred (array).
      * @return never
      */
-    function halt_error($errtype, $errstr, $errfile, $errline, $errcontext = null) {
+    function halt_error(string $errtype, string $errstr, string $errfile, int $errline, ?array $errcontext = null): never {
         global $debug;
 
         // Keep (and flush) whatever has already been buffered - typically
@@ -283,19 +300,11 @@ class ErrorHandler {
 }
 
 # construct and register the handlers.
-$g_error_handler = new ErrorHandler();
+$g_error_handler = ErrorHandler::get();
 set_error_handler(array($g_error_handler, 'error_handler'));
 
 # Uncaught exceptions / Errors (TypeError, DivisionByZeroError, ...).
-set_exception_handler(function (Throwable $e) use ($g_error_handler) {
-    global $debug;
-    $msg = get_class($e) . ': ' . $e->getMessage();
-    if (!empty($debug)) {
-        $msg .= "
-" . $e->getTraceAsString();
-    }
-    $g_error_handler->halt_error('STATS ERROR', $msg, $e->getFile(), $e->getLine());
-});
+set_exception_handler([$g_error_handler, 'handleException']);
 
 # Fatal errors (parse/compile/out-of-memory) bypass both handlers above.
 register_shutdown_function(function () use ($g_error_handler) {
