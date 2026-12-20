@@ -5,18 +5,11 @@
 
 include "../etc/global.php";
 $app = App::boot();
-$gdb = $app->db;
 $project_id = $app->project_id;
 include "json.php";
 
-$qs = "SELECT	to_char(date, 'YYYY-MM-DD') AS date, work_units, participants, teams
-	FROM	Daily_Summary
-	WHERE	PROJECT_ID = $project_id
-	ORDER BY	DATE";
-$result = $gdb->query($qs);
-
 $days = array();
-while ($row = $gdb->fetch_object($result)) {
+foreach ($app->projectStats->dailyTotals($project_id) as $row) {
   $days[] = array(
     'date' => $row->date,
     'units' => (float) $row->work_units,

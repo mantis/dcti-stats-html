@@ -17,7 +17,7 @@ final class ParticipantStatsRepository
                 FROM email_rank
                 WHERE id = $1 AND project_id = $2';
 
-        $row = $this->db->query_bound_first($sql, [$id, $this->project->get_id()]);
+        $row = $this->db->query_bound_first($sql, [$id, $this->project->id]);
         return new ParticipantStats($this, $id, $row ?: null);
     }
 
@@ -33,7 +33,7 @@ final class ParticipantStatsRepository
             GROUP BY ec.date
             ORDER BY ec.date DESC
             SQL;
-        $params = [$this->project->get_id(), $id];
+        $params = [$this->project->id, $id];
         if ($lastdays > 0) {
             $sql .= ' LIMIT $3';
             $params[] = $lastdays;
@@ -75,7 +75,7 @@ final class ParticipantStatsRepository
         if ($source == 'y') $qs .= "            AND r.work_today > 0";
         $qs .= "        ORDER BY r.$rank_field, r.$work_field DESC LIMIT 100";
 
-        $result = $this->db->query_bound($qs, [$start, $start + $limit, $this->project->get_id()]);
+        $result = $this->db->query_bound($qs, [$start, $start + $limit, $this->project->id]);
         return $this->participantsFromRows($this->db->fetch_paged_result($result, 0, $limit));
     }
 
@@ -103,7 +103,7 @@ final class ParticipantStatsRepository
         $qs .= '        ORDER BY overall_rank ASC';
         $qs .= '         LIMIT $3';
 
-        $result = $this->db->query_bound($qs, ["%$sstr%", $this->project->get_id(), $limit]);
+        $result = $this->db->query_bound($qs, ["%$sstr%", $this->project->id, $limit]);
         return $this->participantsFromRows($this->db->fetch_paged_result($result, 1, $limit));
     }
 
@@ -143,7 +143,7 @@ final class ParticipantStatsRepository
         $qs .= "            AND tm.project_id = er.project_id";
         $qs .= "        ORDER BY tm.$field DESC, tm.$other_field DESC;";
 
-        $result = $this->db->query_bound($qs, [$this->project->get_id(), $teamid]);
+        $result = $this->db->query_bound($qs, [$this->project->id, $teamid]);
         $total = $this->db->num_rows($result);
         return $this->participantsFromRows($this->db->fetch_paged_result($result, $start, $limit));
     }
@@ -160,7 +160,7 @@ final class ParticipantStatsRepository
                 WHERE pf.id = $1 AND r.project_id = $2 AND p.listmode < 10
                 ORDER BY r.overall_rank, r.work_total';
 
-        $result = $this->db->query_bound($sql, [$id, $this->project->get_id()]);
+        $result = $this->db->query_bound($sql, [$id, $this->project->id]);
         return $this->participantsFromRows($this->db->fetch_paged_result($result));
     }
 
@@ -189,7 +189,7 @@ final class ParticipantStatsRepository
         $qs .= '              ) a';
         $qs .= '        ORDER BY overall_rank ASC, work_total ASC';
 
-        $result = $this->db->query_bound($qs, [$rank, $this->project->get_id(), $id]);
+        $result = $this->db->query_bound($qs, [$rank, $this->project->id, $id]);
         return $this->participantsFromRows($this->db->fetch_paged_result($result));
     }
 

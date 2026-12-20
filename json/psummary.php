@@ -41,8 +41,8 @@ function participant_list($list, $proj)
 
 $out = array(
   'id' => $app->id,
-  'project' => $gproj->get_name(),
-  'project-id' => $gproj->get_id(),
+  'project' => $gproj->name,
+  'project-id' => $gproj->id,
   'last-update' => $app->last_update('ec'),
   'name' => $gpart->display_name,
   'motto' => $gpart->motto,

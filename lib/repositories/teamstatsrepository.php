@@ -17,7 +17,7 @@ final class TeamStatsRepository
         $qs .= '        , last_date::DATE - first_date::DATE + 1 AS days_working ';
         $qs .= '    FROM team_rank ';
         $qs .= '    WHERE team_id = ' . $this->db->prepare_int($id);
-        $qs .= '        AND project_id = '. $this->db->prepare_int($this->project->get_id());
+        $qs .= '        AND project_id = '. $this->db->prepare_int($this->project->id);
 
         return new TeamStats($this->db->query_first($qs) ?: null);
     }
@@ -33,7 +33,7 @@ final class TeamStatsRepository
 
         $queryData = $this->db->query_bound($sql, array(
             $rank,
-            $this->project->get_id()
+            $this->project->id
         ));
 
         $result = $this->db->fetch_paged_result($queryData);
@@ -53,7 +53,7 @@ final class TeamStatsRepository
 
         $queryData = $this->db->query_bound($sql, array(
             $rank,
-            $this->project->get_id()
+            $this->project->id
         ));
 
         $result = $this->db->fetch_paged_result($queryData);
@@ -71,7 +71,7 @@ final class TeamStatsRepository
         $sql .= "    ORDER BY overall_rank ASC ";
 
         $queryData = $this->db->query_bound($sql, array(
-            $this->project->get_id()
+            $this->project->id
         ));
 
         return $queryData;
@@ -90,7 +90,7 @@ final class TeamStatsRepository
                        AND day_rank <= " . ($start + $limit - 1) . "
                        AND day_rank >= $start
                        AND work_today > 0
-                       AND tr.project_id = " . $this->project->get_id() . "
+                       AND tr.project_id = " . $this->project->id . "
                      ORDER BY day_rank ASC, work_total DESC LIMIT 100;";
         } else {
             $qs = "SELECT st.*, name, to_char(first_date, 'dd-Mon-YYYY') AS first_date, to_char(last_date, 'dd-Mon-YYYY') AS last_date,
@@ -101,7 +101,7 @@ final class TeamStatsRepository
                      WHERE st.listmode <= 9
                        AND overall_rank <= " . ($start + $limit - 1) . "
                        AND overall_rank >= $start
-                       AND tr.project_id = " . $this->project->get_id() . "
+                       AND tr.project_id = " . $this->project->id . "
                      ORDER BY overall_rank ASC, work_total DESC LIMIT 100;";
         }
 
@@ -130,7 +130,7 @@ final class TeamStatsRepository
                    LIMIT $limit";
 
         // Actually run the query...
-        $queryData = $this->db->query_bound($qs, array($this->project->get_id(), "%$sstr%"));
+        $queryData = $this->db->query_bound($qs, array($this->project->id, "%$sstr%"));
         $result = $this->db->fetch_paged_result($queryData, 1, $limit);
         return $this->teamsFromRows($result);
     }

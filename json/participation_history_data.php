@@ -6,7 +6,6 @@
 
 include "../etc/global.php";
 $app = App::boot();
-$gdb = $app->db;
 $project_id = $app->project_id;
 include "json.php";
 
@@ -15,13 +14,8 @@ if ($days < 1 || $days > 3653) {
     $days = 30;
 }
 
-$query_id = $gdb->query_bound(
-    "SELECT date, participants, teams FROM daily_summary WHERE project_id = $1 ORDER BY date DESC LIMIT $2",
-    array($project_id, $days)
-);
-
 $rows = array();
-while ($result = $gdb->fetch_array($query_id)) {
+foreach ($app->projectStats->participationHistory($project_id, $days) as $result) {
     $rows[] = array(
         'date'        => $result['date'],
         'participants' => (int) $result['participants'],

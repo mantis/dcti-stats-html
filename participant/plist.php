@@ -36,7 +36,7 @@ include "../templates/header.php";
        <th class="thead text-right">First Unit</th>
        <th class="thead text-right">Last Unit</th>
        <th class="thead text-right">Days</th>
-       <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?></th>
+       <th class="thead text-right"><?=$gproj->scaled_unit_name?></th>
       </tr></thead>
 <?php
 
@@ -46,7 +46,7 @@ $i = 0;
 if ($plist) {
 	foreach ($plist as $par) {
 		$statspar = $par->stats;
-	    $totalblocks = $totalblocks + (float) $statspar->blocks * $gproj->get_scale();
+	    $totalblocks = $totalblocks + (float) $statspar->blocks * $gproj->scale;
 	    ?>
 		<tr>
 			<td class="whitespace-nowrap"><?=$statspar->rank?><?=html_rank_arrow($statspar->change) ?></td>
@@ -54,7 +54,7 @@ if ($plist) {
 			<td class="n"><?=$statspar->first_date ?></td>
 			<td class="n"><?=$statspar->last_date ?></td>
 			<td class="n"><?=$statspar->days_working?></td>
-			<td class="n"><?=number_style_convert((float) $statspar->blocks * $gproj->get_scale()) ?></td>
+			<td class="n"><?=number_style_convert((float) $statspar->blocks * $gproj->scale) ?></td>
 		</tr>
 	 <?php
 	    $i++;

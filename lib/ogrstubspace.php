@@ -82,7 +82,7 @@ class OGRStubspace
     function load(int $id): void
     {
         $qs = 'SELECT project_id, stubspace_id, name, total_stubs FROM ogr_stubspace WHERE project_id = $1 AND stubspace_id = $2';
-        $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $this->_project->get_id(), $id ), OGRStubspaceRow::class) ?: new OGRStubspaceRow();
+        $this -> _state = $this -> _db -> query_bound_first_as ($qs, array( $this->_project->id, $id ), OGRStubspaceRow::class) ?: new OGRStubspaceRow();
     }       
     
     /**
@@ -113,7 +113,7 @@ class OGRStubspace
       $qs = "SELECT project_id, stubspace_id, name, total_stubs FROM ogr_stubspace WHERE project_id = $1 ORDER BY stubspace_id ASC";
       $result = array();
       
-      $query = $dbPtr->query_bound($qs, array( $prjPtr->get_id() ));
+      $query = $dbPtr->query_bound($qs, array( $prjPtr->id ));
       $dbResults =& $dbPtr->fetch_paged_result($query);
       $dbCount = count($dbResults);
       for($i = 0; $i < $dbCount; $i++)

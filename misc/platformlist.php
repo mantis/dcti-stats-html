@@ -85,12 +85,12 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
        $ord[] = 'p.ver';
        break;
      case 'y':
-       $sel[] = "sum(p.WORK_TODAY)* " . $gproj->get_scale() . " as yesterday";
+       $sel[] = "sum(p.WORK_TODAY)* " . $gproj->scale . " as yesterday";
        $ord[] = 'yesterday desc';
        $show_yesterday = 1;
        break;
      case 't':
-       $sel[] = "sum(p.WORK_TOTAL)* " . $gproj->get_scale() . " as total";
+       $sel[] = "sum(p.WORK_TOTAL)* " . $gproj->scale . " as total";
        $ord[] = 'total desc';
        $show_total = 1;
        break;
@@ -234,7 +234,7 @@ Header("Expires: " . gmdate("D, d M Y", $now) . " $hour:00 GMT");
        <th class="thead text-right">Last Unit</th>
 <?php
  if($show_yesterday){ print "<th class=\"thead text-right\">Yesterday</th>";}
- if($show_total) { print "<th class=\"thead text-right\">Total ".$gproj->get_scaled_unit_name()."</th>";}
+ if($show_total) { print "<th class=\"thead text-right\">Total ".$gproj->scaled_unit_name."</th>";}
  print '</tr></thead><tbody>';
  $total_yesterday = 0;
  $total_overall = 0;

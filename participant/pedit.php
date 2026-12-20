@@ -202,13 +202,13 @@ $app->display_last_update();
 <?php if ($saved) { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved.
-      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=safe_display($gpart->id)?>">Return to your participant summary</a>
+      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->id?>&amp;id=<?=safe_display($gpart->id)?>">Return to your participant summary</a>
     </div>
 <?php } ?>
     <form action="pedit.php" method="post" class="space-y-6">
       <input name="id" type="hidden" value="<?=safe_display($gpart->id)?>">
       <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
-      <input name="project_id" type="hidden" value="<?=$gproj->get_id()?>">
+      <input name="project_id" type="hidden" value="<?=$gproj->id?>">
 
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Team &amp; Listing</div>

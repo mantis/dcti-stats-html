@@ -9,7 +9,7 @@ $gdb = $app->db;
 $gproj = $app->project;
 $app->title = "Disposition of Prize Money";
 
-if ( $gproj->get_prize() == 0 ) {
+if ( $gproj->prize == 0 ) {
   print "
     <div class=\"mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 text-center text-sm text-slate-600 shadow-sm\">
       Sorry, there's no prize for this contest.
@@ -17,11 +17,11 @@ if ( $gproj->get_prize() == 0 ) {
  exit;
 }
 
-$fmt_prize = number_style_convert($gproj->get_prize());
-$fmt_a = number_style_convert(($gproj->get_prize())*0.6);
-$fmt_b = number_style_convert(($gproj->get_prize())*0.1);
-$fmt_c = number_style_convert(($gproj->get_prize())*0.1);
-$fmt_d = number_style_convert(($gproj->get_prize())*0.2);
+$fmt_prize = number_style_convert($gproj->prize);
+$fmt_a = number_style_convert(($gproj->prize)*0.6);
+$fmt_b = number_style_convert(($gproj->prize)*0.1);
+$fmt_c = number_style_convert(($gproj->prize)*0.1);
+$fmt_d = number_style_convert(($gproj->prize)*0.2);
 
 $qs = "SELECT m.nonprofit, m.people, m.votes, n.name, n.url, n.comments
 FROM (  SELECT p.nonprofit, count(*) AS people, sum(r.work_total * 1) AS votes

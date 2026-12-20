@@ -9,8 +9,8 @@
  $project_id = $app->project_id;
  $source = $app->source;
 
- $qs = "select distinct code, country, count(country) as recs, sum(work_total)* ".$gproj->get_scale()." as units_total,
-		sum(work_today)* ".$gproj->get_scale()." as units_today
+ $qs = "select distinct code, country, count(country) as recs, sum(work_total)* ".$gproj->scale." as units_total,
+		sum(work_today)* ".$gproj->scale." as units_today
 	from STATS_participant, STATS_country,email_RANK
 	where retire_to IS NULL
 		and dem_country IS NOT NULL
@@ -19,9 +19,9 @@
 		and email_RANK.project_id = $project_id
 	group by code, country ";
  if ("$source" == "y") {
-   $qs .= "	order by sum(work_today)* ".$gproj->get_scale()." desc";
+   $qs .= "	order by sum(work_today)* ".$gproj->scale." desc";
  } else {
-   $qs .= "	order by sum(work_total)* ".$gproj->get_scale()." desc";
+   $qs .= "	order by sum(work_total)* ".$gproj->scale." desc";
  }
 
  $app->display_last_update('e');
@@ -57,7 +57,7 @@
  if (count($bar_top) > 0) {
 ?>
    <div class="mx-auto max-w-3xl overflow-hidden rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-    <div class="text-sm font-semibold text-slate-700">Top countries by <?=$gproj->get_scaled_unit_name()?> (<?=($source == 'y') ? 'yesterday' : 'overall'?>)</div>
+    <div class="text-sm font-semibold text-slate-700">Top countries by <?=$gproj->scaled_unit_name?> (<?=($source == 'y') ? 'yesterday' : 'overall'?>)</div>
     <div class="bars">
 <?php
    foreach ($bar_top as $r) {
@@ -106,10 +106,10 @@
 	   <tr>
 	    <th class="thead text-left">Nationality</th>
 	    <th class="thead text-center">People</th>
-	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?></th>
-	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?>/Person</th>
-	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?></th>
-	    <th class="thead text-center"><?=$gproj->get_scaled_unit_name()?>/Person</th>
+	    <th class="thead text-center"><?=$gproj->scaled_unit_name?></th>
+	    <th class="thead text-center"><?=$gproj->scaled_unit_name?>/Person</th>
+	    <th class="thead text-center"><?=$gproj->scaled_unit_name?></th>
+	    <th class="thead text-center"><?=$gproj->scaled_unit_name?>/Person</th>
 	   </tr></thead>
 <?php
 

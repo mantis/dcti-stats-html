@@ -34,9 +34,9 @@ function json_error($message, $status = 400, $code = null): never
  * @param Project $proj
  * @return array<string, array<string, mixed>>
  */
-function json_participant_stats(ParticipantStats $stats, $proj)
+function json_participant_stats(ParticipantStats $stats, Project $proj)
 {
-  $scale = $proj->get_scale();
+  $scale = $proj->scale;
   $out = array(
     'rank-project'     => array('value' => $stats->overall_rank, 'change' => $stats->overall_change),
   );
@@ -45,25 +45,25 @@ function json_participant_stats(ParticipantStats $stats, $proj)
     $out['rank-project-day'] = array('value' => $stats->day_rank, 'change' => $stats->day_change);
   }
   return $out + array(
-    'work-overall'     => array('value' => round((float) $stats->work_total * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
-    'work-day'         => array('value' => round((float) $stats->work_today * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
+    'work-overall'     => array('value' => round((float) $stats->work_total * $scale, 0), 'unit' => $proj->scaled_unit_name),
+    'work-day'         => array('value' => round((float) $stats->work_today * $scale, 0), 'unit' => $proj->scaled_unit_name),
     'work-first'       => array('value' => $stats->first_date),
     'work-last'        => array('value' => $stats->last_date),
     'days-working'     => array('value' => $stats->days_working),
   );
 }
 
-// Team stats block; $full adds the fields only shown for the team itself.
+// The full team summary includes odds when there is work to compare.
 /**
  * @param TeamStats $stats
  * @param Project $proj
- * @param bool $full  also add the fields only shown for the team itself.
+ * @param int|float|null $projectWork Project work for the odds calculation on full team summaries.
  * @return array<string, array<string, mixed>>
  */
-function json_team_stats(TeamStats $stats, $proj, $full = false)
+function json_team_stats(TeamStats $stats, Project $proj, int|float|null $projectWork = null)
 {
-  $scale = $proj->get_scale();
-  $unit = $proj->get_scaled_unit_name();
+  $scale = $proj->scale;
+  $unit = $proj->scaled_unit_name;
   $out = array(
     'overall-rank' => array('value' => $stats->overall_rank, 'change' => $stats->overall_rank_previous - $stats->overall_rank),
     'overall-work' => array('value' => round($stats->work_total * $scale, 0), 'unit' => $unit),
@@ -73,9 +73,8 @@ function json_team_stats(TeamStats $stats, $proj, $full = false)
     $out['day-work'] = array('value' => round($stats->work_today * $scale, 0), 'unit' => $unit);
   }
   $out['time-working'] = array('value' => round($stats->days_working, 0), 'unit' => 'days');
-  if ($full && $proj->get_total_units() > 0 && $stats->work_today > 0) {
-    $projstats = $proj->get_current_stats();
-    $out['odds'] = array('value' => round($projstats->get_stats_item("work_units") / $stats->work_today, 0));
+  if ($projectWork !== null && $stats->work_today > 0) {
+    $out['odds'] = array('value' => round($projectWork / $stats->work_today, 0));
   }
   $out['members-overall'] = array('value' => round($stats->members_overall, 0));
   $out['members-current'] = array('value' => round($stats->members_current, 0));

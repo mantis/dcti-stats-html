@@ -42,8 +42,8 @@ foreach ($members as $i => $m) {
     'rank-overall' => $low + $i,
     'stats' => array(
       'rank-project' => array('value' => $s->rank, 'change' => $s->rank_change),
-      'work-overall' => array('value' => round((float) $s->work_total * $gproj->get_scale(), 0), 'unit' => $gproj->get_scaled_unit_name()),
-      'work-day'     => array('value' => round((float) $s->work_today * $gproj->get_scale(), 0), 'unit' => $gproj->get_scaled_unit_name()),
+      'work-overall' => array('value' => round((float) $s->work_total * $gproj->scale, 0), 'unit' => $gproj->scaled_unit_name),
+      'work-day'     => array('value' => round((float) $s->work_today * $gproj->scale, 0), 'unit' => $gproj->scaled_unit_name),
       'work-first'   => array('value' => $s->first_date),
       'work-last'    => array('value' => $s->last_date),
     ),
@@ -52,8 +52,8 @@ foreach ($members as $i => $m) {
 
 json_out(array(
   'id' => $tm,
-  'project' => $gproj->get_name(),
-  'project-id' => $gproj->get_id(),
+  'project' => $gproj->name,
+  'project-id' => $gproj->id,
   'date' => $app->last_update('m'),
   'members' => array('start' => $low, 'limit' => $limit, 'total' => $rows, 'list' => $list),
 ));

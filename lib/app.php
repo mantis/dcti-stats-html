@@ -29,6 +29,14 @@ final class App
     public DB $db;
     public Project $project;
 
+    public private(set) ProjectRepository $projects {
+        get => $this->projects ??= new ProjectRepository($this->db);
+    }
+
+    public private(set) ProjectStatsRepository $projectStats {
+        get => $this->projectStats ??= new ProjectStatsRepository($this->db);
+    }
+
     public private(set) ParticipantRepository $participants {
         get => $this->participants ??= new ParticipantRepository($this->db);
     }
@@ -132,7 +140,7 @@ final class App
         $app->readonly_secure = $readonly_secure;
         $app->paging = Paging::fromRequest();
         $app->db = new DB($conn_string);
-        $app->project = new Project($app->db, $app->project_id);
+        $app->project = $app->projects->find($app->project_id) ?? new Project($app->project_id);
 
         self::$instance = $app;
         return $app;
@@ -205,19 +213,11 @@ final class App
      */
     public function last_update(string $type): string
     {
-        $table = match ($type) {
-            'e'  => 'Email_Rank_Last_Update',
-            't'  => 'team_rank_last_update',
-            'ec', 'm' => 'Email_Contrib_Last_Update',
-            'pc' => 'Platform_Contrib_Last_Update',
-            default => null,
-        };
-        if ($table === null) {
-            return $this->lastupdate ?? '';   // 'i'
+        $date = $this->projectStats->lastUpdate($this->project_id, $type);
+        if ($date === null) {
+            return $this->lastupdate ?? '';
         }
-        $qs = "SELECT to_char(last_date, 'dd-Mon-YYYY') FROM $table WHERE project_id = $1";
-        $date = $this->db->query_bound_value($qs, array($this->project_id));
-        $this->lastupdate = $date ?? "some day, not too long ago";
+        $this->lastupdate = $date;
         return $this->lastupdate;
     }
 

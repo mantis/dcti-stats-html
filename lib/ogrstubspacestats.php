@@ -120,7 +120,7 @@ class OGRStubspaceStats {
         $qs .= "   AND stats_date = $3; ";
 
         $this->_state = $this->_db->query_bound_first_as($qs, array(
-								$this->_project->get_id(),
+								$this->_project->id,
 								$id,
 								$date
 							    ), OGRStubspaceStatsRow::class) ?: new OGRStubspaceStatsRow();
@@ -143,7 +143,7 @@ class OGRStubspaceStats {
         $qs .= " ORDER BY stats_date DESC LIMIT 1; ";
 
         $this->_state = $this->_db->query_bound_first_as($qs, array(
-								$this->_project->get_id(),
+								$this->_project->id,
 								$id
 							    ), OGRStubspaceStatsRow::class) ?: new OGRStubspaceStatsRow();
     }
@@ -170,7 +170,7 @@ class OGRStubspaceStats {
         $qs .= " ORDER BY stats_date DESC LIMIT $3";
 
         $queryData = $dbPtr->query_bound($qs, array(
-						$prjPtr->get_id(),
+						$prjPtr->id,
 						$stubspace_id,
 						$lastX
 					));

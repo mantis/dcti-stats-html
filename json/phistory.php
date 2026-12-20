@@ -25,14 +25,14 @@ $history = array();
 foreach ($gpartstats->get_stats_history() as $row) {
   $history[] = array(
     'date' => $row->stats_date,
-    'units' => round($row->work_units * $gproj->get_scale()),
+    'units' => round($row->work_units * $gproj->scale),
   );
 }
 
 json_out(array(
   'id' => $id,
   'name' => $gpart->display_name,
-  'project-id' => $gproj->get_id(),
+  'project-id' => $gproj->id,
   'last-update' => $app->last_update('ec'),
   'history' => $history,
 ));

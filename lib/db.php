@@ -273,7 +273,7 @@ class DB
      *
      * @template T of object
      * @param string $query_string the SQL to run.
-     * @param class-string<T> $class the row class, eg. ProjectRow::class.
+     * @param class-string<T> $class the row class, eg. Project::class.
      * @return T|false the first row, or false if there is none.
      * @throws Exception
      */

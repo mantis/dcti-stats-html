@@ -72,7 +72,7 @@ include "templates/header.php";
           height: 360,
           series: [
             {},
-            { label: '<?=safe_display($gproj->get_scaled_unit_name())?>/sec', stroke: '#4f46e5', width: 2 },
+            { label: '<?=safe_display($gproj->scaled_unit_name)?>/sec', stroke: '#4f46e5', width: 2 },
           ],
           axes: [
             { stroke: '#475569', grid: { stroke: '#e2e8f0' } },
