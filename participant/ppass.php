@@ -53,7 +53,7 @@
 
     // Need to be sure to "auth" to the object prior to save
     $par->check_password($pass);
-    $result = $par->save();
+    $result = $app->participants->save($par);
     if($result != "")
     {
       print "
@@ -76,7 +76,7 @@
   print "<h3>The password will be mailed and should arrive within 10 minutes.</h3>\n";
   print "</body></html>\n";
 
-  $message = "Greetings, " . $par->get_email() . ".
+  $message = "Greetings, " . $par->email . ".
 
 You (or \"". gethostbyaddr($_SERVER['REMOTE_ADDR']) . "\" [". $_SERVER['REMOTE_ADDR'] . "]) recently
 requested the password for your distributed.net stats account.  You
@@ -112,10 +112,10 @@ help@distributed.net.
 
 Thanks.";
 
-  send_mail($par->get_email(), "statspass@distributed.net", "Your distributed.net stats password", $message);
+  send_mail($par->email, "statspass@distributed.net", "Your distributed.net stats password", $message);
 
   $fh = fopen("/var/log/ppass.log","a+");
   $ts = gmdate("M d Y H:i:s",time());
-  fputs($fh,"$ts password for id $id (" . $par->get_email() . ") requested by " . gethostbyaddr($_SERVER['REMOTE_ADDR']) . " [" . $_SERVER['REMOTE_ADDR'] . "]\n");
+  fputs($fh,"$ts password for id $id (" . $par->email . ") requested by " . gethostbyaddr($_SERVER['REMOTE_ADDR']) . " [" . $_SERVER['REMOTE_ADDR'] . "]\n");
   fclose($fh);
 

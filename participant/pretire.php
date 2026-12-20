@@ -5,14 +5,14 @@ $app = App::boot();
 $id = $app->id;
 require_once __DIR__ . "/../etc/psecure.php";
 $gpart = participant_login();
-$id = $gpart->get_id();
+$id = $gpart->id;
 
-$app->title = "Retiring " . $gpart->get_email();
+$app->title = "Retiring " . $gpart->email;
 
 $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 $btn_cls = "cursor-pointer rounded bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-500";
 $danger_cls = "cursor-pointer rounded bg-red-600 px-3 py-1 text-xs font-medium text-white hover:bg-red-500";
-$old_email = safe_display($gpart->get_email());
+$old_email = safe_display($gpart->email);
 
 include "../templates/header.php";
 $app->display_last_update('t');
@@ -35,13 +35,13 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
     // Step 3: the actual (permanent) retire. POST only, so a stray link click can't trigger it.
     $destid = (int) $_POST['destid'];
     $destpart = $app->participants->find($destid);
-    if ($destpart !== null && $destid != $id && $gpart->retire($destid)) {
+    if ($destpart !== null && $destid != $id && $app->participants->retire($gpart, $destid)) {
         ?>
     <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800" role="status">
       <h2 class="mb-2 font-semibold">Retire procedure successful</h2>
       <p class="mb-2">You have retired <strong><?=$old_email?></strong>. This takes effect during the next stats run.</p>
-      <p class="mb-2">All past blocks, and any future blocks submitted from <?=$old_email?>, will be allocated to the stats for <strong><?=safe_display($destpart->get_email())?></strong> instead.</p>
-      <p>Future blocks from this address will be attributed to team <?=$destpart->get_team_id()?>, which is your current team. If you change teams later, it will affect all retired emails as you'd expect.</p>
+      <p class="mb-2">All past blocks, and any future blocks submitted from <?=$old_email?>, will be allocated to the stats for <strong><?=safe_display($destpart->email)?></strong> instead.</p>
+      <p>Future blocks from this address will be attributed to team <?=$app->participants->getTeamId($destpart->id)?>, which is your current team. If you change teams later, it will affect all retired emails as you'd expect.</p>
     </div>
     <p class="mt-6 text-center"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="/">Great, take me home</a></p>
 <?php

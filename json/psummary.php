@@ -16,14 +16,14 @@ $gpart = $app->participants->find($id);
 if ($gpart === null) json_error("Participant not found", 404);
 
 // Retired participants redirect to the participant they were merged into.
-if ($gpart->get_retire_to() > 0) {
-  $q = array('project_id' => $project_id, 'id' => $gpart->get_retire_to());
+if ($gpart->retire_to > 0) {
+  $q = array('project_id' => $project_id, 'id' => $gpart->retire_to);
   foreach (array('show_friends', 'show_neighbors') as $k) if (isset($_GET[$k])) $q[$k] = 1;
   header("Location: psummary.php?" . http_build_query($q));
   exit;
 }
 
-$gpartstats = $app->participantStats->getStats($gpart->get_id());
+$gpartstats = $app->participantStats->getStats($gpart->id);
 if (!$gpartstats->are_stats_loaded()) json_error("No stats for the user", 404);
 
 function participant_list($list, $proj)
@@ -31,8 +31,8 @@ function participant_list($list, $proj)
   $out = array();
   foreach ($list as $p) {
     $out[] = array(
-      'id' => (int) $p->get_id(),
-      'name' => $p->get_display_name(),
+      'id' => (int) $p->id,
+      'name' => $p->display_name,
       'stats' => json_participant_stats($p->stats, $proj),
     );
   }
@@ -44,11 +44,11 @@ $out = array(
   'project' => $gproj->get_name(),
   'project-id' => $gproj->get_id(),
   'last-update' => $app->last_update('ec'),
-  'name' => $gpart->get_display_name(),
-  'motto' => $gpart->get_motto(),
+  'name' => $gpart->display_name,
+  'motto' => $gpart->motto,
   'stats' => json_participant_stats($gpartstats, $gproj),
 );
-if (isset($_GET['show_friends']))   $out['friends']   = participant_list($app->participantStats->getFriends($gpart->get_id()), $gproj);
-if (isset($_GET['show_neighbors'])) $out['neighbors'] = participant_list($app->participantStats->getNeighbors($gpart->get_id(), (int)$gpartstats->get_stats_item('overall_rank')), $gproj);
+if (isset($_GET['show_friends']))   $out['friends']   = participant_list($app->participantStats->getFriends($gpart->id), $gproj);
+if (isset($_GET['show_neighbors'])) $out['neighbors'] = participant_list($app->participantStats->getNeighbors($gpart->id, (int)$gpartstats->get_stats_item('overall_rank')), $gproj);
 
 json_out($out);

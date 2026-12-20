@@ -16,7 +16,7 @@ function par_list($par, $stats, $proj_scale, $highlight = false)
     ?>
     <tr<?=$highlight ? ' class="bg-amber-50"' : ''?>>
       <td class="whitespace-nowrap"><?php echo $stats->get_stats_item("overall_rank") . html_rank_arrow($stats->get_stats_item("overall_change")) ?></td>
-      <td><a href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=(int) $par->get_id()?>"><?=safe_display($par->get_display_name())?></a></td>
+      <td><a href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=(int) $par->id?>"><?=safe_display($par->display_name)?></a></td>
       <td class="n"><?php echo number_style_convert($stats->get_stats_item("days_working"));?></td>
       <td class="n"><?php echo number_style_convert($stats->get_stats_item("work_total") * $proj_scale) ?></td>
       <td class="n"><?php echo number_style_convert($stats->get_stats_item("work_today") * $proj_scale) ?></td>
@@ -38,14 +38,14 @@ try {
 }
 
 // Is this person retired?
-if($gpart -> get_retire_to() > 0) {
-    header("Location: psummary.php?project_id=$project_id&id=".$gpart -> get_retire_to());
+if($gpart->retire_to > 0) {
+    header("Location: psummary.php?project_id=$project_id&id=".$gpart->retire_to);
     exit();
 }
 
-$gpartstats = $app->participantStats->getStats($gpart->get_id());
+$gpartstats = $app->participantStats->getStats($gpart->id);
 
-$app->title = "Participant Summary for " . safe_display($gpart -> get_display_name());
+$app->title = "Participant Summary for " . safe_display($gpart->display_name);
 
 $app->lastupdate = $app->last_update('e');
 
@@ -73,12 +73,12 @@ $best_rate = number_format((($best_day_units*$constant_keys_in_one_block)/(86400
 
 ?>
   <div class="text-center">
-    <h1 class="phead mb-4"><?=safe_display($gpart->get_display_name())?>'s stats</h1>
+    <h1 class="phead mb-4"><?=safe_display($gpart->display_name)?>'s stats</h1>
 
     <p class="mb-4 text-sm"><a href="pall.php?id=<?=$id?>">See all projects</a></p>
 
-    <?php if($gpart -> get_motto() <> '') { ?>
-      <p class="italic text-slate-600 mb-4"><?=markup_to_html($gpart->get_motto())?></p>
+    <?php if($gpart->motto <> '') { ?>
+      <p class="italic text-slate-600 mb-4"><?=markup_to_html($gpart->motto)?></p>
     <?php } ?>
 
     <?php if (!$gpartstats -> are_stats_loaded()) { ?>
@@ -191,7 +191,7 @@ were completed at a rate of <?=$best_rate?> Kkeys/sec.
 ?>
     <?php ob_start(); ?>
 <?php
-$friends = $app->participantStats->getFriends($gpart->get_id());
+$friends = $app->participantStats->getFriends($gpart->id);
 if ($friends) {
     // Friends plus this participant, best first.
     $cards = array(array($gpart, $gpartstats, true));
@@ -207,8 +207,8 @@ if ($friends) {
 <?php foreach ($cards as $c) { ?>
         <div class="rounded-lg border p-3 text-sm <?=$c[2] ? 'border-amber-300 bg-amber-50' : 'border-slate-200 bg-slate-50'?>">
           <div class="text-xs text-slate-500">Rank <?=$c[1]->get_stats_item('overall_rank') . html_rank_arrow($c[1]->get_stats_item('overall_change'))?></div>
-          <?php if ($c[2]) { ?><div class="truncate font-medium"><?=safe_display($c[0]->get_display_name())?></div>
-          <?php } else { ?><a class="block truncate font-medium" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=(int) $c[0]->get_id()?>"><?=safe_display($c[0]->get_display_name())?></a><?php } ?>
+          <?php if ($c[2]) { ?><div class="truncate font-medium"><?=safe_display($c[0]->display_name)?></div>
+          <?php } else { ?><a class="block truncate font-medium" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=(int) $c[0]->id?>"><?=safe_display($c[0]->display_name)?></a><?php } ?>
           <div class="mt-1 tabular-nums"><?=number_style_convert($c[1]->get_stats_item('work_total') * $gproj->get_scale())?></div>
           <div class="text-xs text-slate-500"><?=$unit?> overall</div>
           <div class="mt-1 tabular-nums"><?=number_style_convert($c[1]->get_stats_item('work_today') * $gproj->get_scale())?></div>
@@ -237,8 +237,8 @@ if ($friends) {
         </tr></thead>
         <tbody>
         <?php
-        foreach ($app->participantStats->getNeighbors($gpart->get_id(), (int)$gpartstats->get_stats_item('overall_rank')) as $nb) {
-            par_list($nb, $nb->stats, $gproj->get_scale(), $nb->get_id() == $gpart->get_id());
+        foreach ($app->participantStats->getNeighbors($gpart->id, (int)$gpartstats->get_stats_item('overall_rank')) as $nb) {
+            par_list($nb, $nb->stats, $gproj->get_scale(), $nb->id == $gpart->id);
         }
         ?>
         </tbody>

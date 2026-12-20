@@ -13,9 +13,9 @@ function magic_verify($token)
 	if (!$bits) return null;
 
 	$part = $app->participants->find((int)$bits[0]);
-	if ($part === null || $part->get_id() != (int)$bits[0] || $part->get_email() == "") return null;
-	if (!hash_equals(magic_sign($bits[0], $bits[1], $part->get_email()), $bits[2])) return null;
-	if ($part->get_retire_to() > 0 || $part->get_list_mode() > 7) return null;
+	if ($part === null || $part->id != (int)$bits[0] || $part->email == "") return null;
+	if (!hash_equals(magic_sign($bits[0], $bits[1], $part->email), $bits[2])) return null;
+	if ($part->retire_to > 0 || $part->listmode > 7) return null;
 
 	$part->authorize();
 	return $part;
@@ -28,11 +28,11 @@ function magic_send($email)
 	if (!preg_match('/^[^@\s]+@[^@\s]+$/', $email)) return;
 
 	$part = $app->participants->findByEmail($email);
-	if ($part === null || strtolower($part->get_email()) != strtolower($email)) return;
-	if ($part->get_retire_to() > 0 || $part->get_list_mode() > 7) return;
+	if ($part === null || strtolower($part->email) != strtolower($email)) return;
+	if ($part->retire_to > 0 || $part->listmode > 7) return;
 
 	$expiry = time() + MAGIC_TTL;
-	magic_mail($part->get_email(), $part->get_id() . '.' . $expiry . '.' . magic_sign($part->get_id(), $expiry, $part->get_email()));
+	magic_mail($part->email, $part->id . '.' . $expiry . '.' . magic_sign($part->id, $expiry, $part->email));
 }
 
 /**

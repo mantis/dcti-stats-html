@@ -42,24 +42,23 @@ if ($gpart === null) {
   
 if ($app->readonly_secure == 0) {
   // Update main participant info
-  $gpart->set_list_mode($listas);
-  $gpart->set_non_profit($nonprofit);
-  $gpart->set_dem_yob($dem_yob);
-  $gpart->set_dem_heard($dem_heard);
-  $gpart->set_dem_gender($dem_gender);
-  $gpart->set_dem_motivation($dem_motivation);
-  $gpart->set_dem_country($dem_country);
-  $gpart->set_contact_name($contact_name);
-  $gpart->set_contact_phone($contact_phone);
-  $gpart->set_motto($motto);
+  $gpart->listmode = $listas;
+  $gpart->nonprofit = $nonprofit;
+  $gpart->dem_yob = $dem_yob;
+  $gpart->dem_heard = $dem_heard;
+  $gpart->dem_gender = stripslashes($dem_gender);
+  $gpart->dem_motivation = $dem_motivation;
+  $gpart->dem_country = stripslashes($dem_country);
+  $gpart->contact_name = stripslashes($contact_name);
+  $gpart->contact_phone = stripslashes($contact_phone);
+  $gpart->motto = stripslashes($motto);
   $gpart->set_password($password);
 
   // Update friend info
-  $friend_list = "$friend_a,$friend_b,$friend_c,$friend_d,$friend_e";
-  $gpart->set_friends($friend_list);
+  $friendIds = array_map('intval', [$friend_a, $friend_b, $friend_c, $friend_d, $friend_e]);
 
   // Save the object
-  $result = $gpart->save();
+  $result = $app->participants->save($gpart, $friendIds);
   if($result != "")
   {
 	trigger_error("There was an error saving participant information: $result");
@@ -68,12 +67,12 @@ if ($app->readonly_secure == 0) {
 ?>
 <html>
  <head>
-  <title>Updating <?=$gpart->get_email()?> data</title>
- <?php if($debug <= 0){?><meta http-equiv="refresh" content="1; URL=pedit.php?id=<?=$gpart->get_id()?>"><?php }?>
+  <title>Updating <?=$gpart->email?> data</title>
+ <?php if($debug <= 0){?><meta http-equiv="refresh" content="1; URL=pedit.php?id=<?=$gpart->id?>"><?php }?>
  </head>
  <body>
   <div style="text-align: center">
-   <h2>Saved. <a href="pedit.php?id=<?=$gpart->get_id()?>">Back to participant</a></h2>
+   <h2>Saved. <a href="pedit.php?id=<?=$gpart->id?>">Back to participant</a></h2>
   </div>
  </body>
 </html>

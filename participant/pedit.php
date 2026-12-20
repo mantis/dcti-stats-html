@@ -11,26 +11,26 @@ $id = $app->id;
 
 require_once __DIR__ . "/../etc/psecure.php";
 $gpart = participant_login();
-$id = $gpart->get_id();
+$id = $gpart->id;
 
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
 $saved = false;
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $app->readonly_pedit == 0) {
   $listas = (int) $_POST['listas'];
-  if ($gpart->get_list_mode() <= 2 && $listas <= 2)
-    $gpart->set_list_mode($listas);
-  $gpart->set_non_profit((int) $_POST['nonprofit']);
-  $gpart->set_dem_yob((int) $_POST['dem_yob']);
-  $gpart->set_dem_heard((int) $_POST['dem_heard']);
-  $gpart->set_dem_gender($_POST['dem_gender']);
-  $gpart->set_dem_motivation((int) $_POST['dem_motivation']);
-  $gpart->set_dem_country($_POST['dem_country']);
-  $gpart->set_contact_name($_POST['contact_name']);
-  $gpart->set_contact_phone($_POST['contact_phone']);
-  $gpart->set_motto($_POST['motto']);
-  $gpart->set_friends(implode(',', array_map('intval', [$_POST['friend_a'], $_POST['friend_b'], $_POST['friend_c'], $_POST['friend_d'], $_POST['friend_e']])));
+  if ($gpart->listmode <= 2 && $listas <= 2)
+    $gpart->listmode = $listas;
+  $gpart->nonprofit = (int) $_POST['nonprofit'];
+  $gpart->dem_yob = (int) $_POST['dem_yob'];
+  $gpart->dem_heard = (int) $_POST['dem_heard'];
+  $gpart->dem_gender = stripslashes($_POST['dem_gender']);
+  $gpart->dem_motivation = (int) $_POST['dem_motivation'];
+  $gpart->dem_country = stripslashes($_POST['dem_country']);
+  $gpart->contact_name = stripslashes($_POST['contact_name']);
+  $gpart->contact_phone = stripslashes($_POST['contact_phone']);
+  $gpart->motto = stripslashes($_POST['motto']);
+  $friendIds = array_map('intval', [$_POST['friend_a'], $_POST['friend_b'], $_POST['friend_c'], $_POST['friend_d'], $_POST['friend_e']]);
 
-  if ($gpart->save() != "") {
+  if ($app->participants->save($gpart, $friendIds) != "") {
     trigger_error("There was an error saving your participant information. <a href=\"javascript:history.back()\">Correct the error</a><br><br>");
     exit(0);
   }
@@ -38,9 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $app->re
 }
 
 $app->title = 'Participant Edit';
-$nonprofit = 0+$gpart->get_non_profit();
+$nonprofit = $gpart->nonprofit;
 
-$team = $gpart -> get_team_id();
+$team = $app->participants->getTeamId($gpart->id);
 $teamname = "Not a team member";
 if( $team > 0 ) {
 	$teamname = "Invalid team";
@@ -59,7 +59,7 @@ while ($npdata = $gdb->fetch_object($npresult)) {
 }
 
 $countryresult = $gdb->query("select * from STATS_country order by country");
-$mycountry = $gpart->get_dem_country();
+$mycountry = $gpart->dem_country ?? '';
 
 $countryoptions = '<option value="">None Selected</option>';
 while ($country = $gdb->fetch_object($countryresult)) {
@@ -75,8 +75,8 @@ $sel_obscure = '';
 $sel_realname = '';
 
 $lmmore = '';
-if($gpart->get_list_mode() <= 2) {
-	switch ($gpart->get_list_mode()) {
+if($gpart->listmode <= 2) {
+	switch ($gpart->listmode) {
 		case 0:
 			$sel_obscure = 'selected';
 			break;
@@ -93,7 +93,7 @@ if($gpart->get_list_mode() <= 2) {
           <option value=\"2\" $sel_realname>List me using my real name.</option>
           </select>";
 } else { // @TODO any code about list_mode from here on should never get reached as psecure should block it...
-	switch ($gpart->get_list_mode()) {
+	switch ($gpart->listmode) {
 		case 8:
 		case 18:
 			$lmlist = 'This participant is a known hacker.';
@@ -106,7 +106,7 @@ if($gpart->get_list_mode() <= 2) {
 			$lmlist = 'This participant is a team address.';
 			break;
 	}
-	if ($gpart->get_list_mode() >= 10) {
+	if ($gpart->listmode >= 10) {
 		$lmmore = "This participant will not be ranked or listed.";
 	}
 }
@@ -119,7 +119,7 @@ $hsel_sig = '';
 $hsel_press = '';
 $hsel_promo = '';
 
-switch ($gpart->get_dem_heard()) {
+switch ($gpart->dem_heard) {
 	case 0:
 		$hsel_dunno="selected";
 		break;
@@ -145,7 +145,7 @@ switch ($gpart->get_dem_heard()) {
 
 $gsel_male = '';
 $gsel_female = '';
-switch ($gpart->get_dem_gender()) {
+switch ($gpart->dem_gender ?? '') {
 	case "M":
 		$gsel_male="selected";
 		break;
@@ -162,7 +162,7 @@ $msel_cow='';
 $msel_sex='';
 $msel_stats='';
 
-switch ($gpart->get_dem_motivation()) {
+switch ($gpart->dem_motivation) {
 	case 0:
 		$msel_dunno="selected";
 		break;
@@ -192,7 +192,7 @@ $app->display_last_update();
 ?>
   <div class="mx-auto max-w-2xl">
     <h1 class="phead mb-1">Participant Configuration</h1>
-    <p class="mb-6 text-center text-sm text-slate-600"><?=safe_display($gpart->get_email())?></p>
+    <p class="mb-6 text-center text-sm text-slate-600"><?=safe_display($gpart->email)?></p>
 
 <?php if ($app->readonly_pedit != 0) { ?>
     <div class="mx-auto max-w-md rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm text-red-700">
@@ -202,11 +202,11 @@ $app->display_last_update();
 <?php if ($saved) { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved.
-      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=safe_display($gpart->get_id())?>">Return to your participant summary</a>
+      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=safe_display($gpart->id)?>">Return to your participant summary</a>
     </div>
 <?php } ?>
     <form action="pedit.php" method="post" class="space-y-6">
-      <input name="id" type="hidden" value="<?=safe_display($gpart->get_id())?>">
+      <input name="id" type="hidden" value="<?=safe_display($gpart->id)?>">
       <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="project_id" type="hidden" value="<?=$gproj->get_id()?>">
 
@@ -242,7 +242,7 @@ $app->display_last_update();
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Motto</div>
         <div class="space-y-2 p-4">
-          <textarea name="motto" rows="5" class="<?=$field_cls?>"><?=safe_display($gpart->get_motto())?></textarea>
+          <textarea name="motto" rows="5" class="<?=$field_cls?>"><?=safe_display($gpart->motto)?></textarea>
           <ul class="list-disc space-y-0.5 pl-5 text-xs text-slate-500">
             <li>[B]bold text[/B]</li>
             <li>[I]italic text[/I]</li>
@@ -257,11 +257,11 @@ $app->display_last_update();
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
-<?php $friends = $app->participantStats->getFriends($gpart->get_id());
+<?php $friends = $app->participantStats->getFriends($gpart->id);
 for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
           <div>
             <label class="<?=$label_cls?>" for="friend_<?=$letter?>">Friend #<?=$f + 1?></label>
-            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=safe_display(isset($friends[$f]) ? $friends[$f]->get_id() : '')?>" class="<?=$field_cls?>">
+            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=safe_display($friends[$f]->id ?? '')?>" class="<?=$field_cls?>">
           </div>
 <?php } ?>
         </div>
@@ -272,11 +272,11 @@ for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?=$label_cls?>" for="contact_name">Real Name</label>
-            <input id="contact_name" name="contact_name" value="<?=safe_display($gpart->get_contact_name())?>" class="<?=$field_cls?>">
+            <input id="contact_name" name="contact_name" value="<?=safe_display($gpart->contact_name)?>" class="<?=$field_cls?>">
           </div>
           <div>
             <label class="<?=$label_cls?>" for="contact_phone">Phone Number</label>
-            <input id="contact_phone" name="contact_phone" value="<?=safe_display($gpart->get_contact_phone())?>" class="<?=$field_cls?>">
+            <input id="contact_phone" name="contact_phone" value="<?=safe_display($gpart->contact_phone)?>" class="<?=$field_cls?>">
           </div>
         </div>
       </section>
@@ -286,7 +286,7 @@ for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?=$label_cls?>" for="dem_yob">Year you were born</label>
-            <input id="dem_yob" name="dem_yob" value="<?=$gpart->get_dem_yob()?>" size="4" class="<?=$field_cls?>">
+            <input id="dem_yob" name="dem_yob" value="<?=$gpart->dem_yob?>" size="4" class="<?=$field_cls?>">
           </div>
           <div>
             <label class="<?=$label_cls?>" for="dem_gender">Gender</label>

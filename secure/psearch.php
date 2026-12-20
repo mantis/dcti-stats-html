@@ -37,7 +37,7 @@ $rows = count($result);
 
  if($rows == 1) {
 	# Only one hit, let's jump straight to psummary
-	$id = $result[0] instanceof Participant ? $result[0]->get_id() : (int) $result[0]->id;
+	$id = $result[0]->id;
 	header("Location: pedit.php?id=$id");
 	exit;
  }

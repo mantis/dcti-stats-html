@@ -4,8 +4,7 @@ final class ParticipantStatsRepository
 {
     public function __construct(
         private readonly DB $db,
-        private readonly Project $project,
-        private readonly ParticipantRepository $participants
+        private readonly Project $project
     ) {}
 
     public function getStats(int $id): ParticipantStats
@@ -202,9 +201,8 @@ final class ParticipantStatsRepository
     {
         $participants = [];
         foreach ($rows as $row) {
-            $state = ParticipantRow::fromObject($row);
-            $stats = new ParticipantStats($this, $state->id, $row);
-            $participants[] = new Participant($state, $this->participants, $stats);
+            $stats = new ParticipantStats($this, (int)$row->id, $row);
+            $participants[] = Participant::fromObject($row, $stats);
         }
         return $participants;
     }

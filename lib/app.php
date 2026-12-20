@@ -35,7 +35,7 @@ final class App
 
     public private(set) ParticipantStatsRepository $participantStats {
         get => $this->participantStats ??= new ParticipantStatsRepository(
-            $this->db, $this->project, $this->participants
+            $this->db, $this->project
         );
     }
 

@@ -15,10 +15,7 @@ $limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 50;
 
 if (is_numeric($st)) {
   $one = $app->participants->find((int) $st);
-  $rows = array();
-  if ($one !== null) {
-    $rows[] = (object) array('id' => $one->get_id(), 'display_name' => $one->get_display_name());
-  }
+  $rows = $one === null ? [] : [$one];
 } else {
   if (strlen($st) < 3) json_error("Search text must be at least 3 characters", 400, 1);
   $rows = $app->participants->searchByEmail($st, $limit);

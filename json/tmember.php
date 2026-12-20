@@ -38,8 +38,8 @@ $list = array();
 foreach ($members as $i => $m) {
   $s = $m->stats;
   $list[] = array(
-    'id' => $m->get_id(),
-    'name' => $m->get_display_name(),
+    'id' => $m->id,
+    'name' => $m->display_name,
     'rank-overall' => $low + $i,
     'stats' => array(
       'rank-project' => array('value' => $s->get_stats_item("rank"), 'change' => $s->get_stats_item("rank_change")),

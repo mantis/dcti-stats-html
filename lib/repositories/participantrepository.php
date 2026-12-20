@@ -22,11 +22,10 @@ final class ParticipantRepository
             $sql .= ' AND listmode < 10';
         }
 
-        $row = $this->db->query_bound_first_as($sql, [$value], ParticipantRow::class);
-        return $row === false ? null : new Participant($row, $this);
+        return $this->db->query_bound_first_as($sql, [$value], Participant::class) ?: null;
     }
 
-    /** @return ParticipantRow[] */
+    /** @return Participant[] */
     public function searchByEmail(string $sstr, int $limit): array
     {
         $sstr = strtolower($sstr);
@@ -39,14 +38,14 @@ final class ParticipantRepository
 
         $queryData = $this->db->query_bound($qs, array("%$sstr%", $limit));
         $retVal = [];
-        while ($obj = $this->db->fetch_object($queryData, ParticipantRow::class)) {
+        while ($obj = $this->db->fetch_object($queryData, Participant::class)) {
             $retVal[] = $obj;
         }
 
         return $retVal;
     }
 
-    /** @return stdClass[] */
+    /** @return Participant[] */
     public function searchAllByEmail(string $sstr, int $limit): array
     {
         $sstr = strtolower($sstr);
@@ -57,7 +56,7 @@ final class ParticipantRepository
                 LIMIT $2';
         $queryData = $this->db->query_bound($qs, array( "%$sstr%", (int)$limit ));
         $retVal = [];
-        while ($obj = $this->db->fetch_object($queryData)) {
+        while ($obj = $this->db->fetch_object($queryData, Participant::class)) {
             $retVal[] = $obj;
         }
 
@@ -71,9 +70,18 @@ final class ParticipantRepository
         return $join !== false && $join->last_date === null ? $join->team_id : 0;
     }
 
-    public function joinTeam(int $id, int $teamId): void
+    public function joinTeam(Participant $participant, int $teamId): bool
     {
+        $id = $participant->id;
+        if (!$participant->is_authed() || $id <= 0 || $teamId < 0) {
+            return false;
+        }
+        if ($this->getTeamId($id) === $teamId) {
+            return true;
+        }
+
         $this->db->query_bound('SELECT p_teamjoin($1, $2)', [$id, $teamId]);
+        return true;
     }
 
     /**
@@ -93,32 +101,52 @@ final class ParticipantRepository
         }
     }
 
-    public function retire(int $id, int $destinationId): void
+    public function retire(Participant $participant, int $destinationId): bool
     {
+        $id = $participant->id;
+        if (!$participant->is_authed() || $id <= 0 || $destinationId <= 0 || $id === $destinationId) {
+            return false;
+        }
+
         $this->db->query_bound('select p_retire($1, $2)', [$id, $destinationId]);
+        return true;
     }
 
     /**
      * @param int[]|null $friendIds Leave friends unchanged when null.
-     * @return ParticipantRow|null The refreshed row, or null if it could not be retrieved.
+     * @return string Empty on success, otherwise a validation or save error.
      */
-    public function save(ParticipantRow $row, ?array $friendIds = null): ?ParticipantRow
+    public function save(Participant $participant, ?array $friendIds = null): string
     {
+        if (!$participant->is_authed() || $participant->id <= 0) {
+            return "You must be authorized to save participant data.\n";
+        }
+        $error = $participant->is_valid();
+        if ($error !== '') {
+            return $error;
+        }
+
         $this->db->query('BEGIN;');
         try {
-            $updated = $this->updateProfile($row);
-            if ($updated !== false && $friendIds !== null) {
-                $this->replaceFriends($row->id, $friendIds);
+            $updated = $this->updateProfile($participant);
+            if ($updated === null) {
+                $this->db->query('ROLLBACK;');
+                return "Error retrieving updated participant record.\n";
             }
-            $this->db->query($updated === false ? 'ROLLBACK;' : 'COMMIT;');
-            return $updated === false ? null : $updated;
+            if ($friendIds !== null) {
+                $this->replaceFriends($participant->id, $friendIds);
+            }
+            $this->db->query('COMMIT;');
         } catch (Throwable $error) {
             $this->db->query('ROLLBACK;');
             throw $error;
         }
+
+        $participant->refreshFrom($updated);
+        return '';
     }
 
-    private function updateProfile(ParticipantRow $row): ParticipantRow|false
+    private function updateProfile(Participant $row): ?Participant
     {
         $qs  = 'UPDATE stats_participant ' .
           '          SET password = $1, ' .
@@ -134,7 +162,7 @@ final class ParticipantRepository
           '              nonprofit = $11 ' .
           '              WHERE id = $12;';
 
-        $params = array( $row->password,
+        $params = array( $row->get_password(),
                          $row->listmode,
                          $row->dem_yob,
                          $row->dem_heard,
@@ -150,6 +178,6 @@ final class ParticipantRepository
         $this->db->query_bound($qs, $params);
 
         $qs = 'SELECT * FROM stats_participant WHERE id = $1;';
-        return $this->db->query_bound_first_as($qs, array( $row->id ), ParticipantRow::class);
+        return $this->db->query_bound_first_as($qs, [$row->id], Participant::class) ?: null;
     }
 }

@@ -15,12 +15,12 @@ $gpart = $app->participants->find($id);
 if ($gpart === null) json_error("Participant not found", 404);
 
 // Retired participants redirect to the participant they were merged into.
-if ($gpart->get_retire_to() > 0) {
-  header("Location: phistory.php?" . http_build_query(array('project_id' => $project_id, 'id' => $gpart->get_retire_to())));
+if ($gpart->retire_to > 0) {
+  header("Location: phistory.php?" . http_build_query(array('project_id' => $project_id, 'id' => $gpart->retire_to)));
   exit;
 }
 
-$gpartstats = $app->participantStats->getStats($gpart->get_id());
+$gpartstats = $app->participantStats->getStats($gpart->id);
 $history = array();
 foreach ($gpartstats->get_stats_history() as $row) {
   $history[] = array(
@@ -31,7 +31,7 @@ foreach ($gpartstats->get_stats_history() as $row) {
 
 json_out(array(
   'id' => $id,
-  'name' => $gpart->get_display_name(),
+  'name' => $gpart->display_name,
   'project-id' => $gproj->get_id(),
   'last-update' => $app->last_update('ec'),
   'history' => $history,

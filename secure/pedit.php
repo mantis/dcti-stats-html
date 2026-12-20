@@ -21,10 +21,10 @@ if ($gpart === null) {
 
 $app->title = 'Participant Edit';  
 // @todo - nonprofit + global vars?
-$nonprofit = 0+$gpart->get_non_profit();
+$nonprofit = $gpart->nonprofit;
 $password = $gpart->get_password();
 
-$team = $gpart -> get_team_id();
+$team = $app->participants->getTeamId($gpart->id);
 // get a team object or is that pointless for id/name?
 $teamname = "Not a team member";
 if( $team > 0 ) {
@@ -61,7 +61,7 @@ $countryoptions = "<option value=\"\">None Selected</option>";
 for( $i = 0; $i < $countries; $i++) {
 	$gdb->data_seek($countryresult, $i);
 	$country = $gdb->fetch_object($countryresult);
-	if( $country->code == $gpart->get_dem_country() ) {
+	if( $country->code == ($gpart->dem_country ?? '') ) {
 		$selstring = "selected";
 	} else {
 		$selstring = "";
@@ -80,7 +80,7 @@ $sel_hacker = '';
 $sel_spammer = '';
 
 $lmmore = '';
-switch ($gpart->get_list_mode()) {
+switch ($gpart->listmode) {
 	case 0:
 		$sel_obscure = 'selected';
 		break;
@@ -133,7 +133,7 @@ $hsel_sig = '';
 $hsel_press = '';
 $hsel_promo = '';
 
-switch ($gpart->get_dem_heard()) {
+switch ($gpart->dem_heard) {
 	case 0:
 		$hsel_dunno="selected";
 		break;
@@ -159,7 +159,7 @@ switch ($gpart->get_dem_heard()) {
 
 $gsel_male = '';
 $gsel_female = '';
-switch ($gpart->get_dem_gender()) {
+switch ($gpart->dem_gender ?? '') {
 	case "M":
 		$gsel_male="selected";
 		break;
@@ -176,7 +176,7 @@ $msel_cow='';
 $msel_sex='';
 $msel_stats='';
 
-switch ($gpart->get_dem_motivation()) {
+switch ($gpart->dem_motivation) {
 	case 0:
 		$msel_dunno="selected";
 		break;
@@ -203,7 +203,7 @@ switch ($gpart->get_dem_motivation()) {
 include "etc/header.inc";
 $app->display_last_update();
 
-$email = safe_display($gpart->get_email());
+$email = safe_display($gpart->email);
 ?>
   <div class="mx-auto max-w-2xl px-4 py-6">
     <h1 class="phead mb-1">Participant Configuration</h1>
@@ -215,7 +215,7 @@ $email = safe_display($gpart->get_email());
     </div>
 <?php } ?>
     <form action="pedit_save.php" method="post" class="space-y-6">
-      <input name="id" type="hidden" value="<?php echo safe_display($gpart->get_id()); ?>">
+      <input name="id" type="hidden" value="<?php echo safe_display($gpart->id); ?>">
       <input name="project_id" type="hidden" value="<?php echo $gproj->get_id(); ?>">
 
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -248,7 +248,7 @@ $email = safe_display($gpart->get_email());
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Motto</div>
         <div class="space-y-2 p-4">
-          <textarea name="motto" rows="5" class="<?php echo $field_cls; ?>"><?php echo safe_display($gpart->get_motto()); ?></textarea>
+          <textarea name="motto" rows="5" class="<?php echo $field_cls; ?>"><?php echo safe_display($gpart->motto); ?></textarea>
           <ul class="list-disc space-y-0.5 pl-5 text-xs text-slate-500">
             <li>[B]bold text[/B]</li>
             <li>[I]italic text[/I]</li>
@@ -263,11 +263,11 @@ $email = safe_display($gpart->get_email());
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
-<?php $friends = $app->participantStats->getFriends($gpart->get_id());
+<?php $friends = $app->participantStats->getFriends($gpart->id);
 for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
           <div>
             <label class="<?php echo $label_cls; ?>" for="friend_<?php echo $letter; ?>">Friend #<?php echo $f + 1; ?></label>
-            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo safe_display(isset($friends[$f]) ? $friends[$f]->get_id() : ''); ?>" class="<?php echo $field_cls; ?>">
+            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo safe_display($friends[$f]->id ?? ''); ?>" class="<?php echo $field_cls; ?>">
           </div>
 <?php } ?>
         </div>
@@ -278,11 +278,11 @@ for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?php echo $label_cls; ?>" for="contact_name">Real Name</label>
-            <input id="contact_name" name="contact_name" value="<?php echo safe_display($gpart->get_contact_name()); ?>" class="<?php echo $field_cls; ?>">
+            <input id="contact_name" name="contact_name" value="<?php echo safe_display($gpart->contact_name); ?>" class="<?php echo $field_cls; ?>">
           </div>
           <div>
             <label class="<?php echo $label_cls; ?>" for="contact_phone">Phone Number</label>
-            <input id="contact_phone" name="contact_phone" value="<?php echo safe_display($gpart->get_contact_phone()); ?>" class="<?php echo $field_cls; ?>">
+            <input id="contact_phone" name="contact_phone" value="<?php echo safe_display($gpart->contact_phone); ?>" class="<?php echo $field_cls; ?>">
           </div>
         </div>
       </section>
@@ -292,7 +292,7 @@ for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?php echo $label_cls; ?>" for="dem_yob">Year you were born</label>
-            <input id="dem_yob" name="dem_yob" value="<?php echo safe_display($gpart->get_dem_yob()); ?>" size="4" class="<?php echo $field_cls; ?>">
+            <input id="dem_yob" name="dem_yob" value="<?php echo safe_display($gpart->dem_yob); ?>" size="4" class="<?php echo $field_cls; ?>">
           </div>
           <div>
             <label class="<?php echo $label_cls; ?>" for="dem_gender">Gender</label>

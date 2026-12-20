@@ -50,7 +50,7 @@ if ($plist) {
 	    ?>
 		<tr>
 			<td class="whitespace-nowrap"><?=$statspar -> get_stats_item('rank')?><?=html_rank_arrow($statspar -> get_stats_item('change')) ?></td>
-			<td><a href="psummary.php?project_id=<?=$project_id?>&amp;id=<?=$par -> get_id() ?>"><?=safe_display($par -> get_display_name()) ?></a></td>
+			<td><a href="psummary.php?project_id=<?=$project_id?>&amp;id=<?=$par->id ?>"><?=safe_display($par->display_name) ?></a></td>
 			<td class="n"><?=$statspar -> get_stats_item('first_date') ?></td>
 			<td class="n"><?=$statspar -> get_stats_item('last_date') ?></td>
 			<td class="n"><?=$statspar -> get_stats_item('days_working')?></td>

@@ -194,10 +194,10 @@ print "
           $blocks = number_style_convert($n_blocks);
           $first = $statsTmp->get_stats_item("first_date");
           $last = $statsTmp->get_stats_item("last_date");
-          $linkid = $teamMembers[$i]->get_id();
+          $linkid = $teamMembers[$i]->id;
           $fmtid = number_style_convert($linkid);
 
-          $listas = safe_display($teamMembers[$i]->get_display_name());
+          $listas = safe_display($teamMembers[$i]->display_name);
 
           print "
           <tr>

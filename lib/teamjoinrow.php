@@ -1,6 +1,6 @@
 <?php
 /**
- * The columns of team_joins that Participant::get_team_id() reads, with real types.
+ * The columns of team_joins that ParticipantRepository::getTeamId() reads, with real types.
  */
 final class TeamJoinRow
 {

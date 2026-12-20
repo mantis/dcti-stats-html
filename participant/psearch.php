@@ -37,7 +37,7 @@ $rows = count($result);
 
  if($rows == 1) {
 	# Only one hit, let's jump straight to psummary
-	$id = $result[0]->get_id();
+	$id = $result[0]->id;
 	header("Location: psummary.php?project_id=".$gproj->get_id()."&id=$id");
 	exit;
  }
@@ -66,13 +66,13 @@ $rows = count($result);
  for ($i = 0; $i<$rows; $i++) {
    $ROWparticipant = $result[$i];
    $ROWstats = $ROWparticipant->stats;
-   $id = $ROWparticipant->get_id();
+   $id = $ROWparticipant->id;
    $totalblocks += (float) $ROWstats->get_stats_item("work_total") * $gproj->get_scale();
 
 	?>
 	<tr>
          <td align="left"><?=$ROWstats->get_stats_item("overall_rank")?><?=html_rank_arrow($ROWstats->get_stats_item("rank_change"))?></td>
-         <td align="left"><a href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=$id?>"><?=safe_display($ROWparticipant->get_display_name())?></a></td>
+         <td align="left"><a href="psummary.php?project_id=<?=$gproj->get_id()?>&amp;id=<?=$id?>"><?=safe_display($ROWparticipant->display_name)?></a></td>
          <td align="right"><?=$ROWstats->get_stats_item("first_date")?></td>
          <td align="right"><?=$ROWstats->get_stats_item("last_date")?></td>
          <td align="right"><?=number_style_convert($ROWstats->get_stats_item("days_working"))?></td>
