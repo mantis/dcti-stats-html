@@ -3,7 +3,7 @@
 final class Participant
 {
     private bool $_authed = false;
-    public readonly int $id;
+    public private(set) int $id = 0;
     public int $listmode = 0;
     public int $nonprofit = 0;
     public ?int $retire_to = null;
@@ -44,18 +44,34 @@ final class Participant
         'email', 'password', 'contact_name', 'contact_phone', 'motto',
     ];
 
+    /** List queries always include stats. Standalone profile lookups do not. */
+    public function requireStats(): ParticipantStats
+    {
+        return $this->stats ?? throw new LogicException('Expected a ranked participant.');
+    }
+
     public function __construct(public readonly ?ParticipantStats $stats = null) {}
 
     /** Joined rows contain extra rank columns that belong to the stats object. */
     public static function fromObject(stdClass $row, ParticipantStats $stats): self
     {
         $participant = new self($stats);
-        $participant->id = (int)$row->id;
-        foreach (self::PROFILE_COLUMNS as $column) {
-            if (property_exists($row, $column)) {
-                $participant->$column = $row->$column;
-            }
-        }
+        $participant->id = DBValue::integer($row->id);
+        $participant->listmode = isset($row->listmode) ? DBValue::integer($row->listmode) : 0;
+        $participant->nonprofit = isset($row->nonprofit) ? DBValue::integer($row->nonprofit) : 0;
+        $participant->retire_to = isset($row->retire_to) ? DBValue::integer($row->retire_to) : null;
+        $participant->retire_date = isset($row->retire_date) ? DBValue::text($row->retire_date) : null;
+        $participant->created = isset($row->created) ? DBValue::text($row->created) : null;
+        $participant->dem_yob = isset($row->dem_yob) ? DBValue::integer($row->dem_yob) : 0;
+        $participant->dem_heard = isset($row->dem_heard) ? DBValue::integer($row->dem_heard) : 0;
+        $participant->dem_motivation = isset($row->dem_motivation) ? DBValue::integer($row->dem_motivation) : 0;
+        $participant->dem_gender = isset($row->dem_gender) ? DBValue::text($row->dem_gender) : null;
+        $participant->email = isset($row->email) ? DBValue::text($row->email) : '';
+        $participant->password = isset($row->password) ? DBValue::text($row->password) : '';
+        $participant->contact_name = isset($row->contact_name) ? DBValue::text($row->contact_name) : '';
+        $participant->contact_phone = isset($row->contact_phone) ? DBValue::text($row->contact_phone) : '';
+        $participant->motto = isset($row->motto) ? DBValue::text($row->motto) : '';
+        $participant->dem_country = isset($row->dem_country) ? DBValue::text($row->dem_country) : null;
         return $participant;
     }
 

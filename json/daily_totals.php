@@ -12,9 +12,9 @@ $days = array();
 foreach ($app->projectStats->dailyTotals($project_id) as $row) {
   $days[] = array(
     'date' => $row->date,
-    'units' => (float) $row->work_units,
-    'participants' => (int) $row->participants,
-    'teams' => (int) $row->teams,
+    'units' => DBValue::number($row->work_units),
+    'participants' => DBValue::integer($row->participants),
+    'teams' => DBValue::integer($row->teams),
   );
 }
 

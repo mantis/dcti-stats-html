@@ -32,6 +32,7 @@
           $oldteamname = $pteam->name;
   }
 
+  $newteamname = 'No Team';
   if( $team > 0 ) {
       //***BJG[12/16/2003]: Fix to take into account team renumbering
       $pteam = $app->teams->find($team);

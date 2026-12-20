@@ -103,7 +103,7 @@ else
     $qs .= "   AND stats_date BETWEEN $3 AND $4 "
     . " ORDER BY stats_date, os.stubspace_id; ";
 $query = $gdb->query_bound($qs, array(
-				  $gproj->get_id(),
+				  $gproj->id,
 				  $stubspace_id,
 				  strftime('%d-%b-%Y', $start_date),
 				  strftime('%d-%b-%Y', $end_date)

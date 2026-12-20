@@ -77,8 +77,11 @@ final class TeamStatsRepository
         return $queryData;
     }
 
-    /** @return Team[] */
-    public function getRankedList(string $source, int $start, int $limit, &$total): array
+    /**
+     * @param-out int $total
+     * @return Team[]
+     */
+    public function getRankedList(string $source, int $start, int $limit, ?int &$total): array
     {
         if ($source == 'y') {
             $qs = "SELECT st.*, name, to_char(first_date, 'dd-Mon-YYYY') AS first_date, to_char(last_date, 'dd-Mon-YYYY') AS last_date,

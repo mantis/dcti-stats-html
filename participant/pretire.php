@@ -33,7 +33,7 @@ if ($app->readonly_pretire == 1) {
 
 if (isset($_POST['destid']) && $_POST['destid'] <> '') {
     // Step 3: the actual (permanent) retire. POST only, so a stray link click can't trigger it.
-    $destid = (int) $_POST['destid'];
+    $destid = (int) App::request_string('destid', 'post');
     $destpart = $app->participants->find($destid);
     if ($destpart !== null && $destid != $id && $app->participants->retire($gpart, $destid)) {
         ?>
@@ -54,7 +54,7 @@ if (isset($_POST['destid']) && $_POST['destid'] <> '') {
     }
 } elseif (isset($_REQUEST['ems']) && $_REQUEST['ems'] <> "") {
     // Step 2: pick the destination address from the matches.
-    $ems = $_REQUEST['ems'];
+    $ems = App::request_string('ems');
     $result = $app->participants->searchByEmail($ems, 50);
     $matches = array();
     foreach ($result as $row) {

@@ -13,12 +13,12 @@
 
   ####
   # Daily summary
-  $gprojstats = $gproj->get_current_stats();
-	if (!$gprojstats->_state) {
+  $gprojstats = $app->projectStats->getStats($gproj->id);
+	if ($gprojstats === null) {
 		?>
    <div class="mx-auto max-w-md rounded-lg border border-slate-200 bg-white p-6 text-center shadow-sm">
      <p class="phead mb-3">Information not available</p>
-     <p class="text-sm text-slate-600">Statistical information for <?=safe_display($gproj->get_name())?> is not currently available. A batch update run may not yet
+     <p class="text-sm text-slate-600">Statistical information for <?=safe_display($gproj->name)?> is not currently available. A batch update run may not yet
      have been completed, or may still be in progress.</p>
      <p class="mt-2 text-sm text-slate-600">Please check back later, and apologies for any inconvenience!</p>
    </div>
@@ -28,60 +28,65 @@
 
 
   // Date of the data in this page, in the site's dd-Mon-YYYY format.
-  $app->lastupdate = date('d-M-Y', strtotime($gprojstats->get_stats_item('date')));
+  $app->lastupdate = (new DateTimeImmutable($gprojstats->date))->format('d-M-Y');
   // projects.php reads this marker from the cached copy to show the date in its footer.
   echo "<!-- lastupdate: $app->lastupdate -->
 ";
 
-  $yest_scaled_work_units = number_format( (float) $gprojstats->get_stats_item('work_units') * $gproj->get_scale());
-  $yest_unscaled_work_units = number_format( (float) $gprojstats->get_stats_item('work_units'));
-  $yest_emails = number_format($gprojstats->get_stats_item('participants'));
-  $yest_teams = number_format($gprojstats->get_stats_item('teams'));
-  $new_emails = number_format($gprojstats->get_stats_item('participants_new'));
-  $new_teams = number_format($gprojstats->get_stats_item('teams_new'));
+  $yest_scaled_work_units = number_format( (float) $gprojstats->work_units * $gproj->scale);
+  $yest_unscaled_work_units = number_format( (float) $gprojstats->work_units);
+  $yest_emails = number_format($gprojstats->participants);
+  $yest_teams = number_format($gprojstats->teams);
+  $new_emails = number_format($gprojstats->participants_new);
+  $new_teams = number_format($gprojstats->teams_new);
 
   ####
   # Total work, time working
 
-  $time_working_raw = $gprojstats->get_time_working();
-  $time_working = number_format($gprojstats->get_time_working());
-  $tot_unscaled_work_units = number_format( (float) $gprojstats->get_tot_units());
-  $tot_scaled_work_units = number_format( (float) $gprojstats->get_tot_units() * $gproj->get_scale());
+  $totals = $app->projectStats->getTotals($project_id);
+  $time_working_raw = $totals->time_working;
+  if ($time_working_raw === null || $time_working_raw < 1 || $totals->tot_units === null) {
+      $app->abort('Project statistics', 'No lifetime totals are available for this project.');
+  }
+  $time_working = number_format($totals->time_working);
+  $tot_unscaled_work_units = number_format( (float) $totals->tot_units);
+  $tot_scaled_work_units = number_format( (float) $totals->tot_units * $gproj->scale);
 
-  $total_emails = number_format($gprojstats->get_total_emails());
-  $total_teams = number_format($gprojstats->get_total_teams());
+  $total_emails = number_format($app->projectStats->countParticipants($project_id));
+  $total_teams = number_format($app->projectStats->countTeams($project_id));
 
   ####
   # Percent complete
-  $tot_unscaled_units_to_search = number_style_convert($gproj->get_total_units());
-  $tot_scaled_units_to_search = number_style_convert($gproj->get_total_units() * $gproj->get_scale());
-  $total_remaining = $gproj->get_total_units() - $gprojstats->get_tot_units();
-  if ( $gproj->get_total_units() > 0 ) {
-      $pct_searched = number_format(100*($gprojstats->get_tot_units()/$gproj->get_total_units()),3);
-      $bar_width = number_format(300*($gprojstats->get_tot_units()/$gproj->get_total_units()),0);
+  $tot_unscaled_units_to_search = number_style_convert($gproj->total_units);
+  $tot_scaled_units_to_search = number_style_convert($gproj->total_units * $gproj->scale);
+  $total_remaining = $gproj->total_units - $totals->tot_units;
+  $pct_searched = null;
+  if ( $gproj->total_units > 0 ) {
+      $pct_searched = number_format(100*($totals->tot_units/$gproj->total_units),3);
+      $bar_width = number_format(300*($totals->tot_units/$gproj->total_units),0);
   }
 
   ####
   # Overall Rate
-  $overall_unscaled_rate = number_format(( ($gprojstats->get_tot_units()) / ($time_working_raw*86400) ),0);
-  $overall_scaled_rate = number_format(( ($gprojstats->get_tot_units() * $gproj->get_scale()) / ($time_working_raw*86400) ),0);
+  $overall_unscaled_rate = number_format(( ($totals->tot_units) / ($time_working_raw*86400) ),0);
+  $overall_scaled_rate = number_format(( ($totals->tot_units * $gproj->scale) / ($time_working_raw*86400) ),0);
 
   ####
   # Yesterday Rate
-  $yest_unscaled_work_units = number_format($gprojstats->get_stats_item('work_units'));
-  $yest_scaled_work_units = number_format($gprojstats->get_stats_item('work_units') * $gproj->get_scale());
-  if ( $gproj->get_total_units() > 0 ) {
-      $yest_pct =  number_format(100*($gprojstats->get_stats_item('work_units') / $gproj->get_total_units()),6);
-      $yest_pct_remaining = number_format(100*($gprojstats->get_stats_item('work_units') / ($gproj->get_total_units() - $gprojstats->get_tot_units() + $gprojstats->get_stats_item('work_units'))),6);
+  $yest_unscaled_work_units = number_format($gprojstats->work_units);
+  $yest_scaled_work_units = number_format($gprojstats->work_units * $gproj->scale);
+  if ( $gproj->total_units > 0 ) {
+      $yest_pct =  number_format(100*($gprojstats->work_units / $gproj->total_units),6);
+      $yest_pct_remaining = number_format(100*($gprojstats->work_units / ($gproj->total_units - $totals->tot_units + $gprojstats->work_units)),6);
   }
-  $yest_unscaled_rate = number_format(( ($gprojstats->get_stats_item('work_units')) / (86400) ),0);
-  $yest_scaled_rate = number_format(( ($gprojstats->get_stats_item('work_units') * $gproj->get_scale()) / (86400) ),0);
+  $yest_unscaled_rate = number_format(( ($gprojstats->work_units) / (86400) ),0);
+  $yest_scaled_rate = number_format(( ($gprojstats->work_units * $gproj->scale) / (86400) ),0);
 
   ####
   # Pace: yesterday's rate vs the lifetime average, and the bar widths to show it
-  $overall_unscaled_rate_raw = $gprojstats->get_tot_units() / ($time_working_raw*86400);
-  $yest_unscaled_rate_raw = $gprojstats->get_stats_item('work_units') / 86400;
-  // get_current_stats() loads the latest daily_summary row for the project -
+  $overall_unscaled_rate_raw = $totals->tot_units / ($time_working_raw*86400);
+  $yest_unscaled_rate_raw = $gprojstats->work_units / 86400;
+  // getStats() loads the latest daily_summary row for the project -
   // for a completed project that's its last active day rather than
   // yesterday, so the multiplier itself is still a valid historical fact,
   // it's just labelled "the final day" instead of "yesterday" below.
@@ -97,7 +102,7 @@
 
 
 
-  $odds = number_format($total_remaining / $gprojstats->get_stats_item('work_units'),0);
+  $odds = number_format($total_remaining / $gprojstats->work_units,0);
 
   ####
   # Timeline: project "start" (approximated as today minus days actively
@@ -106,7 +111,7 @@
   # yesterday's rate. Only meaningful for a finite keyspace with a
   # non-zero rate yesterday.
   $timeline_available = false;
-  if (!$is_completed && $gproj->get_total_units() > 0 && $yest_unscaled_rate_raw > 0 && $time_working_raw > 0) {
+  if (!$is_completed && $gproj->total_units > 0 && $yest_unscaled_rate_raw > 0) {
       // $yest_unscaled_rate_raw is units/second (see above), so convert back
       // to a per-day rate here rather than dividing units directly by it -
       // otherwise this ends up in seconds and gets multiplied by 86400 a
@@ -120,14 +125,14 @@
       $timeline_span = $timeline_100_ts - $timeline_start_ts;
       if ($timeline_span > 0) {
           $timeline_available = true;
-          $timeline_start_year = date('Y', $timeline_start_ts);
-          $timeline_50_year = date('Y', $timeline_50_ts);
-          $timeline_100_year = date('Y', $timeline_100_ts);
+          $timeline_start_year = (int)date('Y', (int)$timeline_start_ts);
+          $timeline_50_year = (int)date('Y', (int)$timeline_50_ts);
+          $timeline_100_year = (int)date('Y', (int)$timeline_100_ts);
           // Years stay plain for any normal calendar year; projects with an
           // astronomically large remaining keyspace (eg. RC5-72) can push
           // these out to years so large that thousands separators are
           // needed to keep them readable.
-          $format_year = function($y) {
+          $format_year = static function(int $y): string {
               return (abs($y) >= 10000) ? number_format($y) : (string)$y;
           };
           $timeline_today_pct = min(100, max(0, 100 * ($timeline_today_ts - $timeline_start_ts) / $timeline_span));
@@ -135,9 +140,9 @@
 
           // A handful of evenly-spaced gridline years between start and 100%
           $timeline_year_span = $timeline_100_year - $timeline_start_year;
-          $timeline_step = max(1, round($timeline_year_span / 6 / 5) * 5);
+          $timeline_step = max(1, (int)round($timeline_year_span / 6 / 5) * 5);
           $timeline_gridlines = array();
-          for ($y = ceil($timeline_start_year / $timeline_step) * $timeline_step; $y < $timeline_100_year; $y += $timeline_step) {
+          for ($y = (int)ceil($timeline_start_year / $timeline_step) * $timeline_step; $y < $timeline_100_year; $y += $timeline_step) {
               $timeline_gridlines[] = array(
                   'year' => $y,
                   'pct' => min(100, max(0, 100 * (mktime(0,0,0,1,1,$y) - $timeline_start_ts) / $timeline_span)),
@@ -148,23 +153,26 @@
 
   ###
   # Percentage for OGR Phase 1 and Phase 2
-  if ($gproj->get_type() == 'OGRP2') {
+  $ogrng_pct_searched = null;
+  $ogrp1_pct_link = null;
+  $ogrp1_pct_searched = null;
+  if ($gproj->type == 'OGRP2') {
     $ogrdb = new DB("dbname=ogr");
-    $ogrstats = $ogrdb->query_first("SELECT * FROM recent_complete WHERE project_id = " . $gproj->get_id());
+    $ogrstats = $ogrdb->query_first("SELECT * FROM recent_complete WHERE project_id = " . $gproj->id);
     if($ogrstats) {
       $ogr_rundate = $ogrstats->rundate;
-      $ogrp1_pct_searched = $ogrstats->tot_pct;
+      $ogrp1_pct_searched = DBValue::number($ogrstats->tot_pct);
     } else {
       $ogrp1_pct_searched = 100;   // if failed, then just assume 100 since we know its done.
     }
     $ogrp1_bar_width = number_format(3*$ogrp1_pct_searched, 0);
-    $ogrp1_pct_link = "project/ogr_graph.php?project_id=" . $gproj->get_id();
+    $ogrp1_pct_link = "project/ogr_graph.php?project_id=" . $gproj->id;
   }
-  if ($gproj->get_id() == 24) {
+  if ($gproj->id == 24) {
     $ogrp2_pct_searched = 100;
     $ogrp2_bar_width = number_format(3*$ogrp2_pct_searched, 0);
     $ogrp2_pct_link = " http://n0cgi.distributed.net/statistics/ogr/ogr24p2-percent.png";
-  } elseif ($gproj->get_id() == 25) {
+  } elseif ($gproj->id == 25) {
 
     // load up the list of OGR Stubspaces
     $stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);
@@ -177,8 +185,8 @@
     {
       $tmpStats =& $stubspaceList[$i]->get_current_stats();
       $totalStubs += $stubspaceList[$i]->get_total_stubs();
-      $stubsDone += $tmpStats->get_stubs_done();
-      $stubsVerified += $tmpStats->get_stubs_verified();
+      $stubsDone += $tmpStats?->get_stubs_done() ?? 0;
+      $stubsVerified += $tmpStats?->get_stubs_verified() ?? 0;
       unset($tmpStats);
     }
 
@@ -189,7 +197,7 @@
     }
     $ogrp2_bar_width = number_format(3*$ogrp2_pct_searched, 0);
     $ogrp2_pct_link = "#ogrfootnote";
-  } elseif ($gproj->get_type() =='OGRNG') {
+  } elseif ($gproj->type =='OGRNG') {
 
     // load up the list of OGR Stubspaces
     $stubspaceList =& OGRStubspace::get_stubspace_list($gproj, $gdb);
@@ -202,8 +210,8 @@
     {
       $tmpStats =& $stubspaceList[$i]->get_current_stats();
       $totalStubs += $stubspaceList[$i]->get_total_stubs();
-      $stubsDone += $tmpStats->get_stubs_done();
-      $stubsVerified += $tmpStats->get_stubs_verified();
+      $stubsDone += $tmpStats?->get_stubs_done() ?? 0;
+      $stubsVerified += $tmpStats?->get_stubs_verified() ?? 0;
       unset($tmpStats);
     }
 
@@ -227,7 +235,7 @@
 <?php if ($timeline_available) { ?>
        Searching since <?=$format_year($timeline_start_year)?> and <strong class="font-bold tabular-nums"><?=$pct_searched?>%</strong> of the way through the keyspace.
 <?php } elseif (isset($pct_searched)) { ?>
-       <strong class="font-bold tabular-nums"><?=$pct_searched?>%</strong> of the keyspace <?=$is_completed ? 'was searched' : 'has been searched so far'?><?php if ($time_working_raw > 0) { ?> over <strong class="font-bold tabular-nums"><?=$time_working?></strong> days<?php } ?>.
+       <strong class="font-bold tabular-nums"><?=$pct_searched?>%</strong> of the keyspace <?=$is_completed ? 'was searched' : 'has been searched so far'?> over <strong class="font-bold tabular-nums"><?=$time_working?></strong> days.
 <?php } ?>
 <?php if ($pace_multiplier !== null) { ?>
   <?php if ($is_completed) { ?>
@@ -262,18 +270,18 @@
 <?php if ($pace_multiplier !== null) { ?>
      <section class="mt-14">
        <h2 class="text-xl font-bold text-slate-900"><?=$is_completed ? 'Final Day' : 'Pace'?></h2>
-       <div class="mt-4 grid gap-8 md:items-end <?=(!$is_completed && $gproj->get_total_units() > 0) ? 'md:grid-cols-[1fr_14rem_14rem]' : 'md:grid-cols-[1fr_18rem]'?>">
+       <div class="mt-4 grid gap-8 md:items-end <?=(!$is_completed && $gproj->total_units > 0) ? 'md:grid-cols-[1fr_14rem_14rem]' : 'md:grid-cols-[1fr_18rem]'?>">
          <div>
            <p class="text-5xl font-bold leading-none tabular-nums text-slate-900"><?=$pace_multiplier?>&times;</p>
 <?php if ($is_completed) { ?>
            <p class="mt-2 text-sm text-slate-500">The final day's rate against the lifetime average</p>
            <div class="mt-5 space-y-3 text-sm">
              <div>
-               <div class="flex justify-between"><span class="text-slate-600">Final day (<?=safe_display($app->lastupdate)?>)</span><span class="font-semibold tabular-nums text-slate-900"><?=$yest_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec</span></div>
+               <div class="flex justify-between"><span class="text-slate-600">Final day (<?=safe_display($app->lastupdate)?>)</span><span class="font-semibold tabular-nums text-slate-900"><?=$yest_scaled_rate?> <?=$gproj->scaled_unit_name?>/sec</span></div>
                <div class="mt-1 h-2.5 w-full rounded-full bg-slate-200"><div class="h-2.5 rounded-full bg-indigo-600" style="width: <?=$pace_yest_bar_pct?>%"></div></div>
              </div>
              <div>
-               <div class="flex justify-between"><span class="text-slate-600">Lifetime average</span><span class="font-semibold tabular-nums text-slate-900"><?=$overall_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec</span></div>
+               <div class="flex justify-between"><span class="text-slate-600">Lifetime average</span><span class="font-semibold tabular-nums text-slate-900"><?=$overall_scaled_rate?> <?=$gproj->scaled_unit_name?>/sec</span></div>
                <div class="mt-1 h-2.5 w-full rounded-full bg-slate-200"><div class="h-2.5 rounded-full bg-slate-400" style="width: <?=$pace_overall_bar_pct?>%"></div></div>
              </div>
            </div>
@@ -281,17 +289,17 @@
            <p class="mt-2 text-sm text-slate-500">Yesterday's rate against the lifetime average</p>
            <div class="mt-5 space-y-3 text-sm">
              <div>
-               <div class="flex justify-between"><span class="text-slate-600">Yesterday</span><span class="font-semibold tabular-nums text-slate-900"><?=$yest_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec</span></div>
+               <div class="flex justify-between"><span class="text-slate-600">Yesterday</span><span class="font-semibold tabular-nums text-slate-900"><?=$yest_scaled_rate?> <?=$gproj->scaled_unit_name?>/sec</span></div>
                <div class="mt-1 h-2.5 w-full rounded-full bg-slate-200"><div class="h-2.5 rounded-full bg-indigo-600" style="width: <?=$pace_yest_bar_pct?>%"></div></div>
              </div>
              <div>
-               <div class="flex justify-between"><span class="text-slate-600">Lifetime average</span><span class="font-semibold tabular-nums text-slate-900"><?=$overall_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec</span></div>
+               <div class="flex justify-between"><span class="text-slate-600">Lifetime average</span><span class="font-semibold tabular-nums text-slate-900"><?=$overall_scaled_rate?> <?=$gproj->scaled_unit_name?>/sec</span></div>
                <div class="mt-1 h-2.5 w-full rounded-full bg-slate-200"><div class="h-2.5 rounded-full bg-slate-400" style="width: <?=$pace_overall_bar_pct?>%"></div></div>
              </div>
            </div>
 <?php } ?>
          </div>
-<?php if (!$is_completed && $gproj->get_total_units() > 0) { ?>
+<?php if (!$is_completed && $gproj->total_units > 0) { ?>
          <div class="rounded-lg border border-slate-200 bg-white p-4">
            <p class="text-3xl font-bold leading-none tabular-nums text-indigo-700">1 in <?=$odds?></p>
            <p class="mt-2 text-xs text-slate-500">odds of finding the key in the next 24 hours</p>
@@ -352,7 +360,7 @@
              <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
                <th class="py-2 px-3"></th>
                <th class="py-2 px-3">Tested so far</th>
-<?php if ($gproj->get_total_units() > 0 ) { ?>
+<?php if ($gproj->total_units > 0 ) { ?>
                <th class="py-2 px-3">Total to search</th>
 <?php } ?>
                <th class="py-2 px-3">Yesterday</th>
@@ -360,30 +368,30 @@
            </thead>
            <tbody>
              <tr class="border-b border-slate-100">
-               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=$gproj->get_scaled_unit_name()?></th>
+               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=$gproj->scaled_unit_name?></th>
                <td class="py-2 px-3 tabular-nums"><?=$tot_scaled_work_units?></td>
-<?php if ($gproj->get_total_units() > 0 ) { ?>
+<?php if ($gproj->total_units > 0 ) { ?>
                <td class="py-2 px-3 tabular-nums"><?=$tot_scaled_units_to_search?></td>
 <?php } ?>
                <td class="py-2 px-3 tabular-nums"><?=$yest_scaled_work_units?></td>
              </tr>
              <tr class="border-b border-slate-100">
-               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=$gproj->get_unscaled_unit_name()?></th>
+               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=$gproj->unscaled_unit_name?></th>
                <td class="py-2 px-3 tabular-nums"><?=$tot_unscaled_work_units?></td>
-<?php if ($gproj->get_total_units() > 0 ) { ?>
+<?php if ($gproj->total_units > 0 ) { ?>
                <td class="py-2 px-3 tabular-nums"><?=$tot_unscaled_units_to_search?></td>
 <?php } ?>
                <td class="py-2 px-3 tabular-nums"><?=$yest_unscaled_work_units?></td>
              </tr>
              <tr>
                <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700">Rate</th>
-               <td class="py-2 px-3 tabular-nums" colspan="<?=($gproj->get_total_units() > 0) ? 2 : 1?>">
-                 <?=$overall_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec
-                 <span class="block text-xs font-normal text-slate-500"><?=$overall_unscaled_rate?> <?=$gproj->get_unscaled_unit_name()?>/sec average</span>
+               <td class="py-2 px-3 tabular-nums" colspan="<?=($gproj->total_units > 0) ? 2 : 1?>">
+                 <?=$overall_scaled_rate?> <?=$gproj->scaled_unit_name?>/sec
+                 <span class="block text-xs font-normal text-slate-500"><?=$overall_unscaled_rate?> <?=$gproj->unscaled_unit_name?>/sec average</span>
                </td>
                <td class="py-2 px-3 tabular-nums">
-                 <?=$yest_scaled_rate?> <?=$gproj->get_scaled_unit_name()?>/sec
-                 <span class="block text-xs font-normal text-slate-500"><?=$yest_unscaled_rate?> <?=$gproj->get_unscaled_unit_name()?>/sec</span>
+                 <?=$yest_scaled_rate?> <?=$gproj->scaled_unit_name?>/sec
+                 <span class="block text-xs font-normal text-slate-500"><?=$yest_unscaled_rate?> <?=$gproj->unscaled_unit_name?>/sec</span>
                </td>
              </tr>
            </tbody>
@@ -391,18 +399,18 @@
        </div>
      </section>
 
-<?php if ($gproj->get_id() == 24 || $gproj->get_id() == 25 || isset($ogrng_pct_searched)) { ?>
+<?php if ($gproj->id == 24 || $gproj->id == 25 || isset($ogrng_pct_searched)) { ?>
      <section class="mt-14">
        <h2 class="text-xl font-bold text-slate-900">Progress Meters</h2>
        <div class="mt-4 max-w-xs space-y-3">
-<?php if ($gproj->get_id() == 24 || $gproj->get_id() == 25) { ?>
+<?php if (isset($ogrp1_pct_link, $ogrp1_pct_searched) && ($gproj->id == 24 || $gproj->id == 25)) { ?>
          <div>
            <div class="mb-1 flex justify-between text-xs text-slate-500"><span>Phase 1</span><span><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?=$ogrp1_pct_link?>"><?=$ogrp1_pct_searched?>%</a></span></div>
            <div class="h-3 w-full rounded-full bg-slate-200"><div class="h-3 rounded-full bg-indigo-600" style="width: <?=min(100, max(1, $ogrp1_pct_searched))?>%"></div></div>
          </div>
          <div>
            <div class="mb-1 flex justify-between text-xs text-slate-500"><span>Phase 2</span><span>
-<?php if($gproj->get_id() == 24) {?>
+<?php if($gproj->id == 24) {?>
              <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?=$ogrp2_pct_link?>"><?=$ogrp2_pct_searched?>%</a>
 <?php } else {?>
              <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="project/ogr_status.php">~<?=$ogrp2_pct_searched?>%</a> <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?=$ogrp2_pct_link?>">**</a>
@@ -412,7 +420,7 @@
          </div>
 <?php } elseif (isset($ogrng_pct_searched)) { ?>
          <div>
-           <div class="mb-1 flex justify-between text-xs text-slate-500"><span>Percent complete</span><span><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="project/ogr_status.php?project_id=<?=$gproj->get_id()?>">~<?=$ogrng_pct_searched?>%</a></span></div>
+           <div class="mb-1 flex justify-between text-xs text-slate-500"><span>Percent complete</span><span><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="project/ogr_status.php?project_id=<?=$gproj->id?>">~<?=$ogrng_pct_searched?>%</a></span></div>
            <div class="h-3 w-full rounded-full bg-slate-200"><div class="h-3 rounded-full bg-indigo-600" style="width: <?=min(100, max(1, $ogrng_pct_searched))?>%"></div></div>
          </div>
 <?php } ?>
@@ -435,12 +443,12 @@
        </div>
      </section>
 
-<?php if ($gproj->get_id() == 3 || $gproj->get_type() == 'OGRP2') { ?>
+<?php if ($gproj->id == 3 || $gproj->type == 'OGRP2') { ?>
      <div class="mt-14 border-t border-slate-200 pt-5 text-sm">
-<?php if ($gproj->get_id() == 3) { ?>
+<?php if ($gproj->id == 3) { ?>
        <p><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="http://n0cgi.distributed.net/statistics/rc5-56/index.html">Additional Stats</a></p>
 <?php } ?>
-<?php if( $gproj->get_type() == 'OGRP2' ){?>
+<?php if( $gproj->type == 'OGRP2' ){?>
        <a name="ogrfootnote"></a>
        <p class="mt-3 text-xs text-slate-500">
           For more information about OGR Phase 1 and Phase 2, please <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="http://n0cgi.distributed.net/faq/cache/230.html">read our FAQ page</a>.

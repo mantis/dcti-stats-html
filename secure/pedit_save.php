@@ -18,27 +18,27 @@ if ($gpart === null) {
         $app->abort('Not Found', 'No participant found with that ID!');
 }
   $gpart->authorize();
-  $dem_yob = (int) $_POST['dem_yob'];
-  $dem_heard = (int) $_POST['dem_heard'];
-  $dem_motivation = (int) $_POST['dem_motivation'];
-  $dem_gender = $_POST['dem_gender'];
-  $dem_country = $_POST['dem_country'];
+  $dem_yob = (int) App::request_string('dem_yob', 'post');
+  $dem_heard = (int) App::request_string('dem_heard', 'post');
+  $dem_motivation = (int) App::request_string('dem_motivation', 'post');
+  $dem_gender = App::request_string('dem_gender', 'post');
+  $dem_country = App::request_string('dem_country', 'post');
 
-  $friend_a = (int) $_POST['friend_a'];
-  $friend_b = (int) $_POST['friend_b'];
-  $friend_c = (int) $_POST['friend_c'];
-  $friend_d = (int) $_POST['friend_d'];
-  $friend_e = (int) $_POST['friend_e'];
+  $friend_a = (int) App::request_string('friend_a', 'post');
+  $friend_b = (int) App::request_string('friend_b', 'post');
+  $friend_c = (int) App::request_string('friend_c', 'post');
+  $friend_d = (int) App::request_string('friend_d', 'post');
+  $friend_e = (int) App::request_string('friend_e', 'post');
 
-  $nonprofit = (int) $_POST['nonprofit'];
+  $nonprofit = (int) App::request_string('nonprofit', 'post');
 
-  $contact_name = $_POST['contact_name'];
-  $contact_phone = $_POST['contact_phone'];
-  $motto = $_POST['motto'];
+  $contact_name = App::request_string('contact_name', 'post');
+  $contact_phone = App::request_string('contact_phone', 'post');
+  $motto = App::request_string('motto', 'post');
 
-  $listas = (int) $_POST['listas'];
+  $listas = (int) App::request_string('listas', 'post');
   
-  $password = $_POST['password'];
+  $password = App::request_string('password', 'post');
   
 if ($app->readonly_secure == 0) {
   // Update main participant info
@@ -55,7 +55,10 @@ if ($app->readonly_secure == 0) {
   $gpart->set_password($password);
 
   // Update friend info
-  $friendIds = array_map('intval', [$friend_a, $friend_b, $friend_c, $friend_d, $friend_e]);
+  $friendIds = [];
+    foreach (range('a', 'e') as $letter) {
+        $friendIds[] = (int) App::request_string('friend_' . $letter, 'post');
+    }
 
   // Save the object
   $result = $app->participants->save($gpart, $friendIds);
@@ -68,7 +71,7 @@ if ($app->readonly_secure == 0) {
 <html>
  <head>
   <title>Updating <?=$gpart->email?> data</title>
- <?php if($debug <= 0){?><meta http-equiv="refresh" content="1; URL=pedit.php?id=<?=$gpart->id?>"><?php }?>
+ <?php if(!$app->debug){?><meta http-equiv="refresh" content="1; URL=pedit.php?id=<?=$gpart->id?>"><?php }?>
  </head>
  <body>
   <div style="text-align: center">

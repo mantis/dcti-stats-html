@@ -12,11 +12,11 @@ final readonly class ProjectStats
 
     public function __construct(stdClass $row)
     {
-        $this->date = $row->date;
-        $this->work_units = $row->work_units;
-        $this->participants = $row->participants;
-        $this->teams = $row->teams;
-        $this->participants_new = $row->participants_new ?? 0;
-        $this->teams_new = $row->teams_new ?? 0;
+        $this->date = DBValue::text($row->date);
+        $this->work_units = DBValue::number($row->work_units);
+        $this->participants = DBValue::integer($row->participants);
+        $this->teams = DBValue::integer($row->teams);
+        $this->participants_new = isset($row->participants_new) ? DBValue::integer($row->participants_new) : 0;
+        $this->teams_new = isset($row->teams_new) ? DBValue::integer($row->teams_new) : 0;
     }
 }

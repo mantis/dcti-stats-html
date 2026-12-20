@@ -43,14 +43,15 @@ $npoptions = "<option value=\"0\">None Selected</option>";
 for( $i = 0; $i < $nonprofits; $i++) {
 	$gdb->data_seek($npresult, $i);
 	$npdata = $gdb->fetch_object($npresult);
-	$npbuf = 0+$npdata->nonprofit;
+    if ($npdata === false) break;
+	$npbuf = DBValue::integer($npdata->nonprofit);
 	if( $npbuf == $nonprofit) {
 		$selstring = "selected";
 	} else {
 		$selstring = "";
 	}
 	$npoptions .= "
-	<option value=\"$npbuf\" $selstring>".safe_display($npdata->name)."</option>";
+	<option value=\"$npbuf\" $selstring>".safe_display(DBValue::text($npdata->name))."</option>";
 }
   
 $qs = "select * from STATS_country order by country";
@@ -61,13 +62,15 @@ $countryoptions = "<option value=\"\">None Selected</option>";
 for( $i = 0; $i < $countries; $i++) {
 	$gdb->data_seek($countryresult, $i);
 	$country = $gdb->fetch_object($countryresult);
-	if( $country->code == ($gpart->dem_country ?? '') ) {
+    if ($country === false) break;
+    $countryCode = DBValue::text($country->code);
+	if( $countryCode == ($gpart->dem_country ?? '') ) {
 		$selstring = "selected";
 	} else {
 		$selstring = "";
 	}
 	$countryoptions .= "
-		<option value=\"$country->code\" $selstring>".safe_display($country->country)."</option>";
+		<option value=\"$countryCode\" $selstring>".safe_display(DBValue::text($country->country))."</option>";
 }
 
 $sel_obscure = '';
@@ -79,7 +82,6 @@ $sel_team = '';
 $sel_hacker = '';
 $sel_spammer = '';
 
-$lmmore = '';
 switch ($gpart->listmode) {
 	case 0:
 		$sel_obscure = 'selected';
@@ -215,8 +217,8 @@ $email = safe_display($gpart->email);
     </div>
 <?php } ?>
     <form action="pedit_save.php" method="post" class="space-y-6">
-      <input name="id" type="hidden" value="<?php echo safe_display($gpart->id); ?>">
-      <input name="project_id" type="hidden" value="<?php echo $gproj->get_id(); ?>">
+      <input name="id" type="hidden" value="<?php echo (string)$gpart->id; ?>">
+      <input name="project_id" type="hidden" value="<?php echo $gproj->id; ?>">
 
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Team &amp; Listing</div>
@@ -234,9 +236,6 @@ $email = safe_display($gpart->email);
           <div>
             <label class="<?php echo $label_cls; ?>" for="listas">List Mode</label>
             <?php echo $lmlist; ?>
-<?php if ($lmmore != '') { ?>
-            <p class="mt-1 text-xs text-slate-500"><?php echo safe_display($lmmore); ?></p>
-<?php } ?>
           </div>
           <div>
             <label class="<?php echo $label_cls; ?>" for="password">Password</label>
@@ -264,10 +263,10 @@ $email = safe_display($gpart->email);
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
 <?php $friends = $app->participantStats->getFriends($gpart->id);
-for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
+foreach (range('a', 'e') as $f => $letter) { ?>
           <div>
             <label class="<?php echo $label_cls; ?>" for="friend_<?php echo $letter; ?>">Friend #<?php echo $f + 1; ?></label>
-            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo safe_display($friends[$f]->id ?? ''); ?>" class="<?php echo $field_cls; ?>">
+            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo (string)($friends[$f]->id ?? ''); ?>" class="<?php echo $field_cls; ?>">
           </div>
 <?php } ?>
         </div>
@@ -292,7 +291,7 @@ for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?php echo $label_cls; ?>" for="dem_yob">Year you were born</label>
-            <input id="dem_yob" name="dem_yob" value="<?php echo safe_display($gpart->dem_yob); ?>" size="4" class="<?php echo $field_cls; ?>">
+            <input id="dem_yob" name="dem_yob" value="<?php echo (string)$gpart->dem_yob; ?>" size="4" class="<?php echo $field_cls; ?>">
           </div>
           <div>
             <label class="<?php echo $label_cls; ?>" for="dem_gender">Gender</label>

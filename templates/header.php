@@ -13,7 +13,7 @@ if (isset($app->project_id)) {
  <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>stats.distributed.net - <?php if (empty($app->no_project) && isset($app->project)) { echo $app->project->get_name(); }?> <?=$app->title?></title>
+  <title>stats.distributed.net - <?php if (empty($app->no_project) && isset($app->project)) { echo $app->project->name; }?> <?=$app->title?></title>
   <link rel="stylesheet" type="text/css" href="/css/default.css" />
   <link rel="stylesheet" type="text/css" href="/css/sprites.css" />
  </head>
@@ -31,7 +31,7 @@ if (isset($app->project_id)) {
     <div class="pl-[70px] pr-5 pb-6">
      <label for="project-switch" class="nav-label block">Project</label>
      <form method="GET" action="<?=empty($app->no_project) ? $app->myname : '/projects.php'?>" class="flex gap-1.5">
-      <?php foreach ( $_GET as $t_gk => $t_gv ) { if ( $t_gk != 'project_id' ) { ?>
+      <?php foreach ( $_GET as $t_gk => $t_gv ) { if ( $t_gk != 'project_id' && is_string($t_gv) ) { ?>
        <input type="hidden" name="<?=htmlspecialchars($t_gk)?>" value="<?=htmlspecialchars(stripslashes($t_gv))?>">
       <?php } } ?>
       <select id="project-switch" name="project_id" onchange="this.form.submit()" class="min-w-0 flex-1 rounded border-0 bg-white px-2 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500">
@@ -53,7 +53,7 @@ if (isset($app->project_id)) {
        <a class="nav-link" href="/misc/participation.php?<?=$t_project_id?>">Participation History</a>
        <a class="nav-link" href="/misc/platformlist.php?<?=$t_project_id?>&amp;view=tco">CPU/OS Distribution</a>
        <a class="nav-link" href="/misc/countries.php?<?=$t_project_id?>">Participating Countries</a>
-       <?php if ( isset( $app->project ) && $app->project->get_prize() <> 0 ) { ?>
+       <?php if ( isset( $app->project ) && $app->project->prize <> 0 ) { ?>
         <a class="nav-link" href="/misc/money.php?<?=$t_project_id?>">Distribution of Prize Money</a>
        <?php } ?>
       </div>
@@ -88,7 +88,7 @@ if (isset($app->project_id)) {
      <div class="nav-group">
       <div class="nav-label">Account</div>
       <div>
-       <a class="nav-link" href="/participant/pedit.php?project_id=<?=isset($app->project) ? $app->project->get_id() : ""?>">Edit your Information</a>
+       <a class="nav-link" href="/participant/pedit.php?project_id=<?=isset($app->project) ? $app->project->id : ""?>">Edit your Information</a>
        <a class="nav-link" href="/team/newteam.php">Create a new Team</a>
       </div>
      </div>
@@ -99,7 +99,7 @@ if (isset($app->project_id)) {
    <div class="min-w-0 flex-1 lg:flex lg:flex-col lg:min-h-screen">
     <div class="flex items-center justify-between gap-4 border-b-2 border-indigo-500 bg-[#bbb] px-6 py-4">
      <?php if ($app->title !== '') { 
-        $t_pname = (empty($app->no_project) && isset($app->project)) ? $app->project->get_name() : '';
+        $t_pname = (empty($app->no_project) && isset($app->project)) ? $app->project->name : '';
         $t_h1 = ($t_pname !== '' && !str_starts_with($app->title, $t_pname)) ? safe_display($t_pname) . ' &ndash; ' . $app->title : $app->title;
       ?>
       <h1 class="m-0 text-2xl font-bold tracking-tight text-slate-900"><?=$t_h1?></h1>

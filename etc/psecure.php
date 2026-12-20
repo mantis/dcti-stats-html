@@ -6,7 +6,7 @@
 include_once "magic.php";
 
 // Returns the authorised Participant for a token, or null if it is bad, expired or the account is ineligible.
-function magic_verify($token)
+function magic_verify(string $token): ?Participant
 {
 	$app = App::get();
 	$bits = magic_parse($token);
@@ -22,7 +22,7 @@ function magic_verify($token)
 }
 
 // Emails a login link for $email if it belongs to an eligible participant. Says nothing either way.
-function magic_send($email)
+function magic_send(string $email): void
 {
 	$app = App::get();
 	if (!preg_match('/^[^@\s]+@[^@\s]+$/', $email)) return;
@@ -41,7 +41,7 @@ function magic_send($email)
  *
  * @return Participant the authorised participant.
  */
-function participant_login()
+function participant_login(): Participant
 {
 	$token = $_REQUEST['t'] ?? '';
 	if (!is_string($token)) $token = '';

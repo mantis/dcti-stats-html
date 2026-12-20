@@ -24,11 +24,12 @@ function safe_display($string)
 } 
 
 /**
- * @param int $change  rank change; positive is up.
+ * @param int|null $change  rank change; positive is up.
  * @return string an arrow with the amount, or '' for no change.
  */
 function html_rank_arrow($change)
 {
+    if ($change === null) return '';
     if ($change > 0) {
         return "<span style=\"color: #009900; white-space: nowrap\">(<img src=\"/images/up.gif\" alt=\"+\" style=\"display: inline; vertical-align: middle\">$change)</span>";
     } else {

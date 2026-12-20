@@ -16,24 +16,12 @@ $tm = $app->team_id;
 $pass = $app->pass;
 $source = $app->source;
 $myname = $app->myname;
-$low = $app->paging->lo;
 $lo = $app->paging->lo;
 $hi = $app->paging->hi;
 $limit = $app->paging->limit;
 
-if ($low == ""){
-  $low = 0;
-} else {
-  // Make external interface 1 based, internal 0 based
-  $low = $low - 1;
-  if ($low < 0){
-    $low = 0;
-  }
-}
-
-if ($limit == "") {
-  $limit = 100;
-}
+// The page number is one-based, the internal offset is zero-based.
+$low = max(0, $lo - 1);
 $lim = $limit;
 
 $app->lastupdate = $app->last_update('m');
@@ -103,13 +91,14 @@ if (($team->showmembers ?? '') == "PAS") {
 
 // See how many blocks this team did
 $teamStats = $app->teamStats->getStats($team->id);
+$yblocks = $oblocks = 0.0;
 if (!$teamStats->are_stats_loaded()) {
   $totblocks = FALSE;
 } else {
   $totblocks = TRUE;
-  $yblocks = (float) $teamStats->work_today * $gproj->get_scale();
+  $yblocks = (float) $teamStats->work_today * $gproj->scale;
   if ( $yblocks == 0 ) $yblocks = 1;
-  $oblocks = (float) $teamStats->work_total * $gproj->get_scale();
+  $oblocks = (float) $teamStats->work_total * $gproj->scale;
 }
 
 // The source of the data...
@@ -123,6 +112,7 @@ if ($source == 'y') {
 }
 $app->title = $app->title . "$lo - $hi";
 
+$rows = 0;
 $teamMembers = $app->participantStats->getTeamList($team->id, $source, $lo, $limit, $rows);
 
 // Sanity check $low and $limit
@@ -167,12 +157,12 @@ print "
           <th class="thead">Project Rank</th>
           <th class="thead">First</th>
           <th class="thead">Last</th>
-          <th class="thead"><?=$gproj->get_scaled_unit_name()?> Yesterday</th>
+          <th class="thead"><?=$gproj->scaled_unit_name?> Yesterday</th>
           <?php
           if ($totblocks) { ?>
             <th class="thead">%</th>
           <?php } ?>
-          <th class="thead"><?=$gproj->get_scaled_unit_name()?> Total</th>
+          <th class="thead"><?=$gproj->scaled_unit_name?> Total</th>
           <?php
           if ($totblocks) { ?>
             <th class="thead">%</th>
@@ -183,13 +173,13 @@ print "
         // Generate the listing here.
         $cnt = count($teamMembers);
         for ($i = 0; $i < $cnt; $i++) {
-          $statsTmp = $teamMembers[$i]->stats;
+          $statsTmp = $teamMembers[$i]->requireStats();
           $rnk = number_style_convert($lo + $i);
           $prnk = $statsTmp->rank;
           $prnkchg = $statsTmp->rank_change;
-          $n_yesterday = (float) $statsTmp->work_today * $gproj->get_scale();
+          $n_yesterday = (float) $statsTmp->work_today * $gproj->scale;
           $yesterday = number_style_convert($n_yesterday);
-          $n_blocks = (float) $statsTmp->work_total * $gproj->get_scale();
+          $n_blocks = (float) $statsTmp->work_total * $gproj->scale;
           $blocks = number_style_convert($n_blocks);
           $first = $statsTmp->first_date;
           $last = $statsTmp->last_date;
@@ -220,7 +210,7 @@ print "
           print "
             <td align=\"right\">$blocks</td>";
           if ($totblocks) print "
-            <td align=\"right\">" . number_style_convert($n_blocks/$oblocks*100, 2) . "</td>";
+            <td align=\"right\">" . number_style_convert(($oblocks > 0 ? $n_blocks/$oblocks*100 : 0), 2) . "</td>";
           print "
           </tr>";
         }

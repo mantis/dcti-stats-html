@@ -72,13 +72,13 @@ function json_team_stats(TeamStats $stats, Project $proj, int|float|null $projec
     $out['day-rank'] = array('value' => $stats->day_rank, 'change' => $stats->day_rank_previous - $stats->day_rank);
     $out['day-work'] = array('value' => round($stats->work_today * $scale, 0), 'unit' => $unit);
   }
-  $out['time-working'] = array('value' => round($stats->days_working, 0), 'unit' => 'days');
+  $out['time-working'] = array('value' => round($stats->days_working ?? 0, 0), 'unit' => 'days');
   if ($projectWork !== null && $stats->work_today > 0) {
     $out['odds'] = array('value' => round($projectWork / $stats->work_today, 0));
   }
-  $out['members-overall'] = array('value' => round($stats->members_overall, 0));
-  $out['members-current'] = array('value' => round($stats->members_current, 0));
-  $out['members-day']     = array('value' => round($stats->members_today, 0));
+  $out['members-overall'] = array('value' => round($stats->members_overall ?? 0, 0));
+  $out['members-current'] = array('value' => round($stats->members_current ?? 0, 0));
+  $out['members-day']     = array('value' => round($stats->members_today ?? 0, 0));
   return $out;
 }
 

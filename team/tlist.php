@@ -31,6 +31,7 @@ $app->lastupdate = $app->last_update('t');
 include "../templates/header.php";
 
 // Get the results
+$rows = 0;
 $result = $app->teamStats->getRankedList($source, $lo, $limit, $rows);
 
 // Figure out what navagation buttons we should have
@@ -64,8 +65,8 @@ if ( $rows >= $limit ) {
       <th class="thead text-right">Last Unit</th>
       <th class="thead text-right">Days</th>
       <th class="thead text-right">Current Members</th>
-      <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?> Overall</th>
-      <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?> Yesterday</th>
+      <th class="thead text-right"><?=$gproj->scaled_unit_name?> Overall</th>
+      <th class="thead text-right"><?=$gproj->scaled_unit_name?> Yesterday</th>
     </tr>
     </thead>
     <?php
@@ -75,10 +76,10 @@ if ( $rows >= $limit ) {
     $cnt = count($result);
     for ($i = 0; $i < $cnt; $i++) {
       $teamTmp =& $result[$i];
-      $statsTmp = $teamTmp->stats;
+      $statsTmp = $teamTmp->requireStats();
 
-      $totalblocks += (float) $statsTmp->work_total * $gproj->get_scale();
-      $totalblocksy += (float) $statsTmp->work_today * $gproj->get_scale();
+      $totalblocks += (float) $statsTmp->work_total * $gproj->scale;
+      $totalblocksy += (float) $statsTmp->work_today * $gproj->scale;
       $decimal_places=0;
       $first = $statsTmp->first_date;
       $last = $statsTmp->last_date;
@@ -90,10 +91,10 @@ if ( $rows >= $limit ) {
         <td><a href="tmsummary.php?project_id=<?=$project_id?>&amp;team=<?=$teamid?>"><?= safe_display($teamTmp->name) ?></a></td>
         <td class="n"><?=$first?></td>
         <td class="n"><?=$last?></td>
-        <td class="n"><?=number_format($statsTmp->days_working, 0)?></td>
-        <td class="n"><?=number_format($statsTmp->members_current, 0)?></td>
-        <td class="n"><?=number_format( (float) $statsTmp->work_total * $gproj->get_scale(), 0)?></td>
-        <td class="n"><?=number_format( (float) $statsTmp->work_today * $gproj->get_scale(), 0)?></td>
+        <td class="n"><?=number_format($statsTmp->days_working ?? 0, 0)?></td>
+        <td class="n"><?=number_format($statsTmp->members_current ?? 0, 0)?></td>
+        <td class="n"><?=number_format( (float) $statsTmp->work_total * $gproj->scale, 0)?></td>
+        <td class="n"><?=number_format( (float) $statsTmp->work_today * $gproj->scale, 0)?></td>
       </tr>
       <?php
       unset($teamTmp);

@@ -5,6 +5,6 @@
  */
 final class ProjectTotalsRow
 {
-    public ?string $tot_units = null;
+    public int|float|null $tot_units = null;
     public ?int $time_working = null;
 }

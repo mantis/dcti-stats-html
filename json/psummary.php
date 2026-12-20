@@ -26,14 +26,18 @@ if ($gpart->retire_to > 0) {
 $gpartstats = $app->participantStats->getStats($gpart->id);
 if (!$gpartstats->are_stats_loaded()) json_error("No stats for the user", 404);
 
-function participant_list($list, $proj)
+/**
+ * @param Participant[] $list
+ * @return list<array<string, mixed>>
+ */
+function participant_list(array $list, Project $proj): array
 {
   $out = array();
   foreach ($list as $p) {
     $out[] = array(
       'id' => (int) $p->id,
       'name' => $p->display_name,
-      'stats' => json_participant_stats($p->stats, $proj),
+      'stats' => json_participant_stats($p->requireStats(), $proj),
     );
   }
   return $out;

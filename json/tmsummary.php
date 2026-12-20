@@ -16,11 +16,11 @@ if ($team === null) json_error("That team is not known.", 404);
 
 $stats = $app->teamStats->getStats($team->id);
 $projectWork = $gproj->total_units > 0 && $stats->work_today > 0
-    ? ($app->projectStats->getStats($gproj->id)?->work_units ?? 0)
+    ? ($app->projectStats->getStats($gproj->id)->work_units ?? 0)
     : null;
 $nearby = array();
 foreach ($app->teamStats->getNeighborsFull($stats->overall_rank ?? 0) as $t) {
-  $s = $t->stats;
+  $s = $t->requireStats();
   $nearby[] = array(
     'id' => $t->id,
     'name' => $t->name,

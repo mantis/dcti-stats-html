@@ -11,7 +11,7 @@ $st = $app->st;
 $limit = $app->paging->limit;
 include "json.php";
 
-$limit = isset($_GET['limit']) ? (int) $_GET['limit'] : 50;
+$limit = (int) App::request_string('limit', 'get', '50');
 
 if (is_numeric($st)) {
   $one = $app->participants->find((int) $st);

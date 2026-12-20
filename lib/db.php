@@ -171,13 +171,15 @@ class DB
      * Fetch result as an object
      *
      * @param Result $result
-     * @param string $class
-     * @return object|false false when there are no more rows.
+     * @template T of object = stdClass
+     * @param class-string<T> $class
+     * @return T|false false when there are no more rows.
      * @throws Exception
      */
     function fetch_object(Result $result, string $class = stdClass::class): object|false
     {
-        return pg_fetch_object($result, null, $class);
+        $row = pg_fetch_object($result, null, $class);
+        return $row instanceof $class ? $row : false;
     }
 
     /**

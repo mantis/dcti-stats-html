@@ -11,7 +11,7 @@ $gproj = $app->project;
 $project_id = $app->project_id;
 include "json.php";
 
-$days = (int)($_GET['days'] ?? 30);
+$days = (int)App::request_string('days', 'get', '30');
 if ($days < 1 || $days > 3653) {
     $days = 30;
 }
@@ -20,7 +20,7 @@ $rows = array();
 foreach ($app->projectStats->rateHistory($project_id, $days) as $result) {
     $rows[] = array(
         'date' => $result['date'],
-        'rate' => round(((float) $result['work_units'] * $gproj->scale) / 86400, 2),
+        'rate' => round((DBValue::number($result['work_units']) * $gproj->scale) / 86400, 2),
     );
 }
 

@@ -70,44 +70,44 @@ if (private_markupurl_safety(($team->logo ?? '')) != "") {
 <?php } ?>
     </tr>
     <tr class="border-b border-slate-100">
-      <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->get_scaled_unit_name() ?>:</td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_total * $gproj->get_scale()) ?></td>
+      <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->scaled_unit_name ?>:</td>
+      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_total * $gproj->scale) ?></td>
 <?php if ($stats->work_today > 0) { ?>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_today * $gproj->get_scale()) ?></td>
+      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_today * $gproj->scale) ?></td>
 <?php } ?>
     </tr>
     <?php if ($stats->days_working > 0) { ?>
     <tr class="border-b border-slate-100">
-      <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->get_scaled_unit_name() ?>/sec:</td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_total * $gproj->get_scale() / (86400 * $stats->days_working), 3) ?></td>
+      <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->scaled_unit_name ?>/sec:</td>
+      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_total * $gproj->scale / (86400 * $stats->days_working), 3) ?></td>
 <?php if ($stats->work_today > 0) { ?>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_today * $gproj->get_scale() / 86400, 3) ?></td>
+      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_today * $gproj->scale / 86400, 3) ?></td>
     <?php } ?>
     </tr>
 <?php } ?>
     <?php if($stats->members_overall > 0) {?>
     <tr class="border-b border-slate-100">
-      <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->get_scaled_unit_name() ?>/member:</td>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_total * $gproj->get_scale() / $stats->members_overall) ?></td>
+      <td class="phead2 py-1.5 px-3 text-left"><?= $gproj->scaled_unit_name ?>/member:</td>
+      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_total * $gproj->scale / $stats->members_overall) ?></td>
 <?php if ($stats->work_today > 0) { ?>
-      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_today * $gproj->get_scale() / $stats->members_today) ?></td>
+      <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($stats->work_today * $gproj->scale / $stats->members_today) ?></td>
 <?php } ?>
     </tr>
     <?php }?>
     <tr>
       <td class="phead2 py-1.5 px-3 text-left">Time Working:</td>
-      <td class="py-1.5 px-3 text-right tabular-nums" colspan="<?= ($stats->work_today > 0) ? 3 : 2 ?>"><?= number_style_convert($stats->days_working) ?> days</td>
+      <td class="py-1.5 px-3 text-right tabular-nums" colspan="<?= ($stats->work_today > 0) ? 3 : 2 ?>"><?= number_style_convert($stats->days_working ?? 0) ?> days</td>
     </tr>
   </table>
   </div>
   <?php
-  $t_show_odds = ($gproj->get_total_units() > 0);
+  $t_show_odds = ($gproj->total_units > 0);
   if ($t_show_odds) {
       if ($stats->work_today == 0) {
           $t_odds_value = "a zillion-trillion";
       } else {
-          $gprojstats = $gproj->get_current_stats();
-          $t_odds_value = "1 in " . number_style_convert($gprojstats->get_stats_item('work_units') / $stats->work_today);
+          $gprojstats = $app->projectStats->getStats($gproj->id);
+          $t_odds_value = "1 in " . number_style_convert(($gprojstats->work_units ?? 0) / $stats->work_today);
       }
   }
   ?>
@@ -119,15 +119,15 @@ if (private_markupurl_safety(($team->logo ?? '')) != "") {
     </div>
    <?php } ?>
     <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-     <div class="text-2xl font-semibold text-slate-900"><?=number_style_convert($stats->members_overall)?></div>
+     <div class="text-2xl font-semibold text-slate-900"><?=number_style_convert($stats->members_overall ?? 0)?></div>
      <div class="mt-1 text-xs text-slate-500">Participants contributed</div>
     </div>
     <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-     <div class="text-2xl font-semibold text-slate-900"><?=number_style_convert($stats->members_current)?></div>
+     <div class="text-2xl font-semibold text-slate-900"><?=number_style_convert($stats->members_current ?? 0)?></div>
      <div class="mt-1 text-xs text-slate-500">Current members</div>
     </div>
     <div class="rounded-lg border border-slate-200 bg-white px-4 py-3 shadow-sm">
-     <div class="text-2xl font-semibold text-slate-900"><?=number_style_convert($stats->members_today)?></div>
+     <div class="text-2xl font-semibold text-slate-900"><?=number_style_convert($stats->members_today ?? 0)?></div>
      <div class="mt-1 text-xs text-slate-500">Submitted work today</div>
     </div>
   </div>
@@ -157,14 +157,14 @@ if (private_markupurl_safety(($team->logo ?? '')) != "") {
         <th class="thead text-left">Rank</th>
         <th class="thead text-left">Team</th>
         <th class="thead text-right">Days</th>
-        <th class="thead text-right"><?= $gproj->get_scaled_unit_name() ?></th>
+        <th class="thead text-right"><?= $gproj->scaled_unit_name ?></th>
         <th class="thead text-right">Yesterday</th>
       </tr>
       <?php
       $totalwork = 0;
       $yestwork = 0;
       for ($i = 0; $i < count($neighbors); $i++) {
-        $tmpStats = $neighbors[$i]->stats;
+        $tmpStats = $neighbors[$i]->requireStats();
       ?>
         <tr class="border-b border-slate-100 last:border-0 <?=$i % 2 == 0 ? 'bg-white' : 'bg-slate-50'?>">
         <?php
@@ -175,17 +175,17 @@ if (private_markupurl_safety(($team->logo ?? '')) != "") {
           <td class="py-1.5 px-3 text-left">
               <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="tmsummary.php?project_id=<?= $project_id ?>&amp;team=<?= $neighbors[$i]->id ?>"><?= safe_display($neighbors[$i]->name) ?></a>
           </td>
-          <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($tmpStats->days_working) ?></td>
-          <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($tmpStats->work_total * $gproj->get_scale()) ?></td>
-          <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($tmpStats->work_today * $gproj->get_scale()) ?></td>
+          <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($tmpStats->days_working ?? 0) ?></td>
+          <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($tmpStats->work_total * $gproj->scale) ?></td>
+          <td class="py-1.5 px-3 text-right tabular-nums"><?= number_style_convert($tmpStats->work_today * $gproj->scale) ?></td>
         </tr>
       <?php
       }
       ?>
       <tr>
         <td class="tfoot text-right" colspan="3">Total</td>
-        <td class="tfoot text-right"><?= number_style_convert($totalwork * $gproj->get_scale()) ?></td>
-        <td class="tfoot text-right"><?= number_style_convert($yestwork * $gproj->get_scale()) ?></td>
+        <td class="tfoot text-right"><?= number_style_convert($totalwork * $gproj->scale) ?></td>
+        <td class="tfoot text-right"><?= number_style_convert($yestwork * $gproj->scale) ?></td>
       </tr>
     </table>
   </div>

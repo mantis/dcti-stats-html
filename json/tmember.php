@@ -16,8 +16,8 @@ $low = $app->paging->lo;
 $limit = $app->paging->limit;
 include "json.php";
 
-$low = max(1, (int) ($_GET['low'] ?? 1));
-$limit = (int) ($_GET['limit'] ?? 100);
+$low = max(1, (int) App::request_string('low', 'get', '1'));
+$limit = (int) App::request_string('limit', 'get', '100');
 if ($limit < 1) $limit = 100;
 
 $team = $app->teams->find($tm);
@@ -31,11 +31,12 @@ if ($show == "PAS" && $pass != ($team->get_show_password() ?? '')) {
 }
 
 $source = (($_GET['source'] ?? '') == 'y') ? 'y' : 'o';
+$rows = 0;
 $members = $app->participantStats->getTeamList($tm, $source, $low, $limit, $rows);
 
 $list = array();
 foreach ($members as $i => $m) {
-  $s = $m->stats;
+  $s = $m->requireStats();
   $list[] = array(
     'id' => $m->id,
     'name' => $m->display_name,

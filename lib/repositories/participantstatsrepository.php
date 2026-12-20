@@ -21,7 +21,7 @@ final class ParticipantStatsRepository
         return new ParticipantStats($this, $id, $row ?: null);
     }
 
-    /** @return stdClass[] Daily totals including participants retired into this ID. */
+    /** @return list<object{stats_date: string, work_units: int|float}> Daily totals including participants retired into this ID. */
     public function history(int $id, int $lastdays = -1): array
     {
         $sql = <<<'SQL'
@@ -39,7 +39,15 @@ final class ParticipantStatsRepository
             $params[] = $lastdays;
         }
 
-        return $this->db->fetch_paged_result($this->db->query_bound($sql, $params));
+        $rows = $this->db->fetch_paged_result($this->db->query_bound($sql, $params));
+        $history = [];
+        foreach ($rows as $row) {
+            $history[] = (object) [
+                'stats_date' => DBValue::text($row->stats_date),
+                'work_units' => DBValue::number($row->work_units),
+            ];
+        }
+        return $history;
     }
 
     /**
@@ -116,10 +124,10 @@ final class ParticipantStatsRepository
      * @param string $source  'y' for yesterday's work, anything else for overall.
      * @param int $start  the first row to return.
      * @param int $limit  the number of members to return.
-     * @param int $total  [output] the number of members the query matched.
+     * @param-out int $total  [output] the number of members the query matched.
      * @return Participant[] each with its stats loaded.
      */
-    public function getTeamList(int $teamid, string $source, int $start, int $limit, &$total): array
+    public function getTeamList(int $teamid, string $source, int $start, int $limit, ?int &$total): array
     {
         if ($source == 'y') {
             $rank_field = 'day_rank';
@@ -201,7 +209,7 @@ final class ParticipantStatsRepository
     {
         $participants = [];
         foreach ($rows as $row) {
-            $stats = new ParticipantStats($this, (int)$row->id, $row);
+            $stats = new ParticipantStats($this, DBValue::integer($row->id), $row);
             $participants[] = Participant::fromObject($row, $stats);
         }
         return $participants;

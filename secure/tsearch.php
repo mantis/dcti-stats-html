@@ -7,9 +7,7 @@ include "../etc/global.php";
 $app = App::boot();
 $gproj = $app->project;
 $id = $app->id;
-$st = $app->st;
-
-$st = isset($_GET['st']) ? trim($_GET['st']) : '';
+$st = trim(App::request_string('st', 'get'));
 $app->title = "Team Search: [".safe_display($st)."]";
 
 $app->lastupdate = $app->last_update('t');
@@ -39,7 +37,7 @@ $rows = count($result);
 if ($rows == 1) {
   // Only one hit, jump straight to the team summary
   $id = $result[0]->id;
-  header("Location: /team/tmsummary.php?project_id=".$gproj->get_id()."&team=$id");
+  header("Location: /team/tmsummary.php?project_id=".$gproj->id."&team=$id");
   exit;
 }
 
@@ -57,7 +55,7 @@ include "etc/header.inc";
 <?php } ?>
 <?php for ($i = 0; $i < $rows; $i++) {
   $id = $result[$i]->id;
-  $href = "/team/tmsummary.php?project_id=".$gproj->get_id()."&amp;team=$id";
+  $href = "/team/tmsummary.php?project_id=".$gproj->id."&amp;team=$id";
 ?>
         <tr class="border-b border-slate-100 last:border-0 <?php echo $i % 2 == 0 ? 'bg-white' : 'bg-slate-50'; ?>">
           <td class="px-3 py-1.5 text-left tabular-nums"><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?php echo $href; ?>"><?php echo $id; ?></a></td>

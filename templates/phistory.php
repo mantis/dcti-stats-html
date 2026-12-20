@@ -1,17 +1,13 @@
 <?php
-$app = App::get();
-// Participant history: summary cards (server-rendered); chart, monthly table and daily table (built by JS).
-// Shared by participant/psummary.php. Expects $history (newest-first rows with stats_date + work_units, from
-// ParticipantStats::get_stats_history()), $app->project and $app->project_id/$id.
-// Optional: $friends_html, the Friends box from psummary.php, printed between the chart and the Monthly history block.
-//
-// Scripters: the same data is available as JSON at /json/phistory.php (project_id and id parameters).
 
+/** @param list<object{stats_date: string, work_units: int|float}> $history Newest first. */
+function render_participant_history(App $app, array $history, string $friends_html): void
+{
 $ph_days = array();   // oldest first: [Y-m-d, units]
 foreach (array_reverse($history) as $r) {
-    $ph_days[] = array(gmdate('Y-m-d', strtotime($r->stats_date . ' UTC')), round((float) $r->work_units * $app->project->get_scale()));
+    $ph_days[] = array(gmdate('Y-m-d', strtotime($r->stats_date . ' UTC') ?: 0), round((float) $r->work_units * $app->project->scale));
 }
-$ph_unit = safe_display($app->project->get_scaled_unit_name());
+$ph_unit = safe_display($app->project->scaled_unit_name);
 ?>
     <div id="history" class="mt-4 space-y-4 text-left">
 <?php if (count($ph_days) == 0) { ?>
@@ -28,8 +24,8 @@ $ph_unit = safe_display($app->project->get_scaled_unit_name());
         if ($age < 30) $ph_cur += $d[1]; elseif ($age < 60) $ph_prev += $d[1];
     }
     $ph_chg = $ph_prev ? ($ph_cur / $ph_prev - 1) * 100 : null;
-    $ph_fmt = function ($n) { return number_format(round($n)); };
-    $ph_lbl = function ($ymd) { return gmdate('M j, Y', strtotime($ymd . ' UTC')); };
+    $ph_fmt = static function (float $n): string { return number_format(round($n)); };
+    $ph_lbl = static function (string $ymd): string { return gmdate('M j, Y', strtotime($ymd . ' UTC') ?: 0); };
     $ph_cards = array(
         array('Latest day', $ph_fmt($ph_days[$ph_n - 1][1]), $ph_lbl($ph_days[$ph_n - 1][0])),
         array('30-day average', $ph_fmt($ph_cur / 30), $ph_chg === null ? 'no prior 30 days' : ($ph_chg >= 0 ? '+' : '') . number_format($ph_chg, 1) . '% vs prior 30'),
@@ -63,7 +59,7 @@ $ph_unit = safe_display($app->project->get_scaled_unit_name());
         <noscript><p class="text-xs text-slate-500">The chart and the history tables need JavaScript.</p></noscript>
       </section>
 
-<?=$friends_html ?? ''?>
+<?=$friends_html?>
       <details class="rounded-lg border border-slate-200 bg-white shadow-sm">
         <summary class="cursor-pointer p-4 font-medium">Monthly history</summary>
         <div class="max-h-96 overflow-auto px-4 pb-4">
@@ -199,4 +195,4 @@ $ph_unit = safe_display($app->project->get_scaled_unit_name());
       draw();
     })();
     </script>
-<?php } ?>
+<?php } }

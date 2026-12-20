@@ -29,22 +29,28 @@ final readonly class ParticipantStats
         ?stdClass $row
     ) {
         $this->loaded = $row !== null;
-
-        // Cache the public field names once per request. Joined rows also contain private state such as id.
-        static $columns = array_column(
-            new ReflectionClass(self::class)->getProperties(ReflectionProperty::IS_PUBLIC),
-            'name'
-        );
-        foreach ($columns as $column) {
-            $this->$column = $row->$column ?? null;
-        }
+        $this->overall_rank = isset($row->overall_rank) ? DBValue::integer($row->overall_rank) : null;
+        $this->overall_rank_previous = isset($row->overall_rank_previous) ? DBValue::integer($row->overall_rank_previous) : null;
+        $this->overall_change = isset($row->overall_change) ? DBValue::integer($row->overall_change) : null;
+        $this->day_rank = isset($row->day_rank) ? DBValue::integer($row->day_rank) : null;
+        $this->day_rank_previous = isset($row->day_rank_previous) ? DBValue::integer($row->day_rank_previous) : null;
+        $this->day_change = isset($row->day_change) ? DBValue::integer($row->day_change) : null;
+        $this->days_working = isset($row->days_working) ? DBValue::integer($row->days_working) : null;
+        $this->first_date = isset($row->first_date) ? DBValue::text($row->first_date) : null;
+        $this->last_date = isset($row->last_date) ? DBValue::text($row->last_date) : null;
+        $this->work_total = isset($row->work_total) ? DBValue::number($row->work_total) : null;
+        $this->work_today = isset($row->work_today) ? DBValue::number($row->work_today) : null;
+        $this->rank = isset($row->rank) ? DBValue::integer($row->rank) : null;
+        $this->change = isset($row->change) ? DBValue::integer($row->change) : null;
+        $this->rank_change = isset($row->rank_change) ? DBValue::integer($row->rank_change) : null;
+        $this->blocks = isset($row->blocks) ? DBValue::number($row->blocks) : null;
     }
 
     /**
      * Returns this participant's daily work, newest first, including any records retired into it.
      *
      * @param int $last_days  the maximum number of days to return; -1 for all.
-     * @return object[] rows with stats_date (dd-Mon-yyyy) and work_units (unscaled).
+     * @return list<object{stats_date: string, work_units: int|float}> rows with stats_date (dd-Mon-yyyy) and work_units (unscaled).
      */
     public function get_stats_history(int $last_days = -1): array
     {

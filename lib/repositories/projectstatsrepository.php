@@ -81,7 +81,7 @@ final class ProjectStatsRepository
         }
     }
 
-    /** @return Generator<int, array> Newest first. */
+    /** @return Generator<int, array<int|string, mixed>> Newest first. */
     public function rateHistory(int $project_id, int $days): Generator
     {
         $query_id = $this->db->query_bound(
@@ -93,7 +93,7 @@ final class ProjectStatsRepository
         }
     }
 
-    /** @return Generator<int, array> Newest first. */
+    /** @return Generator<int, array<int|string, mixed>> Newest first. */
     public function participationHistory(int $project_id, int $days): Generator
     {
         $query_id = $this->db->query_bound(

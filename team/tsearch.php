@@ -45,8 +45,8 @@ include "../templates/header.php";
       <th class="thead text-right">Last Unit</th>
       <th class="thead text-right">Days</th>
       <th class="thead text-right">Current Members</th>
-      <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?> Overall</th>
-      <th class="thead text-right"><?=$gproj->get_scaled_unit_name()?> Yesterday</th>
+      <th class="thead text-right"><?=$gproj->scaled_unit_name?> Overall</th>
+      <th class="thead text-right"><?=$gproj->scaled_unit_name?> Yesterday</th>
     </tr></thead>
     <?php
 
@@ -58,11 +58,11 @@ include "../templates/header.php";
     }
     for ($i = 0; $i < $rows; $i++) {
       $teamTmp =& $result[$i];
-      $statsTmp = $teamTmp->stats;
-      $members = number_format($statsTmp->members_current);
+      $statsTmp = $teamTmp->requireStats();
+      $members = number_format($statsTmp->members_current ?? 0);
       $teamid = $teamTmp->id;
-      $totalblocks += (float) $statsTmp->work_total * $gproj->get_scale();
-      $totalblocksy += (float) $statsTmp->work_today * $gproj->get_scale();
+      $totalblocks += (float) $statsTmp->work_total * $gproj->scale;
+      $totalblocksy += (float) $statsTmp->work_today * $gproj->scale;
 
     ?>
     <tr>
@@ -70,10 +70,10 @@ include "../templates/header.php";
       <td><a href="tmsummary.php?project_id=<?=$project_id?>&team=<?=$teamid?>"><?=safe_display($teamTmp->name)?></a></td>
       <td class="n"><?= $statsTmp->first_date?></td>
       <td class="n"><?= $statsTmp->last_date?></td>
-      <td class="n"><?= number_format($statsTmp->days_working)?></td>
+      <td class="n"><?= number_format($statsTmp->days_working ?? 0)?></td>
       <td class="n"><?=$members?></td>
-      <td class="n"><?=number_format( (float) $statsTmp->work_total * $gproj->get_scale())?></td>
-      <td class="n"><?=number_format( (float) $statsTmp->work_today * $gproj->get_scale())?></td>
+      <td class="n"><?=number_format( (float) $statsTmp->work_total * $gproj->scale)?></td>
+      <td class="n"><?=number_format( (float) $statsTmp->work_today * $gproj->scale)?></td>
     </tr>
     <?php
     }

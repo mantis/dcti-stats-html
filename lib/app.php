@@ -124,20 +124,19 @@ final class App
         $app = new self();
         $app->myname = is_string($_SERVER['SCRIPT_NAME'] ?? null) ? $_SERVER['SCRIPT_NAME'] : '';
 
-        $app->project_id = isset($_REQUEST['project_id']) ? (int)(is_scalar($_REQUEST['project_id']) ? $_REQUEST['project_id'] : 0)
-                                                           : ($default_project ?? 8);
+        $app->project_id = (int) self::request_string('project_id', 'request', (string)($default_project ?? 8));
         $app->source = (self::request_string('source', 'get') === 'y') ? 'y' : 'o';
-        $app->id = isset($_REQUEST['id']) ? (int)(is_scalar($_REQUEST['id']) ? $_REQUEST['id'] : 0) : 1;
+        $app->id = (int) self::request_string('id', 'request', '1');
         $app->st = trim(self::request_string('st'));
         $app->view = self::request_string('view', 'request', 'c');
         $app->pass = self::request_string('pass');
-        $app->team_id = isset($_REQUEST['team']) ? (int)(is_scalar($_REQUEST['team']) ? $_REQUEST['team'] : 0) : 1;
+        $app->team_id = (int) self::request_string('team', 'request', '1');
 
-        $app->debug = $debug;
-        $app->readonly_pedit = $readonly_pedit;
-        $app->readonly_pretire = $readonly_pretire;
-        $app->readonly_tmedit = $readonly_tmedit;
-        $app->readonly_secure = $readonly_secure;
+        $app->debug = (bool)$debug;
+        $app->readonly_pedit = self::readOnlyFlag($readonly_pedit);
+        $app->readonly_pretire = self::readOnlyFlag($readonly_pretire);
+        $app->readonly_tmedit = self::readOnlyFlag($readonly_tmedit);
+        $app->readonly_secure = self::readOnlyFlag($readonly_secure);
         $app->paging = Paging::fromRequest();
         $app->db = new DB($conn_string);
         $app->project = $app->projects->find($app->project_id) ?? new Project($app->project_id);
@@ -160,17 +159,29 @@ final class App
         return self::$instance;
     }
 
+    private static function readOnlyFlag(mixed $value): int
+    {
+        if (!is_bool($value) && !is_numeric($value)) {
+            throw new UnexpectedValueException('Invalid read-only setting in etc/config.inc');
+        }
+        return (int)$value;
+    }
+
     /**
      * A request value as a string ('' or $default if absent or not a plain string).
      *
      * @param string $name
-     * @param string $from  'get' for $_GET only, else $_REQUEST.
+     * @param string $from  'get' or 'post' for that source only, otherwise $_REQUEST.
      * @param string $default
      * @return string
      */
-    private static function request_string(string $name, string $from = 'request', string $default = ''): string
+    public static function request_string(string $name, string $from = 'request', string $default = ''): string
     {
-        $src = $from === 'get' ? $_GET : $_REQUEST;
+        $src = match ($from) {
+            'get' => $_GET,
+            'post' => $_POST,
+            default => $_REQUEST,
+        };
         $value = $src[$name] ?? null;
         return is_string($value) ? $value : $default;
     }

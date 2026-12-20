@@ -38,16 +38,17 @@
     exit;
   }
 
+  $remoteAddr = is_string($_SERVER['REMOTE_ADDR'] ?? null) ? $_SERVER['REMOTE_ADDR'] : '0.0.0.0';
+
   // If we don't have a password assigned yet, then generate one
   if (trim($par->get_password()) == "") {
     print "Generating new password...<br>";
-    mt_srand((float)microtime()*1000000);
     $pass = "";
     // Build a random password
     $passstring = "0Aa1Bb2Cc3Dd4Ee5Ff6Gg7Hh8Ii9JjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz";
     for($i = 0; $i < 8; $i++)
     {
-      $pass .= substr($passstring, mt_rand(0,strlen($passstring)-1), 1);
+      $pass .= substr($passstring, random_int(0,strlen($passstring)-1), 1);
     }
     $par->set_password($pass);
 
@@ -78,7 +79,7 @@
 
   $message = "Greetings, " . $par->email . ".
 
-You (or \"". gethostbyaddr($_SERVER['REMOTE_ADDR']) . "\" [". $_SERVER['REMOTE_ADDR'] . "]) recently
+You (or \"". gethostbyaddr($remoteAddr) . "\" [". $remoteAddr . "]) recently
 requested the password for your distributed.net stats account.  You
 should keep this information confidential.  If you did not just request
 your password, it just means that some confused person has clicked on
@@ -116,6 +117,8 @@ Thanks.";
 
   $fh = fopen("/var/log/ppass.log","a+");
   $ts = gmdate("M d Y H:i:s",time());
-  fputs($fh,"$ts password for id $id (" . $par->email . ") requested by " . gethostbyaddr($_SERVER['REMOTE_ADDR']) . " [" . $_SERVER['REMOTE_ADDR'] . "]\n");
-  fclose($fh);
+  if ($fh !== false) {
+    fputs($fh,"$ts password for id $id (" . $par->email . ") requested by " . gethostbyaddr($remoteAddr) . " [" . $remoteAddr . "]\n");
+    fclose($fh);
+  }
 

@@ -16,19 +16,22 @@ $id = $gpart->id;
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
 $saved = false;
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $app->readonly_pedit == 0) {
-  $listas = (int) $_POST['listas'];
+  $listas = (int) App::request_string('listas', 'post');
   if ($gpart->listmode <= 2 && $listas <= 2)
     $gpart->listmode = $listas;
-  $gpart->nonprofit = (int) $_POST['nonprofit'];
-  $gpart->dem_yob = (int) $_POST['dem_yob'];
-  $gpart->dem_heard = (int) $_POST['dem_heard'];
-  $gpart->dem_gender = stripslashes($_POST['dem_gender']);
-  $gpart->dem_motivation = (int) $_POST['dem_motivation'];
-  $gpart->dem_country = stripslashes($_POST['dem_country']);
-  $gpart->contact_name = stripslashes($_POST['contact_name']);
-  $gpart->contact_phone = stripslashes($_POST['contact_phone']);
-  $gpart->motto = stripslashes($_POST['motto']);
-  $friendIds = array_map('intval', [$_POST['friend_a'], $_POST['friend_b'], $_POST['friend_c'], $_POST['friend_d'], $_POST['friend_e']]);
+  $gpart->nonprofit = (int) App::request_string('nonprofit', 'post');
+  $gpart->dem_yob = (int) App::request_string('dem_yob', 'post');
+  $gpart->dem_heard = (int) App::request_string('dem_heard', 'post');
+  $gpart->dem_gender = stripslashes(App::request_string('dem_gender', 'post'));
+  $gpart->dem_motivation = (int) App::request_string('dem_motivation', 'post');
+  $gpart->dem_country = stripslashes(App::request_string('dem_country', 'post'));
+  $gpart->contact_name = stripslashes(App::request_string('contact_name', 'post'));
+  $gpart->contact_phone = stripslashes(App::request_string('contact_phone', 'post'));
+  $gpart->motto = stripslashes(App::request_string('motto', 'post'));
+  $friendIds = [];
+  foreach (range('a', 'e') as $letter) {
+    $friendIds[] = (int) App::request_string('friend_' . $letter, 'post');
+  }
 
   if ($app->participants->save($gpart, $friendIds) != "") {
     trigger_error("There was an error saving your participant information. <a href=\"javascript:history.back()\">Correct the error</a><br><br>");
@@ -53,9 +56,9 @@ if( $team > 0 ) {
 $npresult = $gdb->query("select * from STATS_nonprofit order by nonprofit");
 $npoptions = '<option value="0">None Selected</option>';
 while ($npdata = $gdb->fetch_object($npresult)) {
-    $npbuf = (int) $npdata->nonprofit;
+    $npbuf = DBValue::integer($npdata->nonprofit);
     $sel = ($npbuf == $nonprofit) ? ' selected' : '';
-    $npoptions .= "<option value=\"$npbuf\"$sel>" . safe_display($npdata->name) . "</option>";
+    $npoptions .= "<option value=\"$npbuf\"$sel>" . safe_display(DBValue::text($npdata->name)) . "</option>";
 }
 
 $countryresult = $gdb->query("select * from STATS_country order by country");
@@ -63,8 +66,9 @@ $mycountry = $gpart->dem_country ?? '';
 
 $countryoptions = '<option value="">None Selected</option>';
 while ($country = $gdb->fetch_object($countryresult)) {
-    $sel = ($country->code == $mycountry) ? ' selected' : '';
-    $countryoptions .= "<option value=\"$country->code\"$sel>" . safe_display($country->country) . "</option>";
+    $countryCode = DBValue::text($country->code);
+    $sel = ($countryCode == $mycountry) ? ' selected' : '';
+    $countryoptions .= "<option value=\"$countryCode\"$sel>" . safe_display(DBValue::text($country->country)) . "</option>";
 }
 
 // Shared field styling, used inline below and in $lmlist's <select>.
@@ -74,6 +78,7 @@ $label_cls = "block text-sm font-medium text-slate-700 mb-1";
 $sel_obscure = '';
 $sel_realname = '';
 
+$lmlist = '';
 $lmmore = '';
 if($gpart->listmode <= 2) {
 	switch ($gpart->listmode) {
@@ -202,11 +207,11 @@ $app->display_last_update();
 <?php if ($saved) { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved.
-      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->id?>&amp;id=<?=safe_display($gpart->id)?>">Return to your participant summary</a>
+      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->id?>&amp;id=<?=(string)$gpart->id?>">Return to your participant summary</a>
     </div>
 <?php } ?>
     <form action="pedit.php" method="post" class="space-y-6">
-      <input name="id" type="hidden" value="<?=safe_display($gpart->id)?>">
+      <input name="id" type="hidden" value="<?=(string)$gpart->id?>">
       <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="project_id" type="hidden" value="<?=$gproj->id?>">
 
@@ -258,10 +263,10 @@ $app->display_last_update();
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
 <?php $friends = $app->participantStats->getFriends($gpart->id);
-for ($f = 0; $f < 5; $f++) { $letter = chr(ord('a') + $f); ?>
+foreach (range('a', 'e') as $f => $letter) { ?>
           <div>
             <label class="<?=$label_cls?>" for="friend_<?=$letter?>">Friend #<?=$f + 1?></label>
-            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=safe_display($friends[$f]->id ?? '')?>" class="<?=$field_cls?>">
+            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=(string)($friends[$f]->id ?? '')?>" class="<?=$field_cls?>">
           </div>
 <?php } ?>
         </div>

@@ -4,14 +4,9 @@
 include "../etc/global.php";
 
 $app = App::boot();
-$gdb = $app->db;
-$gproj = $app->project;
 $tm = $app->team_id;
 require_once __DIR__ . "/../etc/tmsecure.php";
 $gteam = team_login();
-
-unset($gproj);
-$gproj = new Project($gdb, 0);
 
 $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
 $label_cls = "block text-sm font-medium text-slate-700 mb-1";
@@ -22,23 +17,23 @@ $locked = in_array($gteam->listmode, array(8, 9, 18, 19));
 $saved = false;
 $errors = "";
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['save']) && $app->readonly_tmedit == 0 && !$locked) {
-  if ($gteam->listmode <= 2 && isset($_POST['listmode']) && (int) $_POST['listmode'] <= 2)
-    $gteam->listmode = (int) $_POST['listmode'];
-  $gteam->name = stripslashes(trim($_POST['name']));
-  $gteam->url = stripslashes(trim($_POST['url']));
-  $gteam->contactname = stripslashes(trim($_POST['contactname']));
-  $gteam->contactemail = stripslashes(trim($_POST['contactemail']));
-  $gteam->logo = stripslashes(trim($_POST['logo']));
-  $gteam->showmembers = stripslashes(trim($_POST['showmembers']));
-  $gteam->set_show_password($_POST['showpassword']);
-  $gteam->description = stripslashes(trim($_POST['description']));
+  if ($gteam->listmode <= 2 && isset($_POST['listmode']) && (int) App::request_string('listmode', 'post') <= 2)
+    $gteam->listmode = (int) App::request_string('listmode', 'post');
+  $gteam->name = stripslashes(trim(App::request_string('name', 'post')));
+  $gteam->url = stripslashes(trim(App::request_string('url', 'post')));
+  $gteam->contactname = stripslashes(trim(App::request_string('contactname', 'post')));
+  $gteam->contactemail = stripslashes(trim(App::request_string('contactemail', 'post')));
+  $gteam->logo = stripslashes(trim(App::request_string('logo', 'post')));
+  $gteam->showmembers = stripslashes(trim(App::request_string('showmembers', 'post')));
+  $gteam->set_show_password(App::request_string('showpassword', 'post'));
+  $gteam->description = stripslashes(trim(App::request_string('description', 'post')));
 
   $errors = $app->teams->save($gteam);
   $saved = $errors == "";
 }
 
 // A changed contact email invalidates the link in use, so hand out a fresh one for it.
-if ($saved && strtolower(($gteam->contactemail ?? '')) != strtolower($_POST['old_contactemail'] ?? ($gteam->contactemail ?? ''))) {
+if ($saved && strtolower(($gteam->contactemail ?? '')) != strtolower(App::request_string('old_contactemail', 'post', $gteam->contactemail ?? ''))) {
   $app->token = $gteam->id . '.' . ($exp = time() + MAGIC_TTL) . '.' . team_magic_sign($gteam, $exp);
 }
 

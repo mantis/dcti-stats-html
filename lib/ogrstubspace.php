@@ -70,7 +70,7 @@ class OGRStubspace
      */
     function get_total_stubs(): int
     {
-        return $this -> _state -> total_stubs;
+        return (int)$this->_state->total_stubs;
     }
 
     /**
