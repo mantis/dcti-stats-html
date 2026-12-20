@@ -49,6 +49,6 @@ $out = array(
   'stats' => json_participant_stats($gpartstats, $gproj),
 );
 if (isset($_GET['show_friends']))   $out['friends']   = participant_list($app->participantStats->getFriends($gpart->id), $gproj);
-if (isset($_GET['show_neighbors'])) $out['neighbors'] = participant_list($app->participantStats->getNeighbors($gpart->id, (int)$gpartstats->get_stats_item('overall_rank')), $gproj);
+if (isset($_GET['show_neighbors'])) $out['neighbors'] = participant_list($app->participantStats->getNeighbors($gpart->id, (int)$gpartstats->overall_rank), $gproj);
 
 json_out($out);

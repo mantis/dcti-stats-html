@@ -34,22 +34,22 @@ function json_error($message, $status = 400, $code = null): never
  * @param Project $proj
  * @return array<string, array<string, mixed>>
  */
-function json_participant_stats($stats, $proj)
+function json_participant_stats(ParticipantStats $stats, $proj)
 {
   $scale = $proj->get_scale();
   $out = array(
-    'rank-project'     => array('value' => $stats->get_stats_item("overall_rank"), 'change' => $stats->get_stats_item("overall_change")),
+    'rank-project'     => array('value' => $stats->overall_rank, 'change' => $stats->overall_change),
   );
   // Participants idle yesterday all share one tied day rank, which carries no information (same as json_team_stats).
-  if ($stats->get_stats_item("work_today") > 0) {
-    $out['rank-project-day'] = array('value' => $stats->get_stats_item("day_rank"), 'change' => $stats->get_stats_item("day_change"));
+  if ($stats->work_today > 0) {
+    $out['rank-project-day'] = array('value' => $stats->day_rank, 'change' => $stats->day_change);
   }
   return $out + array(
-    'work-overall'     => array('value' => round((float) $stats->get_stats_item("work_total") * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
-    'work-day'         => array('value' => round((float) $stats->get_stats_item("work_today") * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
-    'work-first'       => array('value' => $stats->get_stats_item("first_date")),
-    'work-last'        => array('value' => $stats->get_stats_item("last_date")),
-    'days-working'     => array('value' => $stats->get_stats_item("days_working")),
+    'work-overall'     => array('value' => round((float) $stats->work_total * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
+    'work-day'         => array('value' => round((float) $stats->work_today * $scale, 0), 'unit' => $proj->get_scaled_unit_name()),
+    'work-first'       => array('value' => $stats->first_date),
+    'work-last'        => array('value' => $stats->last_date),
+    'days-working'     => array('value' => $stats->days_working),
   );
 }
 

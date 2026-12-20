@@ -186,14 +186,14 @@ print "
         for ($i = 0; $i < $cnt; $i++) {
           $statsTmp = $teamMembers[$i]->stats;
           $rnk = number_style_convert($lo + $i);
-          $prnk = $statsTmp->get_stats_item("rank");
-          $prnkchg = $statsTmp->get_stats_item("rank_change");
-          $n_yesterday = (float) $statsTmp->get_stats_item("work_today") * $gproj->get_scale();
+          $prnk = $statsTmp->rank;
+          $prnkchg = $statsTmp->rank_change;
+          $n_yesterday = (float) $statsTmp->work_today * $gproj->get_scale();
           $yesterday = number_style_convert($n_yesterday);
-          $n_blocks = (float) $statsTmp->get_stats_item("work_total") * $gproj->get_scale();
+          $n_blocks = (float) $statsTmp->work_total * $gproj->get_scale();
           $blocks = number_style_convert($n_blocks);
-          $first = $statsTmp->get_stats_item("first_date");
-          $last = $statsTmp->get_stats_item("last_date");
+          $first = $statsTmp->first_date;
+          $last = $statsTmp->last_date;
           $linkid = $teamMembers[$i]->id;
           $fmtid = number_style_convert($linkid);
 

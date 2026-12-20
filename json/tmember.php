@@ -42,11 +42,11 @@ foreach ($members as $i => $m) {
     'name' => $m->display_name,
     'rank-overall' => $low + $i,
     'stats' => array(
-      'rank-project' => array('value' => $s->get_stats_item("rank"), 'change' => $s->get_stats_item("rank_change")),
-      'work-overall' => array('value' => round((float) $s->get_stats_item("work_total") * $gproj->get_scale(), 0), 'unit' => $gproj->get_scaled_unit_name()),
-      'work-day'     => array('value' => round((float) $s->get_stats_item("work_today") * $gproj->get_scale(), 0), 'unit' => $gproj->get_scaled_unit_name()),
-      'work-first'   => array('value' => $s->get_stats_item("first_date")),
-      'work-last'    => array('value' => $s->get_stats_item("last_date")),
+      'rank-project' => array('value' => $s->rank, 'change' => $s->rank_change),
+      'work-overall' => array('value' => round((float) $s->work_total * $gproj->get_scale(), 0), 'unit' => $gproj->get_scaled_unit_name()),
+      'work-day'     => array('value' => round((float) $s->work_today * $gproj->get_scale(), 0), 'unit' => $gproj->get_scaled_unit_name()),
+      'work-first'   => array('value' => $s->first_date),
+      'work-last'    => array('value' => $s->last_date),
     ),
   );
 }

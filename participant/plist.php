@@ -46,15 +46,15 @@ $i = 0;
 if ($plist) {
 	foreach ($plist as $par) {
 		$statspar = $par->stats;
-	    $totalblocks = $totalblocks + (float) $statspar -> get_stats_item('blocks') * $gproj->get_scale();
+	    $totalblocks = $totalblocks + (float) $statspar->blocks * $gproj->get_scale();
 	    ?>
 		<tr>
-			<td class="whitespace-nowrap"><?=$statspar -> get_stats_item('rank')?><?=html_rank_arrow($statspar -> get_stats_item('change')) ?></td>
+			<td class="whitespace-nowrap"><?=$statspar->rank?><?=html_rank_arrow($statspar->change) ?></td>
 			<td><a href="psummary.php?project_id=<?=$project_id?>&amp;id=<?=$par->id ?>"><?=safe_display($par->display_name) ?></a></td>
-			<td class="n"><?=$statspar -> get_stats_item('first_date') ?></td>
-			<td class="n"><?=$statspar -> get_stats_item('last_date') ?></td>
-			<td class="n"><?=$statspar -> get_stats_item('days_working')?></td>
-			<td class="n"><?=number_style_convert((float) $statspar -> get_stats_item('blocks') * $gproj->get_scale()) ?></td>
+			<td class="n"><?=$statspar->first_date ?></td>
+			<td class="n"><?=$statspar->last_date ?></td>
+			<td class="n"><?=$statspar->days_working?></td>
+			<td class="n"><?=number_style_convert((float) $statspar->blocks * $gproj->get_scale()) ?></td>
 		</tr>
 	 <?php
 	    $i++;
