@@ -79,7 +79,6 @@ $ph_unit = safe_display($app->project->scaled_unit_name);
       </details>
     </div>
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.min.css">
     <script src="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.iife.min.js"></script>
     <script>
     (function () {

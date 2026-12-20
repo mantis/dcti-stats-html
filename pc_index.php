@@ -283,7 +283,6 @@
        </div>
      </section>
 
-     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.min.css">
      <script src="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.iife.min.js"></script>
      <script>
      (function () {

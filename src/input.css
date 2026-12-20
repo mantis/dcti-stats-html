@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./common.css";
+@import "uplot/dist/uPlot.min.css";
 
 
 /*
