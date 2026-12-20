@@ -12,9 +12,15 @@ if (!defined('MAGIC_TTL'))      define('MAGIC_TTL', 3600);
 if (!defined('MAGIC_BASE_URL')) define('MAGIC_BASE_URL', 'https://stats.distributed.net');
 if (!defined('MAGIC_FROM'))     define('MAGIC_FROM', 'passmail@distributed.net');
 
-if (!defined('MAGIC_SECRET') || MAGIC_SECRET == '') {
-	trigger_error("Login is not configured: MAGIC_SECRET is missing from config.inc", E_USER_ERROR);
+function magic_secret(): string
+{
+    if (!defined('MAGIC_SECRET') || !is_string(MAGIC_SECRET) || MAGIC_SECRET === '') {
+        trigger_error("Login is not configured: MAGIC_SECRET is missing from config.inc", E_USER_ERROR);
+    }
+    return MAGIC_SECRET;
 }
+
+magic_secret();
 
 /**
  * @param int|string $id
@@ -24,7 +30,7 @@ if (!defined('MAGIC_SECRET') || MAGIC_SECRET == '') {
  */
 function magic_sign($id, $expiry, $email)
 {
-	return hash_hmac('sha256', (int)$id . '|' . (int)$expiry . '|' . strtolower($email), MAGIC_SECRET);
+	return hash_hmac('sha256', (int)$id . '|' . (int)$expiry . '|' . strtolower($email), magic_secret());
 }
 
 // Splits "<id>.<expiry>.<hmac>" and checks shape and expiry. Returns array(id, expiry, hmac) or null.
@@ -34,7 +40,8 @@ function magic_sign($id, $expiry, $email)
  */
 function magic_parse($token)
 {
-	$bits = explode('.', (string)$token);
+	if (!is_string($token)) return null;
+	$bits = explode('.', $token);
 	if (count($bits) != 3 || !preg_match('/^\d+$/', $bits[0]) || !preg_match('/^\d+$/', $bits[1]) || $bits[1] < time()) return null;
 	return $bits;
 }
@@ -49,7 +56,7 @@ function magic_mail($to, $token)
 {
 	$query = $_GET;
 	$query['t'] = $token;
-	$url = MAGIC_BASE_URL . $_SERVER['SCRIPT_NAME'] . '?' . http_build_query($query);
+	$url = MAGIC_BASE_URL . App::get()->myname . '?' . http_build_query($query);
 
 	send_mail($to, MAGIC_FROM, "Your distributed.net stats login link",
 		"Click this link to log in to the distributed.net stats pages:\n\n$url\n\n" .
@@ -74,7 +81,7 @@ function render_login_form($message = '', $is_error = true, $hint = "We'll email
 	$label_cls = "block text-sm font-medium text-slate-700 mb-1";
 	$query = $_GET;
 	unset($query['t']);
-	$action = basename($_SERVER['SCRIPT_NAME']) . ($query ? '?' . http_build_query($query) : '');
+	$action = basename(App::get()->myname) . ($query ? '?' . http_build_query($query) : '');
 
 	include __DIR__ . "/../templates/header.php";
 	?>

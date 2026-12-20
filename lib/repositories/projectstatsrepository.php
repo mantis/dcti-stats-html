@@ -94,6 +94,26 @@ final class ProjectStatsRepository
         return $rows;
     }
 
+    /** @return array<int, array{lastupdate: string, age: int}> Latest run by project ID. */
+    public function lastRuns(): array
+    {
+        $result = $this->db->query(
+            "SELECT project_id, TO_CHAR(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate,
+                    CURRENT_DATE - MAX(last_date) AS age
+               FROM Email_Rank_Last_Update GROUP BY project_id"
+        );
+        $runs = [];
+        while ($row = $this->db->fetch_object($result)) {
+            if ($row->lastupdate !== null) {
+                $runs[DBValue::integer($row->project_id)] = [
+                    'lastupdate' => DBValue::text($row->lastupdate),
+                    'age' => DBValue::integer($row->age),
+                ];
+            }
+        }
+        return $runs;
+    }
+
     /** Return null when the caller wants to keep the existing banner date. */
     public function lastUpdate(int $id, string $type): ?string
     {

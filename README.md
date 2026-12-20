@@ -33,6 +33,18 @@ php -S localhost:8000
 php -d extension=pgsql -S localhost:8000
 ```
 
+## Static analysis
+
+GitHub Actions runs PHPStan at maximum level on pushes and pull requests.
+To run the same check locally, enable the `gd` and `pgsql` extensions and
+create `etc/config.inc` as described above. The example configuration works
+without a running database.
+
+```sh
+composer install
+vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+```
+
 ## CSS
 
 Styling uses Tailwind. `css/default.css` is generated from `src/input.css`:

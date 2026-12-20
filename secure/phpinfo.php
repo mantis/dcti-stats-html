@@ -5,13 +5,13 @@ $gdb = $app->db;
 $app->title = "Server Info";
 include "etc/header.inc";
 
-$apache = function_exists('apache_get_version') ? apache_get_version() : $_SERVER['SERVER_SOFTWARE'];
-$pg = $gdb->query_first('SHOW server_version');
+$apache = function_exists('apache_get_version') ? apache_get_version() : ($_SERVER['SERVER_SOFTWARE'] ?? null);
+$pg = $gdb->query_value('SHOW server_version');
 
 $rows = array(
-	'Apache'     => $apache,
+	'Apache'     => is_string($apache) ? $apache : 'Unknown',
 	'PHP'        => PHP_VERSION . ' (' . PHP_SAPI . ')',
-	'PostgreSQL' => $pg->server_version,
+	'PostgreSQL' => $pg ?? 'Unknown',
 	'OS'         => php_uname('s') . ' ' . php_uname('r'),
 	'Hostname'   => php_uname('n'),
 );

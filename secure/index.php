@@ -1,16 +1,10 @@
 <?php
 include "../etc/global.php";
 $app = App::boot();
-$gdb = $app->db;
 $app->title = "Home";
 
 
-$lastruns = array();
-$res = $gdb->query("SELECT project_id, TO_CHAR(MAX(last_date), 'dd-Mon-YYYY') AS lastupdate, CURRENT_DATE -
-  MAX(last_date) AS age FROM Email_Rank_Last_Update GROUP BY project_id");
-while ($row = $gdb->fetch_object($res)) {
-    $lastruns[(int)$row->project_id] = $row;
-}
+$lastruns = $app->projectStats->lastRuns();
 
 // Split into [heading => project ids]; only active projects get the stale flag.
 $groups = array('Active projects' => array(), 'Completed projects' => array());
@@ -38,11 +32,11 @@ include "etc/header.inc";
     <table class="w-full text-sm">
 <?php foreach ($projects as $pid => $label) {
   $run = $lastruns[$pid] ?? null;
-  $stale = $heading == 'Active projects' && $run && $run->age > 2;
+  $stale = $heading == 'Active projects' && $run && $run['age'] > 2;
 ?>
       <tr class="border-t border-slate-200">
         <td class="px-4 py-1.5 text-slate-900"><?=safe_display($label)?></td>
-        <td class="px-4 py-1.5 text-right <?=$stale ? 'font-semibold text-amber-700' : 'text-slate-600'?>"><?=$run ? safe_display($run->lastupdate) . ' (' . (int) $run->age . 'd ago)' : 'never'?></td>
+        <td class="px-4 py-1.5 text-right <?=$stale ? 'font-semibold text-amber-700' : 'text-slate-600'?>"><?=$run ? safe_display($run['lastupdate']) . ' (' . $run['age'] . 'd ago)' : 'never'?></td>
       </tr>
 <?php } ?>
     </table>

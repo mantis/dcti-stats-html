@@ -116,8 +116,8 @@ class ErrorHandler {
         // at all though, so there may be no <head>/stylesheet buffered
         // yet - detect that and provide a minimal styled document of our
         // own in that case.
-        $output_buffer = ob_get_length() ? ob_get_contents() : '';
-        $has_layout = (str_contains($output_buffer, '<body'));
+        $output_buffer = ob_get_contents();
+        $has_layout = $output_buffer !== false && str_contains($output_buffer, '<body');
 
         if (ob_get_length()) {
             ob_end_flush();
@@ -170,10 +170,10 @@ class ErrorHandler {
     /**
      * Prints the context contained in the variable.
      *
-     * @param array<string, mixed>|null $errcontext - an array containing a context, or a normal variable.
+     * @param array<array-key, mixed>|null $errcontext Nested context values.
      * @return void
      */
-    function print_context($errcontext) {
+    function print_context(?array $errcontext): void {
         if ($errcontext == null) return;
         ?>
         <table>
@@ -181,14 +181,14 @@ class ErrorHandler {
             <?php
             # print normal variables
             foreach ($errcontext as $var => $val) {
-                if (!is_array($val) && !is_object($val)) {
-                    echo '<tr><td>' . $var . '</td><td>' . htmlentities((string)$val) . '</td><td>' . gettype($val) . '</td></tr>';
+                if (is_scalar($val) || $val === null) {
+                    echo '<tr><td>' . htmlentities((string)$var) . '</td><td>' . htmlentities((string)$val) . '</td><td>' . gettype($val) . '</td></tr>';
                 }
             }
             # print arrays
             foreach ($errcontext as $var => $val) {
                 if (is_array($val) && ($var != 'GLOBALS')) {
-                    echo '<tr><td colspan="3" align="left"><br /><b>' . $var . '</b></td></tr>';
+                    echo '<tr><td colspan="3" align="left"><br /><b>' . htmlentities((string)$var) . '</b></td></tr>';
                     echo '<tr><td colspan="3">';
                     $this->print_context($val);
                     echo '</td></tr>';

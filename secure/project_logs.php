@@ -1,5 +1,5 @@
 <?php
-$project_id = (int) ($_REQUEST['project_id'] ?? 0);
+$project_id = is_scalar($_REQUEST['project_id'] ?? null) ? (int)$_REQUEST['project_id'] : 0;
 switch ($project_id) {
     case 8:
         $title = 'RC5-72 Log Tail';
