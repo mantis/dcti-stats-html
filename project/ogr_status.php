@@ -57,7 +57,7 @@ $nextRowClass = "row2";
  * @param int|float $delta  stubs done per day.
  * @return string
  */
-function ogr_end_date($lastupdate, $stubsLeft, $delta)
+function ogr_end_date($lastupdate, $stubsLeft, $delta): string
 {
   return date('d-M-Y', (int)strtotime($lastupdate ?? '') + (int)(round($stubsLeft / $delta, 0) * 86400));
 }

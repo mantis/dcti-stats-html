@@ -23,12 +23,12 @@ function magic_secret(): string
 magic_secret();
 
 /**
- * @param int|string $id
- * @param int|string $expiry
+ * @param int $id
+ * @param int $expiry
  * @param string $email
  * @return string
  */
-function magic_sign($id, $expiry, $email)
+function magic_sign(int $id, int $expiry, string $email): string
 {
 	return hash_hmac('sha256', (int)$id . '|' . (int)$expiry . '|' . strtolower($email), magic_secret());
 }
@@ -52,7 +52,7 @@ function magic_parse($token)
  * @param string $token
  * @return void
  */
-function magic_mail($to, $token)
+function magic_mail(string $to, string $token): void
 {
 	$query = $_GET;
 	$query['t'] = $token;
@@ -73,7 +73,7 @@ function magic_mail($to, $token)
  * @param string $hint  help text under the form.
  * @return never
  */
-function render_login_form($message = '', $is_error = true, $hint = "We'll email you a link that logs you in. No password needed."): never
+function render_login_form(string $message = '', bool $is_error = true, string $hint = "We'll email you a link that logs you in. No password needed."): never
 {
 	App::get()->title = 'Log In Required';
 

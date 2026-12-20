@@ -5,7 +5,7 @@
  * @param int|float $num
  * @return string 's' unless $num is 1 or -1
  */
-function plural($num)
+function plural($num): string
 {
 	if (abs($num) > 1 or $num == 0) {
         return 's';
@@ -18,7 +18,7 @@ function plural($num)
  * @param string $string
  * @return string
  */
-function safe_display($string)
+function safe_display($string): string
 {
     return stripslashes(htmlspecialchars($string));
 } 

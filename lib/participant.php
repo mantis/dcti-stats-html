@@ -38,7 +38,7 @@ final class Participant
     }
 
     // Only profile columns may be copied from joined results.
-    private const PROFILE_COLUMNS = [
+    private const array PROFILE_COLUMNS = [
         'listmode', 'nonprofit', 'retire_to', 'retire_date', 'created',
         'dem_yob', 'dem_heard', 'dem_motivation', 'dem_gender', 'dem_country',
         'email', 'password', 'contact_name', 'contact_phone', 'motto',

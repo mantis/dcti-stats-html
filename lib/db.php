@@ -279,7 +279,7 @@ class DB
      * @return T|false the first row, or false if there is none.
      * @throws Exception
      */
-    function query_first_as($query_string, $class)
+    function query_first_as(string $query_string, string $class)
     {
         $query_id = $this->query($query_string);
         $row = pg_fetch_object($query_id, null, $class);
@@ -297,7 +297,7 @@ class DB
      * @return T|false the first row, or false if there is none.
      * @throws Exception
      */
-    function query_bound_first_as(string $query_string, array $arr_parms, $class)
+    function query_bound_first_as(string $query_string, array $arr_parms, string $class)
     {
         $query_id = $this->query_bound($query_string, $arr_parms);
         $row = pg_fetch_object($query_id, null, $class);

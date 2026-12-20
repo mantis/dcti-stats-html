@@ -7,7 +7,7 @@
  * @param int $status  the HTTP status code.
  * @return never
  */
-function json_out($data, $status = 200): never
+function json_out(mixed $data, int $status = 200): never
 {
   while (ob_get_level()) ob_end_clean();
   http_response_code($status);
@@ -23,7 +23,7 @@ function json_out($data, $status = 200): never
  * @param int|null $code  an optional application error code.
  * @return never
  */
-function json_error($message, $status = 400, $code = null): never
+function json_error(string $message, int $status = 400, ?int $code = null): never
 {
   json_out(array('error' => array_filter(array('code' => $code, 'message' => $message))), $status);
 }
@@ -34,7 +34,7 @@ function json_error($message, $status = 400, $code = null): never
  * @param Project $proj
  * @return array<string, array<string, mixed>>
  */
-function json_participant_stats(ParticipantStats $stats, Project $proj)
+function json_participant_stats(ParticipantStats $stats, Project $proj): array
 {
   $scale = $proj->scale;
   $out = array(
@@ -60,7 +60,7 @@ function json_participant_stats(ParticipantStats $stats, Project $proj)
  * @param int|float|null $projectWork Project work for the odds calculation on full team summaries.
  * @return array<string, array<string, mixed>>
  */
-function json_team_stats(TeamStats $stats, Project $proj, int|float|null $projectWork = null)
+function json_team_stats(TeamStats $stats, Project $proj, int|float|null $projectWork = null): array
 {
   $scale = $proj->scale;
   $unit = $proj->scaled_unit_name;

@@ -18,7 +18,7 @@ final class Team
     public int $id { get => $this->team; }
     private bool $authenticated = false;
 
-    private const COLUMNS = [
+    private const array COLUMNS = [
         'team', 'listmode', 'password', 'created', 'name', 'url', 'contactname',
         'contactemail', 'logo', 'showmembers', 'showpassword', 'description',
     ];

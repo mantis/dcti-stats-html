@@ -11,7 +11,7 @@ final class App
     private static ?App $instance = null;
 
     /** Projects that can be switched to from the sidebar (id => label). */
-    private const PROJECT_LIST = array(
+    private const array PROJECT_LIST = array(
         3   => 'RC5-56',
         5   => 'RC5-64',
         205 => 'RC5-64 (all)',
@@ -24,7 +24,7 @@ final class App
     );
 
     /** Projects whose keyspace has been fully searched (or otherwise retired). Not derivable from the stats DB. */
-    private const PROJECTS_COMPLETED = array(3, 5, 205, 24, 25, 26, 27, 28);
+    private const array PROJECTS_COMPLETED = array(3, 5, 205, 24, 25, 26, 27, 28);
 
     public DB $db;
     public Project $project;
@@ -113,12 +113,11 @@ final class App
     }
 
     /**
-     * Starts output buffering, reads the request and opens the database. Call it once at the top of a page;
-     * a second call returns the same object.
+     * Returns the request context or displays the error page and stops execution.
+     * Subsequent calls return the same object.
      *
      * @param int|null $default_project the project when ?project_id= is absent (8 if null).
      * @return App
-     * @throws Exception
      */
     public static function boot(?int $default_project = null): self
     {
@@ -126,6 +125,16 @@ final class App
             return self::$instance;
         }
 
+        try {
+            return self::$instance = self::initialise($default_project);
+        } catch (Throwable $e) {
+            ErrorHandler::get()->handleException($e);
+        }
+    }
+
+    /** @throws Exception */
+    private static function initialise(?int $default_project): self
+    {
         global $conn_string, $debug, $readonly_pedit, $readonly_pretire, $readonly_tmedit, $readonly_secure;
         if (!is_string($conn_string)) {
             trigger_error('App::boot() needs $conn_string from etc/config.inc', E_USER_ERROR);
@@ -153,7 +162,6 @@ final class App
         $app->db = new DB($conn_string);
         $app->project = $app->projects->find($app->project_id) ?? new Project($app->project_id);
 
-        self::$instance = $app;
         return $app;
     }
 

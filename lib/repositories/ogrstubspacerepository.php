@@ -4,7 +4,7 @@ final class OGRStubspaceRepository
 {
     public function __construct(private readonly DB $db, private readonly Project $project) {}
 
-    private const SELECT = <<<'SQL'
+    private const string SELECT = <<<'SQL'
         SELECT os.project_id, os.stubspace_id, os.name, os.total_stubs, oss.stats_date,
                COALESCE(oss.stubs_done, 0) AS stubs_done,
                COALESCE(oss.stubs_verified, 0) AS stubs_verified,
