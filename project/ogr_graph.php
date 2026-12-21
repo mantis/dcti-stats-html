@@ -26,7 +26,7 @@ include "../templates/header.php";
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.iife.min.js"></script>
+<?php require_once __DIR__ . '/../templates/uplot.php'; ?>
 <script>
 (function () {
   var container = document.getElementById('ogr-graph');

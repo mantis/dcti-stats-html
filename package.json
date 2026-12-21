@@ -4,6 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "npm run build:css && npm run build:js",
+    "build:js": "node scripts/build-js.js",
     "build:css": "tailwindcss -i ./src/input.css -o ./css/default.css --minify",
     "watch:css": "tailwindcss -i ./src/input.css -o ./css/default.css --watch",
     "test": "echo \"Error: no test specified\" && exit 1"

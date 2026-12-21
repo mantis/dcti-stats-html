@@ -79,7 +79,7 @@ $ph_unit = safe_display($app->project->scaled_unit_name);
       </details>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/uplot@1/dist/uPlot.iife.min.js"></script>
+    <?php require_once __DIR__ . '/uplot.php'; ?>
     <script>
     (function () {
       var START = <?=json_encode($ph_days[0][0])?>, GAPS = <?=json_encode($ph_gaps)?>, VALS = <?=json_encode($ph_vals)?>;
