@@ -121,6 +121,9 @@ final class ParticipantRepository
         if (!$participant->is_authed() || $participant->id <= 0) {
             return "You must be authorized to save participant data.\n";
         }
+        if ($friendIds !== null && in_array($participant->id, $friendIds, true)) {
+            return "You cannot add yourself as a friend.\n";
+        }
         $error = $participant->is_valid();
         if ($error !== '') {
             return $error;

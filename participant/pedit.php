@@ -14,7 +14,8 @@ $gpart = participant_login();
 $id = $gpart->id;
 
 // Form posts back to this page; saved fields are re-read below so the page shows the new values.
-$saved = false;
+$saveError = null;
+$friendIds = [];
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $app->readonly_pedit == 0) {
   $listas = (int) App::request_string('listas', 'post');
   if ($gpart->listmode <= 2 && $listas <= 2)
@@ -28,16 +29,11 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['dem_yob']) && $app->re
   $gpart->contact_name = stripslashes(App::request_string('contact_name', 'post'));
   $gpart->contact_phone = stripslashes(App::request_string('contact_phone', 'post'));
   $gpart->motto = stripslashes(App::request_string('motto', 'post'));
-  $friendIds = [];
   foreach (range('a', 'e') as $letter) {
     $friendIds[] = (int) App::request_string('friend_' . $letter, 'post');
   }
 
-  if ($app->participants->save($gpart, $friendIds) != "") {
-    trigger_error("There was an error saving your participant information. <a href=\"javascript:history.back()\">Correct the error</a><br><br>");
-    exit(0);
-  }
-  $saved = true;
+  $saveError = $app->participants->save($gpart, $friendIds);
 }
 
 $app->title = 'Participant Edit';
@@ -204,10 +200,14 @@ $app->display_last_update();
       <strong>Read-only.</strong> The server is currently undergoing maintenance. As a result, you cannot currently edit your details. Sorry for any inconvenience.
     </div>
 <?php } else { ?>
-<?php if ($saved) { ?>
+<?php if ($saveError === '') { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved.
       <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->id?>&amp;id=<?=(string)$gpart->id?>">Return to your participant summary</a>
+    </div>
+<?php } elseif ($saveError !== null) { ?>
+    <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700" role="alert">
+      <?=nl2br(htmlspecialchars(trim($saveError)))?>
     </div>
 <?php } ?>
     <form action="pedit.php" method="post" class="space-y-6">
@@ -262,11 +262,13 @@ $app->display_last_update();
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
         <div class="phead2 bg-slate-100 px-4 py-2 text-sm">Friends</div>
         <div class="grid grid-cols-2 gap-4 p-4 sm:grid-cols-3">
-<?php $friends = $app->participantStats->getFriends($gpart->id);
+<?php if ($saveError === null || $saveError === '') {
+    $friendIds = array_column($app->participantStats->getFriends($gpart->id), 'id');
+}
 foreach (range('a', 'e') as $f => $letter) { ?>
           <div>
             <label class="<?=$label_cls?>" for="friend_<?=$letter?>">Friend #<?=$f + 1?></label>
-            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=(string)($friends[$f]->id ?? '')?>" class="<?=$field_cls?>">
+            <input id="friend_<?=$letter?>" name="friend_<?=$letter?>" value="<?=($friendIds[$f] ?? 0) ?: ''?>" class="<?=$field_cls?>">
           </div>
 <?php } ?>
         </div>
