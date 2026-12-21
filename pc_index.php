@@ -276,7 +276,7 @@
          </div>
 <?php } ?>
          <div>
-           <div id="pace-sparkline" class="h-16 w-full text-xs text-slate-400">Loading&hellip;</div>
+           <div id="pace-sparkline" data-chart="sparkline" data-project-id="<?=$project_id?>" class="h-16 w-full text-xs text-slate-400">Loading&hellip;</div>
            <noscript><p class="text-xs text-slate-500">Daily rate history needs JavaScript.</p></noscript>
            <div class="mt-2 text-xs text-slate-500"><?=$is_completed ? 'Daily rate, final 30 days' : 'Daily rate, last 30 days'?></div>
          </div>
@@ -284,40 +284,6 @@
      </section>
 
      <?php require_once __DIR__ . '/templates/uplot.php'; ?>
-     <script>
-     (function () {
-       var container = document.getElementById('pace-sparkline');
-
-       fetch('/json/rate_history_data.php?project_id=<?=$project_id?>&days=30')
-         .then(function (r) { return r.json(); })
-         .then(function (rows) {
-           if (!rows.length) {
-             container.textContent = 'No recent history available.';
-             return;
-           }
-
-           var dates = rows.map(function (r) { return Math.floor(new Date(r.date).getTime() / 1000); });
-           var rates = rows.map(function (r) { return r.rate; });
-
-           container.textContent = '';
-           new uPlot({
-             width: container.clientWidth,
-             height: 64,
-             cursor: { show: false },
-             legend: { show: false },
-             series: [
-               {},
-               { stroke: '#4f46e5', width: 2, points: { show: false } },
-             ],
-             axes: [ { show: false }, { show: false } ],
-             scales: { x: { time: true } },
-           }, [dates, rates], container);
-         })
-         .catch(function () {
-           container.textContent = 'Unable to load chart data.';
-         });
-     })();
-     </script>
 <?php } ?>
 
      <section class="mt-14">
