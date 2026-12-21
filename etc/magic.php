@@ -30,20 +30,18 @@ magic_secret();
  */
 function magic_sign(int $id, int $expiry, string $email): string
 {
-	return hash_hmac('sha256', (int)$id . '|' . (int)$expiry . '|' . strtolower($email), magic_secret());
+	return hash_hmac('sha256', $id . '|' . $expiry . '|' . strtolower($email), magic_secret());
 }
 
-// Splits "<id>.<expiry>.<hmac>" and checks shape and expiry. Returns array(id, expiry, hmac) or null.
 /**
- * @param mixed $token
- * @return string[]|null
+ * @return array{int, int, string}|null ID, expiry and signature for a well-formed, unexpired token.
  */
-function magic_parse($token)
+function magic_parse(mixed $token): ?array
 {
 	if (!is_string($token)) return null;
 	$bits = explode('.', $token);
 	if (count($bits) != 3 || !preg_match('/^\d+$/', $bits[0]) || !preg_match('/^\d+$/', $bits[1]) || $bits[1] < time()) return null;
-	return $bits;
+	return [(int)$bits[0], (int)$bits[1], $bits[2]];
 }
 
 // Emails a login link to $to for the current page (query string kept, t= replaced by $token).

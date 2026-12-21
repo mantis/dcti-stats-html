@@ -156,6 +156,8 @@
   $ogrng_pct_searched = null;
   $ogrp1_pct_link = null;
   $ogrp1_pct_searched = null;
+  $ogrp2_pct_link = null;
+  $ogrp2_pct_searched = null;
   if ($gproj->type == 'OGRP2') {
     $ogrp1_pct_searched = $app->ogrCompletion->latestPercentage($gproj->id) ?? 100;
     $ogrp1_bar_width = number_format(3*$ogrp1_pct_searched, 0);
@@ -337,7 +339,7 @@
      <section class="mt-14">
        <h2 class="text-xl font-bold text-slate-900">Progress Meters</h2>
        <div class="mt-4 max-w-xs space-y-3">
-<?php if (isset($ogrp1_pct_link, $ogrp1_pct_searched) && ($gproj->id == 24 || $gproj->id == 25)) { ?>
+<?php if (isset($ogrp1_pct_link, $ogrp1_pct_searched, $ogrp2_pct_link, $ogrp2_pct_searched)) { ?>
          <div>
            <div class="mb-1 flex justify-between text-xs text-slate-500"><span>Phase 1</span><span><a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="<?=$ogrp1_pct_link?>"><?=$ogrp1_pct_searched?>%</a></span></div>
            <div class="h-3 w-full rounded-full bg-slate-200"><div class="h-3 rounded-full bg-indigo-600" style="width: <?=min(100, max(1, $ogrp1_pct_searched))?>%"></div></div>

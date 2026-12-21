@@ -7,12 +7,7 @@
 include_once "magic.php";
 
 // The signed "email" is prefixed so a team token can never pass as a participant token (or vice versa).
-/**
- * @param Team $team
- * @param int|string $expiry  Unix time the link stops working (a string when parsed from a token).
- * @return string the HMAC for the link.
- */
-function team_magic_sign($team, $expiry)
+function team_magic_sign(Team $team, int $expiry): string
 {
 	return magic_sign($team->id, $expiry, 'team:' . ($team->contactemail ?? ''));
 }
@@ -27,7 +22,7 @@ function team_magic_sign($team, $expiry)
 function team_magic_verify($token, $tm, TeamRepository $teams)
 {
 	$bits = magic_parse($token);
-	if (!$bits || (int)$bits[0] != $tm) return null;
+	if (!$bits || $bits[0] != $tm) return null;
 
 	$team = $teams->find($tm);
 	if ($team === null || $team->id != $tm || ($team->contactemail ?? '') == "") return null;

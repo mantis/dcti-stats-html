@@ -12,8 +12,8 @@ function magic_verify(string $token): ?Participant
 	$bits = magic_parse($token);
 	if (!$bits) return null;
 
-	$part = $app->participants->find((int)$bits[0]);
-	if ($part === null || $part->id != (int)$bits[0] || $part->email == "") return null;
+	$part = $app->participants->find($bits[0]);
+	if ($part === null || $part->id !== $bits[0] || $part->email == "") return null;
 	if (!hash_equals(magic_sign($bits[0], $bits[1], $part->email), $bits[2])) return null;
 	if ($part->retire_to > 0 || $part->listmode > 7) return null;
 
