@@ -6,7 +6,7 @@
   
   $app = App::boot();
   $gproj = $app->project;
-  $tm = $app->team_id;
+  $team = $app->team_id;
   $id = $app->id;
   require_once __DIR__ . "/../etc/psecure.php";
   $gpart = participant_login();
@@ -15,10 +15,6 @@
   if ($app->readonly_pedit != 0 || $app->readonly_tmedit != 0) {
     $app->abort('Cannot join team: site is read-only', 'The site is currently read-only while we do some work on the server, so changes to teams and participants are blocked. Check back soon, and thanks for your patience. <a href="/">Go somewhere else</a>.');
   } // if ($app->readonly_pedit != 0 || $app->readonly_tmedit != 0)
-   
-
-  $id = $gpart->id;
-  $team = $tm+0;
 
   $oldteamid = $app->participants->getTeamId($gpart->id);
   if($oldteamid <= 0)

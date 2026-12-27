@@ -16,8 +16,6 @@
   include "../templates/header.php";
   $app->display_last_update();
 
-  $id = 0 + $id;
- 
   if ($id <= 0) {
     print "
 	<h1>Error: No ID Supplied</h1>

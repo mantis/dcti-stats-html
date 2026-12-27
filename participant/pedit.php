@@ -203,7 +203,7 @@ $app->display_last_update();
 <?php if ($saveError === '') { ?>
     <div class="mb-6 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-center text-sm text-emerald-700" role="status">
       Your information has been saved.
-      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->id?>&amp;id=<?=(string)$gpart->id?>">Return to your participant summary</a>
+      <a class="font-medium underline" href="psummary.php?project_id=<?=$gproj->id?>&amp;id=<?=$gpart->id?>">Return to your participant summary</a>
     </div>
 <?php } elseif ($saveError !== null) { ?>
     <div class="mb-6 rounded-lg border border-red-200 bg-red-50 p-3 text-center text-sm text-red-700" role="alert">
@@ -211,7 +211,7 @@ $app->display_last_update();
     </div>
 <?php } ?>
     <form action="pedit.php" method="post" class="space-y-6">
-      <input name="id" type="hidden" value="<?=(string)$gpart->id?>">
+      <input name="id" type="hidden" value="<?=$gpart->id?>">
       <input name="t" type="hidden" value="<?=safe_display($app->token)?>">
       <input name="project_id" type="hidden" value="<?=$gproj->id?>">
 
