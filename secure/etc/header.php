@@ -1,5 +1,6 @@
 <?php
 $app = App::get();
+$remote_user = is_string($_SERVER['REMOTE_USER'] ?? null) ? $_SERVER['REMOTE_USER'] : '';
 $t_link = 'block rounded px-2 py-1 -mx-2 text-slate-100 hover:bg-slate-900 hover:text-white';
 $t_head = 'text-xs font-semibold uppercase tracking-wide text-indigo-400 mb-2';
 $t_input = 'min-w-0 flex-1 rounded border-0 bg-slate-900 px-2 py-1 text-slate-100 placeholder-slate-500 focus:ring-2 focus:ring-indigo-500';
@@ -60,7 +61,7 @@ $t_btn = 'rounded bg-indigo-600 px-3 py-1 font-medium text-white hover:bg-indigo
    <div class="min-w-0 flex-1 lg:flex lg:flex-col lg:min-h-screen">
     <div class="border-b border-slate-200 bg-white px-4 py-3 flex flex-wrap items-baseline justify-between gap-2">
      <h1 class="text-lg font-semibold text-slate-900"><?php echo $app->title !== '' ? $app->title : 'Stats Administration'; ?></h1>
-     <span class="text-xs text-slate-500">Logged in as <?php echo htmlspecialchars($_SERVER['REMOTE_USER'] ?? ''); ?></span>
+     <span class="text-xs text-slate-500">Logged in as <?php echo htmlspecialchars($remote_user); ?></span>
     </div>
 
     <main class="flex-1 px-4 py-6">
