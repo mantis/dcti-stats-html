@@ -89,8 +89,7 @@ final class Team
         $retVal = "";
 
         if (!$this->authenticated && $this->id > 0) {
-            $retVal = "You must be authenticated to edit team information.";
-            return $retVal;
+            return "You must be authenticated to edit team information.";
         }
 
         // Required Fields
