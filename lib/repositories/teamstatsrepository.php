@@ -70,11 +70,9 @@ final class TeamStatsRepository
         $sql .= "        AND listmode <= 9 ";
         $sql .= "    ORDER BY overall_rank ASC ";
 
-        $queryData = $this->db->query_bound($sql, array(
+        return $this->db->query_bound($sql, array(
             $this->project->id
         ));
-
-        return $queryData;
     }
 
     /**
@@ -136,6 +134,23 @@ final class TeamStatsRepository
         $queryData = $this->db->query_bound($qs, array($this->project->id, "%$sstr%"));
         $result = $this->db->fetch_paged_result($queryData, 1, $limit);
         return $this->teamsFromRows($result);
+    }
+
+    /**
+     * Admin search: every team in stats_team by name, regardless of listmode or ranked work.
+     * members_current / members_overall come from team_joins (all projects), so teams with no work still have counts.
+     *
+     * @return Team[]
+     */
+    public function searchAll(string $sstr, int $limit): array
+    {
+        $qs = "SELECT st.*, coalesce(j.current, 0) AS members_current, coalesce(j.ever, 0) AS members_overall
+                 FROM stats_team st
+                 LEFT JOIN (SELECT team_id, count(*) FILTER (WHERE last_date IS NULL) AS current, count(DISTINCT id) AS ever
+                              FROM team_joins GROUP BY team_id) j ON j.team_id = st.team
+                WHERE lower(st.name) LIKE $1 ORDER BY lower(st.name) LIMIT $limit";
+        $queryData = $this->db->query_bound($qs, array('%' . strtolower(trim($sstr)) . '%'));
+        return $this->teamsFromRows($this->db->fetch_paged_result($queryData, 1, $limit));
     }
 
     /**
