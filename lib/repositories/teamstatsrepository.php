@@ -60,21 +60,6 @@ final class TeamStatsRepository
         return $this->teamsFromRows($result);
     }
 
-    public function getBoincStats(): PgSql\Result
-    {
-        $sql = "SELECT r.overall_rank, r.overall_rank_previous, t.team, t.name, t.logo, t.description, t.contactname, last_date - first_date +1 AS days_working, work_total ";
-        $sql .= "	, t.showmembers, r.last_date, r.members_overall, r.members_current, r.members_today, r.work_today ";
-        $sql .= "    , r.day_rank, r.day_rank_previous ";
-        $sql .= "    FROM stats_team t, team_rank r ";
-        $sql .= "    WHERE t.team = r.team_id AND project_id = $1 ";
-        $sql .= "        AND listmode <= 9 ";
-        $sql .= "    ORDER BY overall_rank ASC ";
-
-        return $this->db->query_bound($sql, array(
-            $this->project->id
-        ));
-    }
-
     /**
      * @param-out int $total
      * @return Team[]
