@@ -129,7 +129,7 @@ class ErrorHandler {
         // the page's header/nav/stylesheet - instead of discarding it, so
         // a fatal error mid-page still renders inside the normal layout
         // rather than as a bare, unstyled fragment. Many fatal errors
-        // (eg. a DB connection failure) happen before header.inc has run
+        // (eg. a DB connection failure) happen before header.php has run
         // at all though, so there may be no <head>/stylesheet buffered
         // yet - detect that and provide a minimal styled document of our
         // own in that case.

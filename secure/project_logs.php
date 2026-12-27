@@ -1,4 +1,6 @@
 <?php
+include "../etc/global.php";
+$app = App::boot();
 $project_id = is_scalar($_REQUEST['project_id'] ?? null) ? (int)$_REQUEST['project_id'] : 0;
 switch ($project_id) {
     case 8:
@@ -16,7 +18,8 @@ switch ($project_id) {
 }
 $log = $file ? shell_exec('tail -50 ~statproc/log/' . $file) : null;
 
-include "etc/header.inc";
+$app->title = $title;
+include "etc/header.php";
 ?>
 <div class="mx-auto max-w-5xl px-4 py-6">
   <h1 class="text-4xl font-extrabold leading-none text-slate-900 sm:text-5xl"><?php echo htmlspecialchars($title); ?></h1>
@@ -28,5 +31,5 @@ include "etc/header.inc";
 <?php } ?>
 </div>
 <?php
-include "etc/footer.inc";
+include "etc/footer.php";
 ?>

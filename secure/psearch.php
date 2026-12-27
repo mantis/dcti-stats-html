@@ -19,14 +19,14 @@ if (is_numeric($st)) {
   $result = $onepp === null ? [] : [$onepp];
 } else {
   if (strlen($st) < 3) {
-    include "etc/header.inc";
+    include "etc/header.php";
       ?>
       <table align="center" width="400" border="0"><tr><td>
          <h2>There was an error processing your request</h2>
          <p>Search Text must be at least 3 characters</p>
          </p></td></tr></table>
          <?php
-         include "etc/footer.inc";
+         include "etc/footer.php";
     exit;
   }
 
@@ -42,7 +42,7 @@ $rows = count($result);
 	exit;
  }
 
- include "etc/header.inc";
+ include "etc/header.php";
 
  ?> 
   <div style="text-align: center;">
@@ -51,12 +51,13 @@ $rows = count($result);
      <thead><tr>
        <th class="thead">Participant ID</th>
        <th class="thead">Email Address</th>
+       <th class="thead"></th>
       </tr></thead><tbody>
  <?php
 
  if($rows <= 0)
  {
-   echo "<tr><td colspan=\"2\">No Matching Records Found</td></tr>\n";
+   echo "<tr><td colspan=\"3\">No Matching Records Found</td></tr>\n";
  }
  for ($i = 0; $i<$rows; $i++) {
    $ROWparticipant = $result[$i];
@@ -65,6 +66,7 @@ $rows = count($result);
 	<tr>
          <td align="left"><a href="pedit.php?id=<?=$id?>"><?=$id?></a></td>
          <td align="left"><a href="pedit.php?id=<?=$id?>"><?=safe_display($ROWparticipant->email)?></a></td>
+         <td align="left"><a href="pview.php?id=<?=$id?>">View</a></td>
         </tr>
         <?php
  }
@@ -75,4 +77,4 @@ $rows = count($result);
 	 All participants were searched, regardless of listmode, only the first 50 results have been returned.
 	</p>
 
-<?php include "etc/footer.inc";?>
+<?php include "etc/footer.php";?>

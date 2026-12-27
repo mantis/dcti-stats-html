@@ -169,12 +169,11 @@ final class App
      * The context created by boot().
      *
      * @return App
-     * @throws Exception
      */
     public static function get(): self
     {
         if (self::$instance === null) {
-            throw new Exception('App::get() called before App::boot()' );
+            throw new LogicException('App::get() called before App::boot()' );
         }
         return self::$instance;
     }

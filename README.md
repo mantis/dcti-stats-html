@@ -45,15 +45,23 @@ composer install
 vendor/bin/phpstan analyse --no-progress --memory-limit=1G
 ```
 
-## CSS
+## CSS and chart JavaScript
 
 Styling uses Tailwind. `css/default.css` is generated from `src/input.css`:
 
 ```sh
 npm install
-npm run build:css     # one-off
+npm run build         # CSS and chart JavaScript
+npm run build:css     # CSS only
+npm run build:js      # uPlot and minified chart code
 npm run watch:css     # rebuild on change
 ```
+
+Tailwind imports uPlot's stylesheet. The JavaScript build copies the uPlot browser bundle
+into `js/` and uses esbuild to minify `src/charts.js` into `js/charts.min.js`.
+Chart pages include `templates/uplot.php` once and pass chart settings through HTML data
+attributes. Run `npm run build` after changing chart code or upgrading uPlot and commit the
+generated files with the source changes.
 
 Rebuild and commit `css/default.css` after adding new Tailwind classes to a template.
 

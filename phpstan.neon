@@ -1,0 +1,9 @@
+parameters:
+	level: max
+	paths:
+			- .
+	excludePaths:
+			- vendor
+			- node_modules (?)
+			- cache
+			- static (?)

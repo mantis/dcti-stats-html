@@ -3,7 +3,7 @@ include "../etc/global.php";
 $app = App::boot();
 $gdb = $app->db;
 $app->title = "Server Info";
-include "etc/header.inc";
+include "etc/header.php";
 
 $apache = function_exists('apache_get_version') ? apache_get_version() : ($_SERVER['SERVER_SOFTWARE'] ?? null);
 $pg = $gdb->query_value('SHOW server_version');
@@ -28,5 +28,5 @@ $rows = array(
   </table>
 </div>
 <?php
-include "etc/footer.inc";
+include "etc/footer.php";
 ?>

@@ -12,7 +12,7 @@ foreach (App::project_options() as $pid => $label) {
     $groups[App::is_completed($pid) ? 'Completed projects' : 'Active projects'][$pid] = $label;
 }
 
-include "etc/header.inc";
+include "etc/header.php";
 ?>
 <div class="mx-auto max-w-3xl px-4 py-6">
   <h1 class="text-4xl font-extrabold leading-none text-slate-900 sm:text-5xl">Stats Administration</h1>
@@ -44,4 +44,4 @@ include "etc/header.inc";
 <?php } ?>
 </div>
 <?php
-include "etc/footer.inc";
+include "etc/footer.php";
