@@ -48,9 +48,9 @@ final class TeamRepository
         } else {
             // Insert
             $sql = "INSERT INTO stats_team " .
-                " (name, password, url, contactname, contactemail, logo, showmembers, showpassword, listmode) " .
+                " (name, password, url, contactname, contactemail, logo, showmembers, showpassword, listmode, created) " .
                 "VALUES" .
-                " ($1, $2, $3, $4, $5, $6, $7, $8, $9)" .
+                " ($1, $2, $3, $4, $5, $6, $7, $8, $9, now())" .
                 " RETURNING *";
         }
 
