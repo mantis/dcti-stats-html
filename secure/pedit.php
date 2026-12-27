@@ -202,14 +202,14 @@ switch ($gpart->dem_motivation) {
 		break;
 }
 
-include "etc/header.inc";
+include "etc/header.php";
 $app->display_last_update();
 
 $email = safe_display($gpart->email);
 ?>
   <div class="mx-auto max-w-2xl px-4 py-6">
     <h1 class="phead mb-1">Participant Configuration</h1>
-    <p class="mb-6 text-center text-sm text-slate-600"><?php echo $email; ?></p>
+    <p class="mb-6 text-center text-sm text-slate-600"><?php echo $email; ?> &middot; <a class="text-indigo-600 hover:underline" href="pview.php?id=<?php echo (int)$gpart->id; ?>">View history</a></p>
 
 <?php if ($app->readonly_secure != 0) { ?>
     <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-center text-sm text-amber-800">
@@ -217,7 +217,7 @@ $email = safe_display($gpart->email);
     </div>
 <?php } ?>
     <form action="pedit_save.php" method="post" class="space-y-6">
-      <input name="id" type="hidden" value="<?php echo (string)$gpart->id; ?>">
+      <input name="id" type="hidden" value="<?php echo $gpart->id; ?>">
       <input name="project_id" type="hidden" value="<?php echo $gproj->id; ?>">
 
       <section class="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -266,7 +266,7 @@ $email = safe_display($gpart->email);
 foreach (range('a', 'e') as $f => $letter) { ?>
           <div>
             <label class="<?php echo $label_cls; ?>" for="friend_<?php echo $letter; ?>">Friend #<?php echo $f + 1; ?></label>
-            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo (string)($friends[$f]->id ?? ''); ?>" class="<?php echo $field_cls; ?>">
+            <input id="friend_<?php echo $letter; ?>" name="friend_<?php echo $letter; ?>" value="<?php echo ($friends[$f]->id ?? ''); ?>" class="<?php echo $field_cls; ?>">
           </div>
 <?php } ?>
         </div>
@@ -291,7 +291,7 @@ foreach (range('a', 'e') as $f => $letter) { ?>
         <div class="grid gap-4 p-4 sm:grid-cols-2">
           <div>
             <label class="<?php echo $label_cls; ?>" for="dem_yob">Year you were born</label>
-            <input id="dem_yob" name="dem_yob" value="<?php echo (string)$gpart->dem_yob; ?>" size="4" class="<?php echo $field_cls; ?>">
+            <input id="dem_yob" name="dem_yob" value="<?php echo $gpart->dem_yob; ?>" size="4" class="<?php echo $field_cls; ?>">
           </div>
           <div>
             <label class="<?php echo $label_cls; ?>" for="dem_gender">Gender</label>
@@ -342,5 +342,5 @@ foreach (range('a', 'e') as $f => $letter) { ?>
     </form>
   </div>
 <?php
-include('etc/footer.inc');
+include('etc/footer.php');
 ?>
