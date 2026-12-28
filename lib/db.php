@@ -248,7 +248,7 @@ class DB
     function query_value(string $query_string): ?string
     {
         $query_id = $this->query($query_string);
-        $value = pg_fetch_result($query_id, 0, 0);
+        $value = pg_num_rows($query_id) > 0 ? pg_fetch_result($query_id, 0, 0) : false;
         $this->free_result($query_id);
         return $value === false ? null : $value;
     }
@@ -261,10 +261,10 @@ class DB
      * @return string|null the first column of the first row, or null for SQL NULL or no row.
      * @throws Exception
      */
-    function query_bound_value(string $query_string, array $arr_parms)
+    function query_bound_value(string $query_string, array $arr_parms): ?string
     {
         $query_id = $this->query_bound($query_string, $arr_parms);
-        $value = pg_fetch_result($query_id, 0, 0);
+        $value = pg_num_rows($query_id) > 0 ? pg_fetch_result($query_id, 0, 0) : false;
         $this->free_result($query_id);
         return $value === false ? null : $value;
     }
@@ -303,6 +303,27 @@ class DB
         $row = pg_fetch_object($query_id, null, $class);
         $this->free_result($query_id);
         return $row instanceof $class ? $row : false;
+    }
+
+    /**
+     * Like query_bound_first_as(), but returns every row.
+     *
+     * @template T of object
+     * @param string $query_string the SQL to run, with $1, $2... placeholders.
+     * @param list<mixed> $arr_parms the placeholder values.
+     * @param class-string<T> $class the row class.
+     * @return list<T>
+     * @throws Exception
+     */
+    function query_bound_all_as(string $query_string, array $arr_parms, string $class): array
+    {
+        $query_id = $this->query_bound($query_string, $arr_parms);
+        $rows = [];
+        while (($row = $this->fetch_object($query_id, $class)) !== false) {
+            $rows[] = $row;
+        }
+        $this->free_result($query_id);
+        return $rows;
     }
 
     /**
