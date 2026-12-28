@@ -1,13 +1,15 @@
 <?php
 // Team creation. ?step=1 notice, 2 how it works, 3 the form, 4 saves the team (the form's target).
-// ponytail: still open to anyone; the plan was to allow only an authenticated participant (psecure).
+// The user must be logged in (emailed link, ?t=) and not already be in a team. The new team
+// uses their email as the coordinator email, and they join it on creation.
 
 include "../etc/global.php";
+require_once __DIR__ . "/../etc/psecure.php";
 
-/** @return string a ?key= value from the request, or '' if absent. */
+/** @return string a form field from the POST body, or '' if absent. */
 function get_param(string $key): string
 {
-    $value = $_GET[$key] ?? '';
+    $value = $_POST[$key] ?? '';
     return is_string($value) ? $value : '';
 }
 
@@ -17,8 +19,18 @@ if ($step < 1 || $step > 4) $step = 1;
 $app->title = $step === 4 ? "Adding Team data to stats..." : "New Team Creation - Information";
 $app->lastupdate = $app->last_update('t');
 
-if ($app->readonly_tmedit != 0) {
+if ($app->readonly_tmedit != 0 || $app->readonly_pedit != 0) {
     $app->abort('Team Creation Disabled', 'The site is currently read-only while we do some work on the server, so changes to teams and participants are blocked. Check back soon, and thanks for your patience.');
+}
+
+$gpart = participant_login();
+$tok = urlencode($app->token);
+
+$currentTeamId = $app->participants->getTeamId($gpart->id);
+if ($currentTeamId > 0) {
+    $currentTeam = $app->teams->find($currentTeamId);
+    $teamLabel = $currentTeam === null ? "team #$currentTeamId" : safe_display($currentTeam->name);
+    $app->abort('You are already in a team', "You are a member of $teamLabel. Leave your team before creating a new one: <a href=\"/participant/pedit.php?t=$tok\">edit your participant settings</a>.");
 }
 
 $field_cls = "w-full rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500";
@@ -42,7 +54,7 @@ if ($step === 1) {
   </div>
 
   <p class="mt-6">
-    <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="newteam.php?step=2">OK, OK, I still think that I'm doing the right thing</a>
+    <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="newteam.php?step=2&amp;t=<?=$tok?>">OK, OK, I still think that I'm doing the right thing</a>
   </p>
 </div>
 <?php
@@ -63,7 +75,7 @@ if ($step === 1) {
   </div>
 
   <p class="mt-6">
-    <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="newteam.php?step=3">OK, Already! I've been waiting <i>months</i>. Let's get on with it!</a>
+    <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="newteam.php?step=3&amp;t=<?=$tok?>">OK, Already! I've been waiting <i>months</i>. Let's get on with it!</a>
   </p>
 </div>
 <?php
@@ -81,19 +93,19 @@ if ($step === 1) {
   </div>
 
   <h2 class="phead mt-8 mb-4 text-lg">Team Information</h2>
-  <form action="newteam.php" method="get" class="mx-auto max-w-xl space-y-4 overflow-hidden rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm">
-    <input type="hidden" name="step" value="4">
+  <form action="newteam.php?step=4" method="post" class="mx-auto max-w-xl space-y-4 overflow-hidden rounded-lg border border-slate-200 bg-white p-6 text-left shadow-sm">
+    <input type="hidden" name="t" value="<?=safe_display($app->token)?>">
     <div>
       <label class="<?=$label_cls?>" for="name">Full Team Name</label>
       <input id="name" name="name" type="text" value="" size="50" maxlength="64" class="<?=$field_cls?>">
     </div>
     <div>
       <label class="<?=$label_cls?>" for="contactname">Coordinator Name (You)</label>
-      <input id="contactname" name="contactname" type="text" value="" size="50" maxlength="64" class="<?=$field_cls?>">
+      <input id="contactname" name="contactname" type="text" value="<?=safe_display($gpart->contact_name)?>" size="50" maxlength="64" class="<?=$field_cls?>">
     </div>
     <div>
       <label class="<?=$label_cls?>" for="contactemail">Coordinator Email Address (Yours)</label>
-      <input id="contactemail" name="contactemail" type="text" value="" size="50" maxlength="64" class="<?=$field_cls?>">
+      <input id="contactemail" name="contactemail" type="text" value="<?=safe_display($gpart->email)?>" size="50" maxlength="64" class="<?=$field_cls?>">
     </div>
     <div class="text-center">
       <input type="submit" value="This is exciting! When do I get my password?" class="cursor-pointer rounded bg-indigo-600 px-5 py-2 text-sm font-medium text-white hover:bg-indigo-500">
@@ -133,6 +145,10 @@ if ($step === 1) {
     exit(0);
   }
 
+  if (!$app->participants->joinTeam($gpart, $newteam->id)) {
+    $app->abort('Team created, but joining failed', "Team #{$newteam->id} was created, but we could not add you to it. Join it from <a href=\"/participant/pjointeam.php?team={$newteam->id}\">the join page</a>.");
+  }
+
   $password = $newteam->get_password();
   $teamnum = $newteam->id;
 ?>
@@ -147,17 +163,13 @@ if ($step === 1) {
     </div>
 
     <p class="mx-auto mt-6 max-w-md text-sm text-slate-600">
-      Your team will <strong class="text-red-700">not</strong> be listed in the stats database <strong>until you've joined it</strong>. After you join your team, it will show up after the next stats run.
+      You have been joined to your new team. It will show up in the stats after the next stats run.
     </p>
 
     <div class="mx-auto mt-6 max-w-md space-y-4 text-left text-sm">
       <div>
         <p class="text-slate-700">To edit your team information, use this page and enter the coordinator's email. We'll email you a login link:</p>
         <a class="break-all text-indigo-600 hover:text-indigo-800 hover:underline" href="tmedit.php?team=<?=$teamnum?>">https://stats.distributed.net/team/tmedit.php?team=<?=$teamnum?></a>
-      </div>
-      <div>
-        <p class="text-slate-700">You should also join your team by using this link. This will require you to know your email address and your participant password.</p>
-        <a class="break-all text-indigo-600 hover:text-indigo-800 hover:underline" href="/participant/pjointeam.php?team=<?=$teamnum?>">https://stats.distributed.net/participant/pjointeam.php?team=<?=$teamnum?></a>
       </div>
     </div>
   </div>
