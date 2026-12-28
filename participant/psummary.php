@@ -244,15 +244,6 @@ if ($friends) {
       </table>
     </details>
     <?php } ?>
-    <p class="mt-6">
-    <form action="ppass.php" method="post">
-        <div>
-            <input type="hidden" name="project_id" value="<?=$gproj->id?>">
-            <input type="hidden" name="id" value="<?=$id?>">
-            <input class="rounded bg-slate-800 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 cursor-pointer" type="submit" value="Please email me my password.">
-        </div>
-    </form>
-    </p>
 <?php
 include "../templates/footer.php";
 ?>
