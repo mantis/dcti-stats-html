@@ -102,7 +102,12 @@
 
 
 
-  $odds = number_format($total_remaining / $gprojstats->work_units,0);
+  // No work yesterday: no odds, and no "at yesterday's rate" figure.
+  $odds = $days_at_yest_rate = null;
+  if ($gprojstats->work_units > 0) {
+      $odds = number_format($total_remaining / $gprojstats->work_units,0);
+      $days_at_yest_rate = number_format(ceil($totals->tot_units / $gprojstats->work_units));
+  }
 
   ####
   # Timeline: project "start" (approximated as today minus days actively
@@ -269,8 +274,11 @@
              </div>
            </div>
 <?php } ?>
+<?php if (!$is_completed && $days_at_yest_rate !== null) { ?>
+           <p class="mt-4 text-sm text-slate-700">At yesterday's rate, the work done so far would have taken <strong class="font-bold tabular-nums"><?=$days_at_yest_rate?></strong> days instead of <strong class="font-bold tabular-nums"><?=$time_working?></strong>.</p>
+<?php } ?>
          </div>
-<?php if (!$is_completed && $gproj->total_units > 0) { ?>
+<?php if (!$is_completed && $gproj->total_units > 0 && $odds !== null) { ?>
          <div class="rounded-lg border border-slate-200 bg-white p-4">
            <p class="text-3xl font-bold leading-none tabular-nums text-indigo-700">1 in <?=$odds?></p>
            <p class="mt-2 text-xs text-slate-500">odds of finding the key in the next 24 hours</p>
