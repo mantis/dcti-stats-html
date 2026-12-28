@@ -56,8 +56,6 @@ o 'Team friends' (http://n0cgi.distributed.net/bugs/show_bug.cgi?id=1186)
 
 o Percentile ranking (http://n0cgi.distributed.net/bugs/show_bug.cgi?id=1228)
 
-o HDML stats server.
-
 o List past team allocations in pedit or on a secure psummary page
 
 o 1745: add state/session support for password requests
