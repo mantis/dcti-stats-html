@@ -22,7 +22,7 @@ if (isset($app->project_id)) {
 
    <aside class="bg-[linear-gradient(to_right,#999_59px,#ccc_59px)] text-slate-800 lg:w-72 lg:shrink-0 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto">
     <div class="flex items-center py-5 pr-5">
-     <a href="https://www.distributed.net/" title="distributed.net" class="shrink-0"><img src="/images/Web-logo.png" alt="distributed.net" height="105" width="140" class="block"></a>
+     <a href="/" title="Stats home" class="shrink-0"><img src="/images/Web-logo.png" alt="Stats home" height="105" width="140" class="block"></a>
      <button type="button" aria-controls="site-menu" aria-expanded="false" aria-label="Menu" onclick="var m=document.getElementById('site-menu');m.classList.toggle('hidden');this.setAttribute('aria-expanded',!m.classList.contains('hidden'))" class="lg:hidden ml-auto shrink-0 rounded p-2 text-slate-800 hover:bg-slate-200 hover:text-black">
       <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
      </button>
@@ -86,10 +86,20 @@ if (isset($app->project_id)) {
      </div>
 
      <div class="nav-group">
-      <div class="nav-label">Account</div>
+      <div class="nav-label">My Account</div>
       <div>
        <a class="nav-link" href="/participant/pedit.php?project_id=<?=isset($app->project) ? $app->project->id : ""?>">Edit your Information</a>
        <a class="nav-link" href="/team/newteam.php">Create a new Team</a>
+      </div>
+     </div>
+
+     <div class="nav-group">
+      <div class="nav-label">distributed.net</div>
+      <div>
+       <a class="nav-link" href="https://www.distributed.net/">Home Page</a>
+       <a class="nav-link" href="https://www.distributed.net/News">News</a>
+       <a class="nav-link" href="https://www.distributed.net/Howto">How to Help</a>
+       <a class="nav-link" href="https://www.distributed.net/Discussion">Discussion</a>
       </div>
      </div>
     </nav>
