@@ -55,10 +55,6 @@ final class App
         get => $this->ogrStubspaces ??= new OGRStubspaceRepository($this->db, $this->project);
     }
 
-    public private(set) OGRCompletionRepository $ogrCompletion {
-        get => $this->ogrCompletion ??= new OGRCompletionRepository(new DB('dbname=ogr'));
-    }
-
     public private(set) TeamRepository $teams {
         get => $this->teams ??= new TeamRepository($this->db);
     }

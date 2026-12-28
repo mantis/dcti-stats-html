@@ -58,7 +58,7 @@ function projectChart(container) {
   }
 
   buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.days)));
-  select(chart === 'ogr' ? null : '30');
+  select('30');
 }
 
 function chartOptions(chart, unit) {
@@ -103,31 +103,6 @@ function chartOptions(chart, unit) {
           series: [{}, { stroke: '#4f46e5', width: 2, points: { show: false } }],
           axes: [{ show: false }, { show: false }],
           scales: { x: { time: true } },
-        },
-      };
-    case 'ogr':
-      return {
-        endpoint: '/project/ogr_graph_data.php',
-        empty: 'No completion history available for this project yet.',
-        values: [
-          row => row.pass1 / 1e6,
-          row => row.pass2 / 1e6,
-          row => row.count > 0 ? ((row.pass1 / row.count + row.pass2 / row.count) / 2) * 100 : 0,
-        ],
-        options: {
-          height: 320,
-          scales: { pct: { range: [0, 100] } },
-          series: [
-            {},
-            { label: 'Pass 1 stubs (M)', stroke: '#4f46e5', width: 2 },
-            { label: 'Pass 2 stubs (M)', stroke: '#dc2626', width: 2 },
-            { label: '% complete', stroke: '#d97706', width: 2, scale: 'pct' },
-          ],
-          axes: [
-            {},
-            axis({ label: 'Stubs (millions)' }),
-            axis({ label: '% complete', scale: 'pct', side: 1, grid: { show: false } }),
-          ],
         },
       };
   }
