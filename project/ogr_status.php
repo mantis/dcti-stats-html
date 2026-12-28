@@ -47,8 +47,6 @@ $app->project_filter = array(25, 26, 27, 28);
 
 include "../templates/header.php";
 
-$nextRowClass = "row2";
-
 /**
  * The date a count of remaining stubs runs out at a daily rate, as "dd-Mon-YYYY".
  *
@@ -62,135 +60,104 @@ function ogr_end_date($lastupdate, $stubsLeft, $delta): string
   return date('d-M-Y', (int)strtotime($lastupdate ?? '') + (int)(round($stubsLeft / $delta, 0) * 86400));
 }
 ?>
-<h3 align="center">Status Overview</h3>
-<table align="center" border="0" cellspacing="0" cellpadding="0">
-<tr>
-  <td style="width: 150px; font-weight: bold">Total Stubs:</td>
-  <td style="width: 150px; text-align: right;"><?=number_style_convert($totalStubs)?></td>
-</tr>
-<tr>
-  <td style="width: 150px; font-weight: bold">Stubs Done:</td>
-  <td style="width: 150px; text-align: right;"><?=number_style_convert($stubsDone)?></td>
-</tr>
-<tr>
-  <td style="width: 150px; font-weight: bold">Stubs Verified:</td>
-  <td style="width: 150px; text-align: right;"><?=number_style_convert($stubsVerified)?></td>
-</tr>
-<tr>
-  <td style="width: 150px; font-weight: bold">Stubs Yesterday:</td>
-  <td style="width: 150px; text-align: right;"><?=number_style_convert($stubDelta)?></td>
-</tr>
-<tr>
-  <td style="width: 150px; font-weight: bold">% Complete:</td>
-  <td style="width: 150px; text-align: right;"><?=$totPctComp?>%</td>
-</tr>
-</table>
-<br />
-<h3 align="center">Projected Completion Times</h3>
-<table align="center" border="1" cellspacing="0" cellpadding="2" class="tborder">
-<tr>
-  <th class="thead">&nbsp;</th>
-  <th class="thead">Daily Stubs</th>
-  <th class="thead">Projected End Date</th>
-</tr>
-<?php
-if($stubDelta > 0) {
-  $endDate = ogr_end_date($app->lastupdate, $stubsLeft, $stubDelta);
-?>
-<tr class="<?=$nextRowClass?>">
-  <td class="thead">1 Day Average</td>
-  <td align="right"><?=number_style_convert($stubDelta)?></td>
-  <td align="center"><?=$endDate?></td>
-</tr>
-<?php
-  $nextRowClass = "row1";
-}
+   <div class="mx-auto max-w-4xl text-left">
 
-if($delta3Day > 0) {
-?>
-<tr class="<?=$nextRowClass?>">
-  <td class="thead">3 Day Average</td>
-  <td align="right"><?=number_style_convert($delta3Day)?></td>
-  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta3Day)?></td>
-</tr>
-<?php
-  $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
-}
+     <section class="mt-4">
+       <h2 class="text-xl font-bold text-slate-900">Status overview</h2>
+       <div class="mt-4 max-w-xs overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+         <table class="w-full text-sm">
+           <tbody>
+<?php foreach (array(
+    'Total stubs'     => number_style_convert($totalStubs),
+    'Stubs done'      => number_style_convert($stubsDone),
+    'Stubs verified'  => number_style_convert($stubsVerified),
+    'Stubs yesterday' => number_style_convert($stubDelta),
+    '% complete'      => $totPctComp . '%',
+) as $label => $value) { ?>
+             <tr class="border-b border-slate-100">
+               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=$label?></th>
+               <td class="py-2 px-3 text-right tabular-nums"><?=$value?></td>
+             </tr>
+<?php } ?>
+           </tbody>
+         </table>
+       </div>
+     </section>
 
-if($delta7Day > 0) {
-?>
-<tr class="<?=$nextRowClass?>">
-  <td class="thead">7 Day Average</td>
-  <td align="right"><?=number_style_convert($delta7Day)?></td>
-  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta7Day)?></td>
-</tr>
-<?php
-  $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
-}
+     <section class="mt-14">
+       <h2 class="text-xl font-bold text-slate-900">Projected completion times</h2>
+       <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+         <table class="w-full text-sm">
+           <thead>
+             <tr class="border-b border-slate-200 bg-slate-50 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
+               <th class="py-2 px-3">Based on</th>
+               <th class="py-2 px-3 text-right">Daily stubs</th>
+               <th class="py-2 px-3 text-right">Projected end date</th>
+             </tr>
+           </thead>
+           <tbody>
+<?php foreach (array(
+    '1 day'          => $stubDelta,
+    '3 day average'  => $delta3Day,
+    '7 day average'  => $delta7Day,
+    '14 day average' => $delta14Day,
+    '30 day average' => $delta30Day,
+) as $label => $delta) {
+    if ($delta <= 0) continue; ?>
+             <tr class="border-b border-slate-100">
+               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=$label?></th>
+               <td class="py-2 px-3 text-right tabular-nums"><?=number_style_convert($delta)?></td>
+               <td class="py-2 px-3 text-right tabular-nums"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta)?></td>
+             </tr>
+<?php } ?>
+           </tbody>
+         </table>
+       </div>
+     </section>
 
-if($delta14Day > 0) {
-?>
-<tr class="<?=$nextRowClass?>">
-  <td class="thead">14 Day Average</td>
-  <td align="right"><?=number_style_convert($delta14Day)?></td>
-  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta14Day)?></td>
-</tr>
+     <section class="mt-14">
+       <h2 class="text-xl font-bold text-slate-900">Stubspaces</h2>
+       <div class="mt-4 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+         <table class="w-full min-w-[40rem] text-sm">
+           <thead>
+             <tr class="border-b border-slate-200 bg-slate-50 text-right text-xs font-medium uppercase tracking-wide text-slate-500">
+               <th class="py-2 px-3 text-left">Name</th>
+               <th class="py-2 px-3">Total</th>
+               <th class="py-2 px-3">Done</th>
+               <th class="py-2 px-3">Verified</th>
+               <th class="py-2 px-3">Yesterday</th>
+               <th class="py-2 px-3">Remaining</th>
+               <th class="py-2 px-3">% complete</th>
+             </tr>
+           </thead>
+           <tbody>
 <?php
-  $nextRowClass = ($nextRowClass == "row1")?"row2":"row1";
-}
-
-if($delta30Day > 0) {
-?>
-<tr class="<?=$nextRowClass?>">
-  <td class="thead">30 Day Average</td>
-  <td align="right"><?=number_style_convert($delta30Day)?></td>
-  <td align="center"><?=ogr_end_date($app->lastupdate, $stubsLeft, $delta30Day)?></td>
-</tr>
-<?php
-}
-?>
-</table>
-<br />
-<h3 align="center">Detailed Stubspace Status</h3>
-<table border="1" cellspacing="0" cellpadding="2" width="800" align="center" class="tborder">
-<tr>
-  <th rowspan="2" class="thead">Name</th>
-  <th colspan="5" class="thead">Stubs</th>
-  <th rowspan="2" class="thead" colspan="2">% Complete</th>
-</tr>
-<tr>
-  <th class="thead">Total</th>
-  <th class="thead">Done</th>
-  <th class="thead">Verified</th>
-  <th class="thead">Yesterday</th>
-  <th class="thead">Remaining</th>
-</tr>
-<?php
-foreach ($stubspaceList as $i => $stubspace) {
-  $statsClass = ($i % 2 == 0) ? "row2" : "row1";
+foreach ($stubspaceList as $stubspace) {
   $pctComplete = $stubspace->completionFraction();
-  $barLength = round(150 * $pctComplete, 0);
-  $stubsLeft = $stubspace->total_stubs * 2 - $stubspace->stubs_done - $stubspace->stubs_verified;
-  if($pctComplete == 1 && $stubsLeft > 0)
+  $remaining = $stubspace->total_stubs * 2 - $stubspace->stubs_done - $stubspace->stubs_verified;
+  if($pctComplete == 1 && $remaining > 0)
   {
     $pctComplete = .9999;
   }
 ?>
-<tr class="<?=$statsClass?>">
-  <td><?=safe_display($stubspace->name)?></td>
-  <td align="right"><?=number_style_convert($stubspace->total_stubs)?></td>
-  <td align="right"><?=number_style_convert($stubspace->stubs_done)?></td>
-  <td align="right"><?=number_style_convert($stubspace->stubs_verified)?></td>
-  <td align="right"><?=number_style_convert($stubspace->stub_delta)?></td>
-  <td align="right"><?=number_style_convert($stubsLeft)?></td>
-  <td align="right"><?=$pctComplete * 100?>%</td>
-  <td width="152"><img src="/images/bar.jpg" height="15" width="<?=$barLength?>" alt="<?=$pctComplete?>" /></td>
-</tr>
+             <tr class="border-b border-slate-100 text-right tabular-nums">
+               <th scope="row" class="py-2 px-3 text-left font-medium text-slate-700"><?=safe_display($stubspace->name)?></th>
+               <td class="py-2 px-3"><?=number_style_convert($stubspace->total_stubs)?></td>
+               <td class="py-2 px-3"><?=number_style_convert($stubspace->stubs_done)?></td>
+               <td class="py-2 px-3"><?=number_style_convert($stubspace->stubs_verified)?></td>
+               <td class="py-2 px-3"><?=number_style_convert($stubspace->stub_delta)?></td>
+               <td class="py-2 px-3"><?=number_style_convert($remaining)?></td>
+               <td class="py-2 px-3">
+                 <?=$pctComplete * 100?>%
+                 <div class="mt-1 h-2.5 w-full rounded-full bg-slate-200"><div class="h-2.5 rounded-full bg-indigo-600" style="width: <?=min(100, max(0, $pctComplete * 100))?>%"></div></div>
+               </td>
+             </tr>
+<?php } ?>
+           </tbody>
+         </table>
+       </div>
+     </section>
+
+   </div>
 <?php
-}
-echo "</table>\n";
-echo "<br /><br />";
-
 include "../templates/footer.php";
-
-?>
