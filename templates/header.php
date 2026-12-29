@@ -36,8 +36,17 @@ if (isset($app->project_id)) {
       <?php } } ?>
       <select id="project-switch" name="project_id" onchange="this.form.submit()" class="min-w-0 flex-1 rounded border-0 bg-white px-2 py-1.5 text-slate-800 focus:ring-2 focus:ring-indigo-500">
        <?php if ( !empty($app->no_project) ) { ?><option value="" selected disabled>Select a project&hellip;</option><?php } ?>
-       <?php foreach ( App::project_options( $app->project_filter ) as $t_pid => $t_plabel ) { ?>
-        <option value="<?=$t_pid?>" <?=(empty($app->no_project) && $t_pid == $app->project_id) ? 'selected' : ''?>><?=safe_display($t_plabel)?></option>
+       <?php
+         $t_groups = array('Active' => array(), 'Completed' => array());
+         foreach ( App::project_options( $app->project_filter ) as $t_pid => $t_plabel ) {
+           $t_groups[App::is_completed($t_pid) ? 'Completed' : 'Active'][$t_pid] = $t_plabel;
+         }
+         foreach ( array_filter($t_groups) as $t_group => $t_options ) { ?>
+        <optgroup label="<?=$t_group?>">
+         <?php foreach ( $t_options as $t_pid => $t_plabel ) { ?>
+          <option value="<?=$t_pid?>" <?=(empty($app->no_project) && $t_pid == $app->project_id) ? 'selected' : ''?>><?=safe_display($t_plabel)?></option>
+         <?php } ?>
+        </optgroup>
        <?php } ?>
       </select>
       <noscript><input class="rounded bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-500 cursor-pointer" type="submit" value="Go"></noscript>
@@ -53,9 +62,6 @@ if (isset($app->project_id)) {
        <a class="nav-link" href="/misc/participation.php?<?=$t_project_id?>">Participation History</a>
        <a class="nav-link" href="/misc/platformlist.php?<?=$t_project_id?>&amp;view=tco">CPU/OS Distribution</a>
        <a class="nav-link" href="/misc/countries.php?<?=$t_project_id?>">Participating Countries</a>
-       <?php if ( isset( $app->project ) && $app->project->prize <> 0 ) { ?>
-        <a class="nav-link" href="/misc/money.php?<?=$t_project_id?>">Distribution of Prize Money</a>
-       <?php } ?>
       </div>
      </div>
 
@@ -96,7 +102,6 @@ if (isset($app->project_id)) {
      <div class="nav-group">
       <div class="nav-label">distributed.net</div>
       <div>
-       <a class="nav-link" href="https://www.distributed.net/">Home Page</a>
        <a class="nav-link" href="https://www.distributed.net/News">News</a>
        <a class="nav-link" href="https://www.distributed.net/Howto">How to Help</a>
        <a class="nav-link" href="https://www.distributed.net/Discussion">Discussion</a>

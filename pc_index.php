@@ -280,6 +280,9 @@
            <p class="text-3xl font-bold leading-none tabular-nums text-indigo-700">1 in <?=$odds?></p>
            <p class="mt-2 text-xs text-slate-500">odds of finding the key in the next 24 hours</p>
            <p class="mt-3 border-t border-slate-100 pt-2 text-xs text-slate-500">Yesterday covered <?=$yest_pct?>% of the keyspace &mdash; <?=$yest_pct_remaining?>% of what remains.</p>
+<?php if ($gproj->prize <> 0) { ?>
+           <p class="mt-2 text-xs text-slate-500">Prize money: <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="misc/money.php?project_id=<?=$gproj->id?>">see how it is distributed</a>.</p>
+<?php } ?>
          </div>
 <?php } ?>
          <div>
@@ -383,6 +386,10 @@
          </p>
        </div>
      </section>
+
+<?php if ($gproj->prize <> 0 && ($is_completed || !($gproj->total_units > 0) || $odds === null)) { ?>
+     <p class="mt-8 text-sm text-slate-700">Prize money: <a class="text-indigo-600 hover:text-indigo-800 hover:underline" href="misc/money.php?project_id=<?=$gproj->id?>">see how it is distributed</a>.</p>
+<?php } ?>
 
 <?php if ($gproj->id == 3 || $gproj->type == 'OGRP2') { ?>
      <div class="mt-14 border-t border-slate-200 pt-5 text-sm">
